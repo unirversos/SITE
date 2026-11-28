@@ -72,7 +72,11 @@ window.CadernoNovaSobre = (titulo, d) => {
 
 /* ---------- comunidade, professora e conta ---------- */
 try { const tm = window.UniTemas.atual(); $('tema').textContent = t('temaSemana', { t: tm.titulo }); } catch (e) {}
-async function sair(){ try { if (window.UniConta && window.UniConta.enviar) await window.UniConta.enviar(); } catch (e) {} await signOut(auth); location.href = '/'; }
+async function sair(){
+  if (window.UniConta && window.UniConta.sair) { if (await window.UniConta.sair() === false) return; } /* sobe o que falta, sai e limpa o aparelho */
+  else { try { if (window.UniConta && window.UniConta.enviar) await window.UniConta.enviar(); } catch (e) {} await signOut(auth); }
+  location.href = '/';
+}
 $('sair').onclick = sair; $('sair-topo').onclick = sair;
 
 function mostraProf(){ $('prof-card').hidden = false; }

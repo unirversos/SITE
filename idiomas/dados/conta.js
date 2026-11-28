@@ -164,7 +164,64 @@ async function enviar(){
   try { await setDoc(doc(db, 'progress', uid), { idiomas: local(), idiomasAtualizado: new Date().toISOString() }, { merge: true }); } catch (e) { console.warn('progresso não enviado', e); }
 }
 function agenda(){ if (!uid || !pronto) return; clearTimeout(timer); timer = setTimeout(enviar, 1500); }
-Storage.prototype.setItem = function(k, v){ setOrig.call(this, k, v); if (this === window.localStorage && KEYS.includes(k)) agenda(); };
+let limpando = false; /* enquanto limpa o aparelho, nada novo é gravado no localStorage */
+Storage.prototype.setItem = function(k, v){ if (limpando) return; setOrig.call(this, k, v); if (this === window.localStorage && KEYS.includes(k)) agenda(); };
+
+/* ---------- um aparelho, um dono por vez ----------
+   O aparelho guarda de quem são os dados locais (uniDonoLocal). Quando entra outra pessoa, tudo o que é da
+   anterior (progresso, Caderno, calendário, fotos, gravações) sai do aparelho ANTES de qualquer envio, e a página
+   recarrega para baixar só o que é da conta nova. Nunca apaga nada da conta (Firestore): só do aparelho. */
+const DONO = 'uniDonoLocal';
+const dono = () => { try { return localStorage.getItem(DONO); } catch (e) { return null; } };
+const ehFirebase = k => /^firebase/i.test(k); /* sessão de login do Firebase: não mexer */
+async function limpaAparelho(){
+  limpando = true; clearTimeout(timer); timer = null;
+  try { Object.keys(localStorage).filter(k => k !== DONO && !ehFirebase(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { Object.keys(sessionStorage).filter(k => !ehFirebase(k)).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+  const nomes = ['uniCadernoDB', 'uniCadernoFotos', 'uniFrases', 'gravadorUnirversos'];
+  try { if (indexedDB.databases) (await indexedDB.databases()).forEach(d => { if (d.name && !ehFirebase(d.name) && !nomes.includes(d.name)) nomes.push(d.name); }); } catch (e) {}
+  await Promise.all(nomes.map(n => new Promise(ok => {
+    try { const r = indexedDB.deleteDatabase(n); r.onsuccess = r.onerror = r.onblocked = () => ok(); setTimeout(ok, 1500); } catch (e) { ok(); }
+  })));
+}
+/* true = limpou e recarregou a página (quem chamou deve parar) */
+async function trocaDeUsuario(user){
+  try {
+    await limpaAparelho();
+    setOrig.call(localStorage, DONO, user.uid);
+    if (dono() === user.uid) { location.reload(); return true; }
+  } catch (e) { console.warn('não consegui limpar o aparelho', e); }
+  limpando = false; return false;
+}
+/* sobe para a conta o que ainda só está no aparelho; devolve false se algo ficou para trás */
+async function sobeTudo(){
+  let ok = true;
+  try {
+    await enviar();
+    if (window.UniCaderno && window.UniCaderno.sincronizar) await window.UniCaderno.sincronizar();
+    const est = window.UniCaderno && window.UniCaderno.estado && window.UniCaderno.estado();
+    if (['pendente', 'offline', 'erro', 'sincronizando', 'grande', 'grande-nota', 'sem-permissao', 'erro-local'].includes(est)) ok = false;
+    const u = auth.currentUser, lj = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+    const cal = lj('uniCalendario1'), bur = lj('travessiaBurocracia1'), emg = lj('travessiaEmergencia1'), pend = lj('uniCalPend');
+    if (Array.isArray(pend) && pend.length) ok = false; /* "Quero ir" que ainda não entrou no calendário */
+    if (u && (cal || bur || emg)) {
+      const snap = await getDoc(doc(db, 'progress', u.uid)), rem = snap.exists() ? snap.data() : {}, p = {};
+      if (cal && cal.ini && (!rem.calendario || (cal.atualizado || '') > (rem.calendario.atualizado || ''))) { p.calendario = cal; p.calendarioAtualizado = cal.atualizado || ''; }
+      if ((bur || emg) && !rem.travessiaExtra) p.travessiaExtra = { burocracia: bur || {}, emergencia: emg || {}, atualizado: new Date().toISOString() };
+      if (Object.keys(p).length) await setDoc(doc(db, 'progress', u.uid), p, { merge: true });
+    }
+  } catch (e) { ok = false; }
+  return ok;
+}
+/* sair: sobe o que falta, encerra o login e limpa o aparelho. Devolve false se a pessoa desistiu. */
+async function sairLimpo(){
+  const ok = await Promise.race([sobeTudo(), new Promise(r => setTimeout(() => r(false), 8000))]);
+  if (!ok && !confirm('Ainda há coisas neste aparelho que não subiram para a conta (talvez sem internet). Se sair agora, elas serão perdidas daqui. Sair mesmo assim?')) return false;
+  await signOut(auth);
+  await limpaAparelho(); /* o dono continua marcado: quem entrar depois dispara nova limpeza se houver sobra */
+  setTimeout(() => { limpando = false; }, 3000); /* segura gravações tardias da página que está fechando */
+  return true;
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && timer) enviar(); });
 
 /* lista de quem entra no site (e-mail e nome), para a professora escolher ao cadastrar alunos; só ela consegue ler */
@@ -177,6 +234,7 @@ function anota(user){
 }
 async function puxa(user){
   uid = user.uid; let mudou = false; anota(user);
+  try { if (!dono()) setOrig.call(localStorage, DONO, user.uid); } catch (e) {} /* aparelho sem dono: o que já está aqui passa a ser desta conta (comportamento de antes) */
   try {
     const snap = await getDoc(doc(db, 'progress', uid));
     const rem = (snap.exists() && snap.data().idiomas) || {};
@@ -198,10 +256,12 @@ async function puxa(user){
 
 /* ---------- estado do login ---------- */
 const entrar = opc => gate(opc || {});
-window.UniConta = { auth, db, entrar, gate, sair: () => signOut(auth), enviar, professora: () => professora(auth.currentUser) };
+window.UniConta = { auth, db, entrar, gate, sair: sairLimpo, enviar, professora: () => professora(auth.currentUser) };
 export { auth, db, entrar };
 onAuthStateChanged(auth, async user => {
   if (user) {
+    const d = dono();
+    if (d && d !== user.uid && await trocaDeUsuario(user)) return; /* outra pessoa neste aparelho: limpa e recarrega antes de qualquer envio */
     tiraGate(); html.classList.add('uni-ok'); chip(user);
     await puxa(user);
   } else {
