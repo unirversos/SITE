@@ -46,7 +46,7 @@ window.CAIXINHA_TODOS = [
     desc:'Creme facial hidratante da Curél (Kao), para pele seca e sensível, conforme a embalagem (乾燥性敏感肌を考えた). Produto novo. No máximo 3 por pedido.' },
   { id:'cx-medicube-serum', marca:'Medicube', grupo:'Pele', nome:'Medicube PDRN Pink Peptide Serum', tam:'30 ml', preco:187, foto:'/loja/fotos/cx-medicube-serum.jpg', ic:'🌸',
     desc:'Sérum da Medicube. Na embalagem constam PDRN (sodium DNA) 1% e complexo de 5 tipos de peptídeos. Produto novo.' },
-  /* ===== Kit Maria (1 dez 2026): produtos novos pesquisados para a encomenda da Maria. Preço = preço com imposto no Japão × 0,04 × 1,72 (mesma conta da planilha), arredondado. Fotos de divulgação dos produtos. ===== */
+  /* ===== Kit Maria (1 dez 2026): produtos novos pesquisados para a encomenda da Maria. Preço final vindo da conta da planilha. Fotos de divulgação dos produtos. ===== */
   { id:'cx-honey-melty-repair', marca:'&honey', grupo:'Cabelo', nome:'&honey Melty Moist Repair · óleo capilar (Step 3.0)', tam:'100 ml', preco:118, foto:'/loja/fotos/cx-honey-melty-repair.jpg', ic:'🍯',
     desc:'Óleo capilar Melty Moist Repair da linha &honey (Step 3.0). Segundo a linha, feito com óleo de argan e mel. Produto novo.' },
   { id:'cx-kerasys-propolis', marca:'Kerasys', grupo:'Cabelo', nome:'Kerasys Propolis Hair Bonding · tratamento sem enxágue', tam:'200 ml', preco:198, foto:'/loja/fotos/cx-kerasys-propolis.jpg', ic:'🐝',
