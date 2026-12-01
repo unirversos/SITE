@@ -137,13 +137,27 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
 @media(max-width:700px){.plan-cx.cheia{padding-right:12px}}
 .teste-faixa{background:#fbf1de;color:#7a5418;font-size:13px;text-align:center;padding:6px 12px}
 
-.au-bar{display:flex;align-items:center;gap:10px;background:#f3f0fa;border-radius:12px;padding:6px 10px}.au-bar span{font-weight:700;font-size:13px;color:#5d4c97;flex:none}.au-if{flex:1;height:64px;border:0;border-radius:8px;background:#fff}
+.au-bar{display:flex;align-items:center;gap:10px;background:#f3f0fa;padding:8px 14px}.au-bar span{font-weight:700;font-size:13px;color:#5d4c97;flex:none}.au-if{flex:1;height:56px;border:0;border-radius:8px;background:#fff}
 .mat-n{font-size:14px;color:#705f6c;margin:0}
+.lic-grid{display:grid;gap:10px}
+.lic-card{background:#fdf6f4;border:1.5px solid #ecdadd;border-radius:16px;padding:12px 15px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.lic-card.feita{background:#e8efe8;border-color:rgba(81,113,88,.35)}
+.lic-main{display:flex;gap:10px;align-items:center;flex:1;min-width:200px}
+.mini-b.pri{background:#c23f5e;border-color:#c23f5e;color:#fff}
+.bib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.bib-c{background:#fff;border:1.5px solid #ecdadd;border-left:5px solid #517158;border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;display:grid;gap:3px;transition:.15s}
+.bib-c:hover{border-color:#c23f5e;transform:translateY(-2px)}
+.bib-c b{font-size:15px}.bib-c span{font-size:13px;color:#705f6c}
+.visor-bg{position:fixed;inset:0;z-index:80;background:rgba(58,43,56,.52);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+.visor-box{width:min(1120px,96vw);height:92vh;background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.visor-box .plan-bar{padding:12px 16px;background:#fdf6f4;border-bottom:1.5px solid #ecdadd}
+.visor-box .plan-if{flex:1;height:auto;min-height:0;border:0;border-radius:0}
+.visor-foot{padding:8px 16px;background:#fdf6f4;border-top:1.5px solid #ecdadd}
 .teste-faixa{background:#fbf1de;color:#7a5418;font-size:13px;text-align:center;padding:6px 12px}
 </style>
 </head>
 <body>
-<div class="teste-faixa">Versão de teste da Área do aluno · abrir PDF e áudio do Drive aqui</div>
+<div class="teste-faixa">Versão de teste da Área do aluno · cards de lições abertos, visor amplo e bibliotecas por permissão</div>
 <div class="wrap" style="display:flex;flex-direction:column;gap:20px">
   <nav class="nav">
     <a href="/" class="logo">UNI<span>R</span>VERSOS</a>
@@ -194,6 +208,12 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
     </section>
   </div>
 
+  <section class="cx" id="desempenho" aria-labelledby="h-desemp" style="border-left:5px solid var(--sage)">
+    <p class="eyebrow verde" id="h-desemp">salão unirversos · evolução</p>
+    <h2>📊 Tempo &amp; desempenho na jornada</h2>
+    <div id="desempenho-salao"></div>
+  </section>
+
   <section class="cx" aria-labelledby="h-conta">
     <p class="eyebrow" id="h-conta" data-i="conta">sua conta</p>
     <div class="conta-l"><span id="email"></span><a href="/privacidade/" data-i="privacidade">Como cuidamos dos seus dados</a><button type="button" class="mini-b" id="sair" data-i="sairConta">Sair da conta</button></div>
@@ -208,7 +228,9 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
 <script type="module" src="/aluno/aluno.js?v=5"></script>
 <script>(function(){var b=document.getElementById('ver-trilha'),c=document.getElementById('continuar');if(!b||!c)return;b.onclick=function(){var abre=c.hidden;c.hidden=!abre;b.setAttribute('aria-expanded',abre);b.textContent=abre?'Ocultar a trilha':'🗺️ Ver minha trilha nos mapas';if(abre)c.scrollIntoView({behavior:'smooth',block:'nearest'});};})();</script>
 <script src="/idiomas/dados/cursos-gratis.js?v=1"></script>
-<script type="module" src="/aulas/aluno-teste.js?v=3"></script>
+<script type="module" src="/aulas/aluno-teste.js?v=4"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
+<script defer src="./desempenho-salao.js?v=1"></script>
+<script defer src="/caderno-flutuante.js?v=21"></script>
 </body>
 </html>

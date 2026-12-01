@@ -90,9 +90,20 @@ legend{padding:0 6px;margin:0}
 <script defer src="/voltar-global.js?v=5"></script><style id="uni-logo">.logo,.brand,.sitebar .brand{font-family:"Baloo 2","Zen Maru Gothic",system-ui,sans-serif!important;font-weight:800!important;font-size:19px!important;letter-spacing:.14em!important;text-transform:none!important;text-decoration:none!important}.logo span,.brand span{color:#c23f5e!important;font:inherit!important;letter-spacing:inherit!important;margin:0!important}
 .au-d summary{cursor:pointer;font-size:13px;font-weight:700;color:#5d4c97}.au-d input{margin-top:6px;width:100%}
 .teste-faixa{background:#fbf1de;color:#7a5418;font-size:13px;text-align:center;padding:6px 12px}
+.busca-al{width:100%;max-width:380px;font:inherit;font-size:15px;padding:9px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.f-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1.5px dashed var(--line);padding-bottom:12px}
+.f-tab{font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer}
+.f-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.f-pane{display:flex;flex-direction:column;gap:14px}
+.f-pane[hidden]{display:none!important}
+.pos-aula{background:var(--sage-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.perm-list{display:flex;flex-direction:column;gap:8px}
+.perm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;margin:0}
+.perm-row.on{background:var(--sage-soft);border-color:rgba(81,113,88,.35)}
+.perm-ck{width:22px;height:22px;accent-color:var(--sage);flex:none}
 </style></head>
 <body>
-<div class="teste-faixa">Versão de teste · salva de verdade nos alunos · campo de áudio nos materiais</div>
+<div class="teste-faixa">Versão de teste · ficha em 4 abas, permissões de biblioteca e pós-aula em 1 min (salva de verdade no Firestore)</div>
 <div class="wrap">
   <nav class="nav">
     <a href="/" class="logo">UNI<span>R</span>VERSOS</a>
@@ -116,6 +127,6 @@ legend{padding:0 6px;margin:0}
 <script src="/caderno-livro.js?v=21"></script>
 <script src="/idiomas/dados/cursos-gratis.js?v=1"></script>
 <script src="/idiomas/dados/trilha-mapas.js?v=2"></script>
-<script type="module" src="/aulas/professora-teste.js?v=2"></script>
+<script type="module" src="/aulas/professora-teste.js?v=3"></script>
 </body>
 </html>

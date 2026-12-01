@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protótipo Etapa 1 · Painel da Professora — Unirversos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#fdf6f4; --card:#fff; --ink:#3a2b38; --muted:#705f6c; --line:#ecdadd;
+  --pink:#c23f5e; --pink-soft:#fcecef;
+  --sage:#4f745b; --sage-soft:#e8efe8;
+  --gold:#8e681c; --gold-soft:#fff7df;
+  --agua:#467ba4; --lav:#6d599e;
+  --f-display:"Baloo 2","Zen Maru Gothic",system-ui,sans-serif;
+  --f-body:"Zen Maru Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+[hidden]{display:none!important}
+body{
+  font-family:var(--f-body); background:var(--paper); color:var(--ink);
+  font-size:15.5px; line-height:1.55; padding:18px 16px 64px;
+}
+button,input,select,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px; margin:0 auto; display:grid; gap:18px}
+.proto-bar{
+  background:var(--gold-soft); border:1.5px solid #efc463; border-radius:16px;
+  padding:10px 16px; font-size:13.5px; color:var(--gold); font-weight:700;
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+}
+.top{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px}
+.eyebrow{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; color:var(--pink)}
+.eyebrow.sage{color:var(--sage)}
+h1{font-family:var(--f-display); font-size:clamp(26px,4vw,34px); line-height:1.1}
+h1 em{font-style:normal; color:var(--pink)}
+h2{font-family:var(--f-display); font-size:21px; line-height:1.2}
+.cx{
+  background:var(--card); border:1.5px solid var(--line); border-radius:20px;
+  padding:20px; display:grid; gap:14px;
+}
+.cx.accent{border-left:6px solid var(--pink)}
+.cx.sage{border-left:6px solid var(--sage)}
+.btn{
+  border:1.5px solid var(--line); background:#fff; border-radius:999px;
+  padding:9px 18px; min-height:40px; font-weight:700; font-size:14px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  text-decoration:none; color:var(--ink); transition:.15s;
+}
+.btn:hover{border-color:var(--pink); transform:translateY(-1px)}
+.btn.pri{background:var(--pink); border-color:var(--pink); color:#fff}
+.btn.sage{background:var(--sage); border-color:var(--sage); color:#fff}
+.btn.small{padding:6px 13px; min-height:34px; font-size:13px}
+.btn.ghost{border-color:transparent; background:transparent; color:var(--muted)}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.between{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+
+/* Lista de alunos */
+.search{
+  width:100%; border:1.5px solid var(--line); border-radius:14px; padding:10px 14px;
+  background:#fff; font-size:15px;
+}
+.search:focus, input:focus, textarea:focus, select:focus{outline:none; border-color:var(--pink)}
+.aluno-card{
+  background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:14px 18px;
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px; text-align:left; width:100%; transition:.15s;
+}
+.aluno-card:hover{border-color:var(--pink); transform:translateY(-1px); box-shadow:0 8px 20px -14px rgba(58,43,56,.35)}
+.av{
+  width:48px; height:48px; border-radius:50%; background:var(--pink-soft); color:var(--pink);
+  display:grid; place-items:center; font-family:var(--f-display); font-weight:800; font-size:20px; flex:none;
+}
+.pill{
+  font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:999px;
+  background:var(--paper); border:1px solid var(--line); color:var(--muted);
+}
+.pill.ok{background:var(--sage-soft); border-color:transparent; color:var(--sage)}
+.pill.nv{background:#f3eef9; border-color:transparent; color:var(--lav)}
+.pill.pink{background:var(--pink-soft); border-color:transparent; color:var(--pink)}
+
+/* 4 Abas da Ficha */
+.tabs{display:flex; flex-wrap:wrap; gap:8px}
+.tab{
+  border:1.5px solid var(--line); background:#fff; border-radius:999px;
+  padding:8px 16px; font-weight:700; font-size:14px; color:var(--muted); transition:.15s;
+}
+.tab.on{background:var(--ink); border-color:var(--ink); color:#fff}
+label{display:block; font-size:12.5px; font-weight:800; color:var(--muted); margin-bottom:4px}
+input[type=text],input[type=url],textarea,select{
+  width:100%; border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; background:var(--paper);
+}
+
+/* Switches de permissão */
+.perm-list{display:grid; gap:10px}
+.perm-row{
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:12px 16px;
+}
+.perm-row.on{background:var(--sage-soft); border-color:rgba(79,116,91,.35)}
+.sw{
+  position:relative; width:50px; height:28px; border-radius:999px; border:0;
+  background:#d8cbd0; transition:.2s; flex:none;
+}
+.sw::after{
+  content:""; position:absolute; top:3px; left:3px; width:22px; height:22px;
+  border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.18); transition:.2s;
+}
+.sw.on{background:var(--sage)}
+.sw.on::after{left:25px}
+
+/* Biblioteca */
+.lib-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px}
+.lib-card{
+  background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:13px 15px;
+  display:grid; gap:8px; align-content:space-between;
+}
+.mat-item{
+  background:#fff; border:1.5px solid var(--line); border-radius:15px; padding:12px 14px;
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;
+}
+.toast{
+  position:fixed; right:18px; bottom:18px; z-index:99; background:var(--ink); color:#fff;
+  padding:10px 18px; border-radius:999px; font-weight:700; font-size:14px;
+  box-shadow:0 10px 26px rgba(58,43,56,.28); opacity:0; transform:translateY(10px);
+  pointer-events:none; transition:.22s;
+}
+.toast.show{opacity:1; transform:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="proto-bar">
+    <span>🧪 PROTÓTIPO ETAPA 1 · Painel Replicável da Professora (100% local, sem alterar o site oficial)</span>
+    <div class="row">
+      <button type="button" class="btn small" id="btnReset">↺ Resetar demo</button>
+    </div>
+  </div>
+
+  <header class="top">
+    <div>
+      <p class="eyebrow" id="escolaLabel">Unirversos · Japonês (N5–N1)</p>
+      <h1>Sala da <em>Professora</em></h1>
+    </div>
+    <div class="row">
+      <select id="selIdioma" style="width:auto; background:#fff; font-weight:700" aria-label="Modelo de idioma (replicável)">
+        <option value="jp">🇯🇵 Japonês (JLPT N5–N1)</option>
+        <option value="en">🇬🇧 Inglês (CEFR A1–C1 · demo replicável)</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="app" style="display:grid; gap:16px"></main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+const STORAGE_KEY = 'uniProtoEtapa1_v1';
+
+/* Configuração replicável por idioma/escola */
+const CONFIGS = {
+  jp: {
+    escola: 'Unirversos · Japonês (JLPT N5–N1)',
+    niveis: ['Todos', 'N5', 'N4', 'N3', 'N2'],
+    bibliotecas: [
+      { id:'mapas', ico:'🗺️', nome:'Trilha dos 12 Mapas Gamificados', nivel:'N5', desc:'Aula Zero + 12 cenários de sobrevivência no Japão com áudio e roleplay.', url:'/idiomas/japones/' },
+      { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre (Curadoria)', nivel:'N5–N3', desc:'Links selecionados de Hiragana, Katakana, áudios e dicionários.', url:'/idiomas/biblioteca/' },
+      { id:'bibExcl', ico:'✨', nome:'Biblioteca Exclusiva da Professora', nivel:'N5–N2', desc:'PDFs próprios, áudios de diálogo e guias de viagem.', url:'/idiomas/teste/biblioteca-exclusiva/' },
+      { id:'gramN2', ico:'✦', nome:'Gramática N2 · 8 Semanas', nivel:'N2', desc:'Trilha guiada de estruturas avançadas com exercícios.', url:'/idiomas/atividades/gramatica-n2/' },
+      { id:'karaoke', ico:'🎤', nome:'Karaokê com Furigana', nivel:'N5–N2', desc:'Prática de escuta e leitura com músicas japonesas.', url:'/idiomas/planeta-utopia/salao/karaoke/' }
+    ],
+    catalogo: [
+      { id:'l1', titulo:'Mapa 01 · Aeroporto (Imigração)', nivel:'N5', tipo:'Mapa', ico:'✈️', url:'/idiomas/japones/mapa-aula.html?m=aeroporto', nota:'Faça os 5 turnos da Cena antes da próxima aula.' },
+      { id:'l2', titulo:'Mapa 02 · Sinalização (Pode ou não pode?)', nivel:'N5', tipo:'Mapa', ico:'🪧', url:'/idiomas/japones/mapa-aula.html?m=sinalizacao', nota:'Pratique いいですか e だめです!' },
+      { id:'l3', titulo:'Mapa 04 · Hotel (Check-in e Noites)', nivel:'N5', tipo:'Mapa', ico:'🏨', url:'/idiomas/japones/mapa-aula.html?m=hotel', nota:'Veja a colinha de 1泊 a 5泊 no botão Ar.' },
+      { id:'l4', titulo:'Mapa 06 · Restaurante & Restrições', nivel:'N5', tipo:'Mapa', ico:'🍜', url:'/idiomas/japones/mapa-aula.html?m=restaurante', nota:'Teste também o botão 🥗 Restrições no topo.' },
+      { id:'l5', titulo:'Guia PDF · Partículas は vs が', nivel:'N4', tipo:'PDF', ico:'📄', url:'https://unirversos.com/idiomas/aula-zero/resumo-essencial.pdf', au:'Áudio explicativo (3 min)', nota:'Leia a página 1 e traga 2 dúvidas.' },
+      { id:'l6', titulo:'Leitura Dokkai · Rotina em Tóquio', nivel:'N3', tipo:'Leitura', ico:'📖', url:'/idiomas/atividades/dokkai-n3/', nota:'Sublinhe 5 palavras novas no Caderno.' },
+      { id:'l7', titulo:'Gramática N2 · Semana 1 (〜に関して)', nivel:'N2', tipo:'Atividade', ico:'✦', url:'/idiomas/atividades/gramatica-n2/', nota:'Resolva os 4 blocos e marque como feito.' }
+    ]
+  },
+  en: {
+    escola: 'Demo Escola Parceira · Inglês (CEFR A1–C1)',
+    niveis: ['Todos', 'A1', 'A2', 'B1', 'B2'],
+    bibliotecas: [
+      { id:'mapas', ico:'🗺️', nome:'Travel Survival Maps (12 Scenarios)', nivel:'A1', desc:'Airport, hotel, restaurant & emergencies with interactive roleplay.', url:'#' },
+      { id:'bibLivre', ico:'📚', nome:'Open Audio & Reading Library', nivel:'A1–B2', desc:'Curated podcasts, graded readers and pronunciation tools.', url:'#' },
+      { id:'bibExcl', ico:'✨', nome:'Teacher Exclusive Pack', nivel:'A2–B2', desc:'Slide decks, speaking prompts and PDF worksheets.', url:'#' }
+    ],
+    catalogo: [
+      { id:'e1', titulo:'Unit 01 · Airport & Immigration Roleplay', nivel:'A1', tipo:'Mapa', ico:'✈️', url:'#', nota:'Practice speaking out loud twice.' },
+      { id:'e2', titulo:'Speaking Cards · Ordering at a Café', nivel:'A2', tipo:'Slides', ico:'🖼️', url:'#', nota:'Pick 3 phrases to use in our next call.' },
+      { id:'e3', titulo:'Listening · Job Interview Phrasal Verbs', nivel:'B1', tipo:'Áudio', ico:'🎧', url:'#', nota:'Listen once without transcript.' }
+    ]
+  }
+};
+
+function defaultState(){
+  return {
+    idioma: 'jp',
+    alunos: [
+      {
+        id: 'marina',
+        nome: 'Marina Silva',
+        email: 'marina@exemplo.com',
+        nivel: 'N5',
+        horario: 'Terça e Quinta · 19:00',
+        meet: 'https://meet.google.com/abc-defg-hij',
+        recado: 'Ótima evolução na pronúncia ontem! Foque no Mapa 02 antes de quinta.',
+        tarefa: 'Completar os 5 turnos do Mapa 02 (Sinalização) e salvar 3 palavras no Caderno.',
+        tarefaFeita: false,
+        mapasConcluidos: 2,
+        permissoes: { mapas:true, bibLivre:true, bibExcl:true, gramN2:false, karaoke:true },
+        licoes: [
+          { id:'l1', titulo:'Mapa 01 · Aeroporto (Imigração)', nivel:'N5', tipo:'Mapa', ico:'✈️', url:'/idiomas/japones/mapa-aula.html?m=aeroporto', nota:'Revisar にもつ e よやく.', feita:true },
+          { id:'l2', titulo:'Mapa 02 · Sinalização (Pode ou não pode?)', nivel:'N5', tipo:'Mapa', ico:'🪧', url:'/idiomas/japones/mapa-aula.html?m=sinalizacao', nota:'Pratique いいですか e だめです!', feita:false }
+        ],
+        cadernoAluno: [
+          { data:'Ontem', titulo:'Lição de casa · Aeroporto', texto:'もくてきち は とうきょう です。\nにもつ は ふたつ です。' },
+          { data:'28/11', titulo:'Dúvida sobre は e が', texto:'Quando uso よやく が あります vs ビザ は ありません?' }
+        ],
+        notasPrivadas: 'Marina vai viajar para Tóquio em abril. Priorizar sobrevivência prática e audição sem romaji a partir do Mapa 05.'
+      },
+      {
+        id: 'lucas',
+        nome: 'Lucas Mendes',
+        email: 'lucas@exemplo.com',
+        nivel: 'N2',
+        horario: 'Quarta · 20:30',
+        meet: 'https://meet.google.com/xyz-uvwx-rst',
+        recado: 'Liberei a Gramática N2 para você começar a Semana 1.',
+        tarefa: 'Fazer a leitura de Dokkai N3 e anotar 5 kanjis novos.',
+        tarefaFeita: true,
+        mapasConcluidos: 12,
+        permissoes: { mapas:true, bibLivre:true, bibExcl:true, gramN2:true, karaoke:false },
+        licoes: [
+          { id:'l7', titulo:'Gramática N2 · Semana 1 (〜に関して)', nivel:'N2', tipo:'Atividade', ico:'✦', url:'/idiomas/atividades/gramatica-n2/', nota:'Resolva os 4 blocos e marque como feito.', feita:false }
+        ],
+        cadernoAluno: [
+          { data:'29/11', titulo:'Frases com に関して', texto:'日本の文化に関してレポートを書きました。' }
+        ],
+        notasPrivadas: 'Foco na prova JLPT N2 de julho. Muito bom em leitura, precisa treinar produção oral.'
+      }
+    ]
+  };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  const d = defaultState();
+  saveState(d);
+  return d;
+}
+function saveState(st){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }catch(e){}
+}
+
+let ST = loadState();
+let UI = { alunoId: null, tab: 'agenda', buscaAluno: '', filtroNivel: 'Todos', buscaLib: '' };
+
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function getCfg(){ return CONFIGS[ST.idioma] || CONFIGS.jp; }
+
+function render(){
+  const cfg = getCfg();
+  $('escolaLabel').textContent = cfg.escola;
+  $('selIdioma').value = ST.idioma;
+  if(!UI.alunoId) renderLista();
+  else renderFicha();
+}
+
+function renderLista(){
+  const q = UI.buscaAluno.trim().toLowerCase();
+  const list = ST.alunos.filter(a => !q || a.nome.toLowerCase().includes(q) || a.nivel.toLowerCase().includes(q));
+  $('app').innerHTML = `
+    <div class="between">
+      <input type="search" class="search" id="inpBuscaAluno" style="max-width:340px" placeholder="🔍 Buscar aluno por nome ou nível…" value="${UI.buscaAluno}">
+      <span style="font-size:13.5px; color:var(--muted)"><strong>${ST.alunos.length}</strong> alunos ativos · clique em um aluno para gerenciar em 4 abas</span>
+    </div>
+    <div style="display:grid; gap:10px">
+      ${list.map(a => {
+        const libsOn = Object.values(a.permissoes || {}).filter(Boolean).length;
+        const feitas = (a.licoes || []).filter(l => l.feita).length;
+        return `
+          <button type="button" class="aluno-card" data-open="${a.id}">
+            <div class="av">${a.nome.charAt(0)}</div>
+            <div style="flex:1; min-width:190px">
+              <strong style="font-size:17px; display:block">${a.nome}</strong>
+              <span style="font-size:13.5px; color:var(--muted)">📅 ${a.horario}</span>
+            </div>
+            <div class="row" style="gap:6px">
+              <span class="pill nv">${a.nivel}</span>
+              <span class="pill ${a.tarefaFeita?'ok':'pink'}">${a.tarefaFeita ? '✓ Tarefa feita' : '⏳ Tarefa pendente'}</span>
+              <span class="pill">📚 ${feitas}/${(a.licoes||[]).length} lições</span>
+              <span class="pill">🔑 ${libsOn} bibliotecas</span>
+            </div>
+          </button>`;
+      }).join('')}
+    </div>`;
+  $('inpBuscaAluno').oninput = e => { UI.buscaAluno = e.target.value; renderLista(); };
+  $('app').querySelectorAll('[data-open]').forEach(b => {
+    b.onclick = () => { UI.alunoId = b.dataset.open; UI.tab = 'agenda'; render(); };
+  });
+}
+
+function renderFicha(){
+  const cfg = getCfg();
+  const a = ST.alunos.find(x => x.id === UI.alunoId);
+  if(!a){ UI.alunoId = null; render(); return; }
+
+  const tabs = [
+    { id:'agenda', label:'📅 Agenda & Pós-Aula' },
+    { id:'licoes', label:`📚 Lições & Biblioteca (${(a.licoes||[]).length})` },
+    { id:'perms',  label:`🔑 Permissões (${Object.values(a.permissoes||{}).filter(Boolean).length})` },
+    { id:'notas',  label:'📒 Caderno & Notas' }
+  ];
+
+  let body = '';
+  if(UI.tab === 'agenda'){
+    body = `
+      <div class="cx accent">
+        <div class="between">
+          <div>
+            <p class="eyebrow">Próxima aula</p>
+            <h2>📅 ${a.horario}</h2>
+          </div>
+          <a class="btn pri" href="${a.meet}" target="_blank" rel="noopener">🎥 Abrir Google Meet ↗</a>
+        </div>
+        <div class="grid2">
+          <div>
+            <label for="fRecado">Recado visível para o aluno</label>
+            <textarea id="fRecado" rows="2">${a.recado || ''}</textarea>
+          </div>
+          <div>
+            <label for="fTarefa">Tarefa da semana ${a.tarefaFeita ? '<span class="pill ok">✓ aluno marcou feita</span>' : '<span class="pill pink">pendente</span>'}</label>
+            <textarea id="fTarefa" rows="2">${a.tarefa || ''}</textarea>
+          </div>
+        </div>
+        <div class="between">
+          <span style="font-size:13px; color:var(--muted)">Ao salvar, a Área do Aluno já atualiza na hora.</span>
+          <button type="button" class="btn sage" id="btnSalvarAgenda">✓ Salvar recado e tarefa</button>
+        </div>
+      </div>
+
+      <div class="cx sage">
+        <p class="eyebrow sage">⚡ Fechar aula em 1 minuto (Pós-aula)</p>
+        <p style="font-size:14px; color:var(--muted)">Digite um resumo rápido do que foi visto hoje: ele vira o recado novo e registra no seu histórico privado.</p>
+        <div class="row">
+          <input type="text" id="inpPosAula" style="flex:1; min-width:220px" placeholder="Ex.: Revisamos いいですか, agora praticar Mapa 02…">
+          <button type="button" class="btn pri" id="btnPosAula">⚡ Registrar pós-aula</button>
+        </div>
+      </div>`;
+  } else if(UI.tab === 'licoes'){
+    const q = UI.buscaLib.trim().toLowerCase();
+    const cat = cfg.catalogo.filter(item =>
+      (UI.filtroNivel === 'Todos' || item.nivel === UI.filtroNivel) &&
+      (!q || item.titulo.toLowerCase().includes(q) || item.tipo.toLowerCase().includes(q))
+    );
+    body = `
+      <div class="cx">
+        <div class="between">
+          <h2>📌 Lições ativas deste aluno</h2>
+          <span style="font-size:13px; color:var(--muted)">Aparecem como cards abertos na tela do aluno</span>
+        </div>
+        ${(a.licoes || []).length === 0 ? `<p style="color:var(--muted)">Nenhuma lição enviada ainda. Escolha na biblioteca abaixo com 1 clique!</p>` : `
+          <div style="display:grid; gap:8px">
+            ${a.licoes.map((l, idx) => `
+              <div class="mat-item">
+                <div>
+                  <strong>${l.ico || '📄'} ${l.titulo}</strong>
+                  <span class="pill nv" style="margin-left:6px">${l.nivel}</span>
+                  <span class="pill ${l.feita?'ok':''}" style="margin-left:4px">${l.feita ? '✓ aluno fez' : 'em aberto'}</span>
+                  ${l.nota ? `<div style="font-size:13px; color:var(--muted); margin-top:2px">💬 ${l.nota}</div>` : ''}
+                </div>
+                <button type="button" class="btn small ghost" data-rm-lic="${idx}">✕ Tirar</button>
+              </div>`).join('')}
+          </div>`}
+      </div>
+
+      <div class="cx">
+        <div class="between">
+          <div>
+            <p class="eyebrow">Biblioteca por Nível (1 clique para enviar)</p>
+            <h2>📚 Escolher lição pronta</h2>
+          </div>
+          <div class="row" style="gap:6px">
+            ${cfg.niveis.map(nv => `<button type="button" class="btn small ${UI.filtroNivel===nv?'pri':''}" data-nv="${nv}">${nv}</button>`).join('')}
+          </div>
+        </div>
+        <input type="search" class="search" id="inpBuscaLib" placeholder="🔍 Filtrar por tema, mapa ou tipo (PDF, Mapa, Áudio)…" value="${UI.buscaLib}">
+        <div class="lib-grid">
+          ${cat.map(item => {
+            const jaTem = (a.licoes || []).some(x => x.id === item.id);
+            return `
+              <div class="lib-card">
+                <div>
+                  <div class="between" style="margin-bottom:4px">
+                    <span class="pill nv">${item.nivel} · ${item.tipo}</span>
+                  </div>
+                  <strong style="font-size:15.5px; display:block">${item.ico} ${item.titulo}</strong>
+                  <p style="font-size:13px; color:var(--muted); margin-top:4px">${item.nota}</p>
+                </div>
+                <button type="button" class="btn small ${jaTem?'sage':'pri'}" data-add-lic="${item.id}" ${jaTem?'disabled':''}>
+                  ${jaTem ? '✓ Já enviada' : '+ Enviar para aula'}
+                </button>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else if(UI.tab === 'perms'){
+    body = `
+      <div class="cx">
+        <div>
+          <p class="eyebrow sage">Controle visual sem copiar link</p>
+          <h2>🔑 Permissões & Bibliotecas de ${a.nome}</h2>
+          <p style="font-size:14px; color:var(--muted)">Ligue ou desligue o que este aluno enxerga na seção <strong>“Suas Bibliotecas & Trilhas”</strong>. A mudança é instantânea.</p>
+        </div>
+        <div class="perm-list">
+          ${cfg.bibliotecas.map(b => {
+            const on = !!(a.permissoes && a.permissoes[b.id]);
+            return `
+              <div class="perm-row ${on?'on':''}">
+                <div>
+                  <strong style="font-size:16px">${b.ico} ${b.nome}</strong>
+                  <span class="pill nv" style="margin-left:6px">${b.nivel}</span>
+                  <div style="font-size:13.5px; color:var(--muted)">${b.desc}</div>
+                </div>
+                <button type="button" class="sw ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="Liberar ${b.nome}" data-perm="${b.id}"></button>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else {
+    body = `
+      <div class="grid2">
+        <div class="cx">
+          <p class="eyebrow sage">Compartilhado pelo aluno</p>
+          <h2>📒 Caderno de ${a.nome}</h2>
+          ${(a.cadernoAluno || []).map(n => `
+            <div style="background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:12px">
+              <div class="between"><strong>${n.titulo}</strong><span style="font-size:12px; color:var(--muted)">${n.data}</span></div>
+              <pre style="font-family:inherit; white-space:pre-wrap; margin-top:6px; font-size:14px">${n.texto}</pre>
+            </div>`).join('')}
+        </div>
+        <div class="cx sage">
+          <p class="eyebrow sage">Privado (só você vê)</p>
+          <h2>🔒 Suas anotações</h2>
+          <textarea id="fNotasPriv" rows="6">${a.notasPrivadas || ''}</textarea>
+          <button type="button" class="btn sage" id="btnSalvarNotas" style="justify-self:start">✓ Salvar nota privada</button>
+        </div>
+      </div>`;
+  }
+
+  $('app').innerHTML = `
+    <div class="between">
+      <button type="button" class="btn small ghost" id="btnVoltar">← Todos os alunos</button>
+      <div class="row">
+        <span class="pill nv">Nível ${a.nivel}</span>
+        <a class="btn pri" href="../../../aluno/teste/prototipo-etapa1.html?aluno=${encodeURIComponent(a.id)}">👁️ Ver como ${a.nome.split(' ')[0]} vê →</a>
+      </div>
+    </div>
+    <div class="tabs">
+      ${tabs.map(t => `<button type="button" class="tab ${UI.tab===t.id?'on':''}" data-tab="${t.id}">${t.label}</button>`).join('')}
+    </div>
+    ${body}`;
+
+  $('btnVoltar').onclick = () => { UI.alunoId = null; render(); };
+  $('app').querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { UI.tab = b.dataset.tab; renderFicha(); }; });
+
+  if($('btnSalvarAgenda')){
+    $('btnSalvarAgenda').onclick = () => {
+      const novaTarefa = $('fTarefa').value.trim();
+      if(novaTarefa !== a.tarefa) a.tarefaFeita = false;
+      a.recado = $('fRecado').value.trim();
+      a.tarefa = novaTarefa;
+      saveState(ST); toast('Recado e tarefa salvos! ✓'); renderFicha();
+    };
+  }
+  if($('btnPosAula')){
+    $('btnPosAula').onclick = () => {
+      const txt = $('inpPosAula').value.trim();
+      if(!txt) return;
+      a.recado = txt;
+      a.notasPrivadas = `[Hoje] ${txt}\n` + (a.notasPrivadas || '');
+      saveState(ST); toast('Pós-aula registrado em 1 clique! ⚡'); renderFicha();
+    };
+  }
+  if($('inpBuscaLib')){
+    $('inpBuscaLib').oninput = e => { UI.buscaLib = e.target.value; renderFicha(); };
+  }
+  $('app').querySelectorAll('[data-nv]').forEach(b => { b.onclick = () => { UI.filtroNivel = b.dataset.nv; renderFicha(); }; });
+  $('app').querySelectorAll('[data-add-lic]').forEach(b => {
+    b.onclick = () => {
+      const item = cfg.catalogo.find(x => x.id === b.dataset.addLic);
+      if(!item) return;
+      a.licoes = a.licoes || [];
+      if(!a.licoes.some(x => x.id === item.id)){
+        a.licoes.unshift({ ...item, feita:false });
+        saveState(ST); toast(`"${item.titulo}" enviada para ${a.nome.split(' ')[0]}! ✓`); renderFicha();
+      }
+    };
+  });
+  $('app').querySelectorAll('[data-rm-lic]').forEach(b => {
+    b.onclick = () => {
+      a.licoes.splice(+b.dataset.rmLic, 1);
+      saveState(ST); toast('Lição removida.'); renderFicha();
+    };
+  });
+  $('app').querySelectorAll('[data-perm]').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.perm;
+      a.permissoes = a.permissoes || {};
+      a.permissoes[id] = !a.permissoes[id];
+      saveState(ST);
+      toast(a.permissoes[id] ? 'Biblioteca liberada para o aluno ✓' : 'Biblioteca ocultada para o aluno');
+      renderFicha();
+    };
+  });
+  if($('btnSalvarNotas')){
+    $('btnSalvarNotas').onclick = () => {
+      a.notasPrivadas = $('fNotasPriv').value;
+      saveState(ST); toast('Nota privada salva! 🔒');
+    };
+  }
+}
+
+$('selIdioma').onchange = e => {
+  ST.idioma = e.target.value;
+  UI.filtroNivel = 'Todos';
+  saveState(ST);
+  render();
+};
+$('btnReset').onclick = () => {
+  ST = defaultState();
+  UI.alunoId = null;
+  saveState(ST);
+  toast('Dados de demonstração restaurados!');
+  render();
+};
+
+render();
+})();
+</script>
+</body>
+</html>

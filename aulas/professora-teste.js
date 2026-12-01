@@ -64,17 +64,26 @@ function ligaHoje(){
 
 function lista(){
   editando = null;
-  const cards = alunos.map(a => {
-    const p = proximas(a, 1)[0];
-    return `<button type="button" class="aluno" data-id="${esc(a.id)}">
-      <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
-      <span class="info"><b>${esc(a.nome || 'Sem nome')}</b><span class="mut peq">${esc(a.id)}</span></span>
-      <span class="prox">${p && (a.gravar || []).includes(chave(p.ini)) ? '<em class="tag rec">gravar a próxima</em> ' : ''}${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">tarefa feita</em> ' : ''}${a.ativo === false ? '<em class="tag">pausado</em>' : p ? 'próxima: ' + esc(quando(p.ini)) : '<span class="mut">sem aula marcada</span>'}</span></button>`;
-  }).join('');
+  const renderCards = (q = '') => {
+    const f = q.trim().toLowerCase();
+    const list = alunos.filter(a => !f || (a.nome || '').toLowerCase().includes(f) || a.id.toLowerCase().includes(f));
+    return list.map(a => {
+      const p = proximas(a, 1)[0];
+      const nMat = (a.material || []).filter(m => m && m.t).length;
+      const nFeitos = (a.feitos || []).length;
+      return `<button type="button" class="aluno" data-id="${esc(a.id)}">
+        <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
+        <span class="info"><b>${esc(a.nome || 'Sem nome')}</b><span class="mut peq">${esc(a.id)}${nMat ? ` · 📚 ${nFeitos}/${nMat}` : ''}</span></span>
+        <span class="prox">${p && (a.gravar || []).includes(chave(p.ini)) ? '<em class="tag rec">gravar a próxima</em> ' : ''}${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">✓ tarefa feita</em> ' : ''}${a.ativo === false ? '<em class="tag">pausado</em>' : p ? 'próxima: ' + esc(quando(p.ini)) : '<span class="mut">sem aula marcada</span>'}</span></button>`;
+    }).join('') || '<p class="mut">Nenhum aluno encontrado.</p>';
+  };
   area.innerHTML = blocoHoje() + `<div class="topo"><h2>Seus alunos <span class="mut">(${alunos.length})</span></h2><div class="linha"><a class="btn claro" href="/idiomas/atividades/gramatica-n2/">✦ Atividades</a><button type="button" class="btn claro" id="todos">📚 Mandar para todos</button><button type="button" class="btn" id="novo">+ Novo aluno</button></div></div>
-    <div class="alunos">${cards || '<p class="mut">Nenhum aluno ainda. Clique em "+ Novo aluno" para começar.</p>'}</div>`;
+    ${alunos.length > 3 ? '<input type="search" id="busca-al" class="busca-al" placeholder="🔍 Buscar aluno por nome ou e-mail…">' : ''}
+    <div class="alunos" id="lista-al">${renderCards()}</div>`;
+  const ligaCards = () => area.querySelectorAll('.aluno').forEach(b => b.onclick = () => ficha(alunos.find(a => a.id === b.dataset.id)));
   $('novo').onclick = () => ficha(null); $('todos').onclick = mandarTodos;
-  area.querySelectorAll('.aluno').forEach(b => b.onclick = () => ficha(alunos.find(a => a.id === b.dataset.id)));
+  if ($('busca-al')) $('busca-al').oninput = e => { $('lista-al').innerHTML = renderCards(e.target.value); ligaCards(); };
+  ligaCards();
   ligaHoje();
 }
 
@@ -217,44 +226,96 @@ function previa(email){
   $('prev-cx').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+const PERM_BIBS = [
+  { id:'mapas', ico:'🗺️', nome:'Trilha dos 12 Mapas Gamificados', desc:'Aula Zero + 12 cenários de viagem com roleplay e áudio.', padrao:true },
+  { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre (Curadoria)', desc:'Hiragana, Katakana e materiais gratuitos selecionados.', padrao:true },
+  { id:'bibExcl', ico:'✨', nome:'Biblioteca Exclusiva', desc:'PDFs, áudios e guias exclusivos da professora.', padrao:false },
+  { id:'karaoke', ico:'🎤', nome:'Karaokê com Furigana', desc:'Treino de leitura e escuta com músicas japonesas.', padrao:false }
+];
+
 async function ficha(a){
   editando = a ? a.id : null; feitosAtual = (a && a.feitos) || []; a = a || { ativo: true, dur: 60, horarios: [], avulsas: [], pular: [], material: [] };
+  const perms = Object.assign({ mapas: true, bibLivre: true, bibExcl: false, karaoke: false }, a.permissoes || {});
   let notas = '';
   if (editando) { try { const n = await getDoc(doc(db, 'aulas_notas', editando)); if (n.exists()) notas = n.data().texto || ''; } catch (e) {} }
   area.innerHTML = `<button type="button" class="voltar" id="voltar">← Todos os alunos</button>
   <form class="cx ficha" id="f">
     <div class="topo"><h2>${editando ? esc(a.nome || editando) : 'Novo aluno'}</h2>${editando ? '<button type="button" class="mini" id="prev-ab">👁 Ver como o aluno vê</button>' : ''}</div>
-    <div class="dois">
-      <div><label for="f-nome">Nome</label><input id="f-nome" type="text" required value="${esc(a.nome)}"></div>
-      <div><label for="f-email">E-mail que o aluno usa para entrar</label><input id="f-email" type="email" required value="${esc(editando || '')}" ${editando ? 'readonly' : 'list="f-pessoas" placeholder="Digite ou escolha da lista"'} autocomplete="off"><datalist id="f-pessoas"></datalist>${editando ? '' : '<p class="mut peq" id="f-pdica"></p>'}</div>
+
+    <div class="f-tabs" role="tablist">
+      <button type="button" class="f-tab on" data-ftab="agenda">📅 Agenda &amp; Pós-Aula</button>
+      <button type="button" class="f-tab" data-ftab="licoes">📚 Lições &amp; Materiais</button>
+      <button type="button" class="f-tab" data-ftab="perms">🔑 Permissões</button>
+      <button type="button" class="f-tab" data-ftab="notas">📒 Caderno &amp; Notas</button>
     </div>
-    <div class="dois">
-      <div><label for="f-meet">Link do Google Meet deste aluno</label><input id="f-meet" type="url" placeholder="https://meet.google.com/…" value="${esc(a.meet)}"></div>
-      <div><label for="f-dur">Duração da aula (minutos)</label><input id="f-dur" type="number" min="15" max="240" step="5" value="${esc(a.dur || 60)}"></div>
+
+    <div class="f-pane" data-fpane="agenda">
+      <div class="dois">
+        <div><label for="f-nome">Nome</label><input id="f-nome" type="text" required value="${esc(a.nome)}"></div>
+        <div><label for="f-email">E-mail que o aluno usa para entrar</label><input id="f-email" type="email" required value="${esc(editando || '')}" ${editando ? 'readonly' : 'list="f-pessoas" placeholder="Digite ou escolha da lista"'} autocomplete="off"><datalist id="f-pessoas"></datalist>${editando ? '' : '<p class="mut peq" id="f-pdica"></p>'}</div>
+      </div>
+      <div class="dois">
+        <div><label for="f-meet">Link do Google Meet deste aluno</label><input id="f-meet" type="url" placeholder="https://meet.google.com/…" value="${esc(a.meet)}"></div>
+        <div><label for="f-dur">Duração da aula (minutos)</label><input id="f-dur" type="number" min="15" max="240" step="5" value="${esc(a.dur || 60)}"></div>
+      </div>
+      <label class="ck"><input id="f-ativo" type="checkbox" ${a.ativo === false ? '' : 'checked'}> Aulas ativas <span class="mut">(desmarque para pausar sem apagar — não conta licença ativa)</span></label>
+
+      <div class="pos-aula">
+        <label for="f-pos">⚡ Fechar aula em 1 minuto <span class="mut">(atualiza o recado e registra nas suas notas privadas)</span></label>
+        <div class="linha"><input id="f-pos" type="text" style="flex:1; min-width:200px; background:#fff" placeholder="Ex.: Revisamos いいですか, próximo passo é o Mapa 02…"><button type="button" class="mini" id="btn-pos">Aplicar resumo</button></div>
+      </div>
+
+      <div><label for="f-recado">Recado para o aluno</label><textarea id="f-recado" rows="2">${esc(a.recado)}</textarea></div>
+      <div><label for="f-tarefa">Tarefa ${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">✓ o aluno marcou como feita</em>' : ''}</label><textarea id="f-tarefa" rows="3">${esc(a.tarefa)}</textarea><p class="mut peq">Se você trocar o texto da tarefa, a marcação de feita volta a ficar em branco para o aluno.</p></div>
+
+      <fieldset><legend>Horário fixo toda semana <span class="mut">(horário de Brasília)</span></legend><div id="hs">${(a.horarios || []).map(linhaHorario).join('')}</div><button type="button" class="mini" data-add="h">+ horário fixo</button></fieldset>
+      <fieldset><legend>Aulas avulsas ou remarcadas</legend><div id="vs">${(a.avulsas || []).map(linhaAvulsa).join('')}</div><button type="button" class="mini" data-add="v">+ aula avulsa</button></fieldset>
+      <fieldset><legend>Dias sem aula <span class="mut">(feriado, viagem, falta)</span></legend><div id="ps">${(a.pular || []).map(linhaPular).join('')}</div><button type="button" class="mini" data-add="p">+ dia sem aula</button></fieldset>
     </div>
-    <label class="ck"><input id="f-ativo" type="checkbox" ${a.ativo === false ? '' : 'checked'}> Aulas ativas <span class="mut">(desmarque para pausar sem apagar)</span></label>
 
-    <fieldset><legend>Horário fixo toda semana <span class="mut">(horário de Brasília)</span></legend><div id="hs">${(a.horarios || []).map(linhaHorario).join('')}</div><button type="button" class="mini" data-add="h">+ horário fixo</button></fieldset>
-    <fieldset><legend>Aulas avulsas ou remarcadas</legend><div id="vs">${(a.avulsas || []).map(linhaAvulsa).join('')}</div><button type="button" class="mini" data-add="v">+ aula avulsa</button></fieldset>
-    <fieldset><legend>Dias sem aula <span class="mut">(feriado, viagem, falta)</span></legend><div id="ps">${(a.pular || []).map(linhaPular).join('')}</div><button type="button" class="mini" data-add="p">+ dia sem aula</button></fieldset>
+    <div class="f-pane" data-fpane="licoes" hidden>
+      <fieldset><legend>Materiais e lições <span class="mut">(aparecem como cards abertos na Área do aluno)</span></legend><div id="ms">${(a.material || []).map(linhaMat).join('')}</div><div class="linha"><button type="button" class="mini" id="pk-abre">📚 escolher da biblioteca</button><button type="button" class="mini" data-add="m">+ material</button></div></fieldset>
+      ${linksDoAluno(a)}
+      ${pedidos(a)}
+      <fieldset><legend>Gravações <span class="mut">(link do Drive ou YouTube; só para aulas que o aluno pediu)</span></legend><div id="gs">${(a.gravacoes || []).map(linhaGrav).join('')}</div><button type="button" class="mini" data-add="g">+ gravação</button></fieldset>
+    </div>
 
-    <div><label for="f-recado">Recado para o aluno</label><textarea id="f-recado" rows="2">${esc(a.recado)}</textarea></div>
-    <div><label for="f-tarefa">Tarefa ${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">o aluno marcou como feita</em>' : ''}</label><textarea id="f-tarefa" rows="3">${esc(a.tarefa)}</textarea><p class="mut peq">Se você trocar o texto da tarefa, a marcação de feita volta a ficar em branco para o aluno.</p></div>
-    <fieldset><legend>Materiais</legend><div id="ms">${(a.material || []).map(linhaMat).join('')}</div><div class="linha"><button type="button" class="mini" id="pk-abre">📚 escolher da biblioteca</button><button type="button" class="mini" data-add="m">+ material</button></div></fieldset>
-    ${linksDoAluno(a)}
-    ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
+    <div class="f-pane" data-fpane="perms" hidden>
+      <fieldset><legend>🔑 Bibliotecas e trilhas visíveis para este aluno</legend>
+        <div class="perm-list">${PERM_BIBS.map(b => `<label class="perm-row${perms[b.id] ? ' on' : ''}"><span><b>${b.ico} ${b.nome}</b><br><span class="mut peq">${b.desc}</span></span><input type="checkbox" class="perm-ck" data-perm="${b.id}" ${perms[b.id] ? 'checked' : ''}></label>`).join('')}</div>
+      </fieldset>
+      ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas (Gramática N2)</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
+    </div>
 
-    ${pedidos(a)}
-    <fieldset><legend>Gravações <span class="mut">(link do Drive ou YouTube; só para aulas que o aluno pediu)</span></legend><div id="gs">${(a.gravacoes || []).map(linhaGrav).join('')}</div><button type="button" class="mini" data-add="g">+ gravação</button></fieldset>
+    <div class="f-pane" data-fpane="notas" hidden>
+      <div class="privado"><label for="f-notas">Suas anotações <span class="mut">(só você vê)</span></label><textarea id="f-notas" rows="5">${esc(notas)}</textarea></div>
+    </div>
 
-    <div class="privado"><label for="f-notas">Suas anotações <span class="mut">(só você vê)</span></label><textarea id="f-notas" rows="4">${esc(notas)}</textarea></div>
-
-    <div class="linha"><button type="submit" class="btn">Salvar</button>${editando ? '<button type="button" class="btn claro perigo" id="apagar">Apagar aluno</button>' : ''}<span class="mut peq" id="st" aria-live="polite"></span></div>
+    <div class="linha"><button type="submit" class="btn">Salvar tudo</button>${editando ? '<button type="button" class="btn claro perigo" id="apagar">Apagar aluno</button>' : ''}<span class="mut peq" id="st" aria-live="polite"></span></div>
   </form>`;
   const f = $('f');
+  f.querySelectorAll('.f-tab').forEach(b => {
+    b.onclick = () => {
+      const t = b.dataset.ftab;
+      f.querySelectorAll('.f-tab').forEach(x => x.classList.toggle('on', x === b));
+      f.querySelectorAll('.f-pane').forEach(p => { p.hidden = p.dataset.fpane !== t; });
+      if ($('cad-al')) $('cad-al').hidden = t !== 'notas';
+    };
+  });
+  f.querySelectorAll('.perm-ck').forEach(ck => {
+    ck.onchange = () => ck.closest('.perm-row').classList.toggle('on', ck.checked);
+  });
+  if ($('btn-pos')) $('btn-pos').onclick = () => {
+    const v = $('f-pos').value.trim(); if (!v) return;
+    $('f-recado').value = v;
+    const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    $('f-notas').value = `[${hoje}] ${v}\n` + $('f-notas').value;
+    $('f-pos').value = '';
+    $('st').textContent = 'Resumo aplicado — clique em Salvar tudo ✓';
+  };
   $('voltar').onclick = () => lista();
   if (editando) $('prev-ab').onclick = () => previa(editando);
-  if (editando) { area.insertAdjacentHTML('beforeend', '<section class="cx" id="cad-al"></section>'); cadernoDoAluno(editando); atividadesDoAluno(editando); }
+  if (editando) { area.insertAdjacentHTML('beforeend', '<section class="cx" id="cad-al" hidden></section>'); cadernoDoAluno(editando); atividadesDoAluno(editando); }
   if (!editando) lePerfis().then(ps => {
     const ja = new Set(alunos.map(x => x.id)), livres = ps.filter(p => !ja.has(p.email));
     $('f-pessoas').innerHTML = livres.map(p => `<option value="${esc(p.email)}">${esc(p.nome || '')}</option>`).join('');
@@ -279,8 +340,10 @@ async function ficha(a){
     e.preventDefault();
     const email = $('f-email').value.trim().toLowerCase(), st = $('st');
     if (!editando && alunos.some(x => x.id === email)) { st.textContent = 'Esse e-mail já está cadastrado.'; return; }
+    const permissoes = {};
+    f.querySelectorAll('.perm-ck').forEach(ck => { permissoes[ck.dataset.perm] = ck.checked; });
     const dados = {
-      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked,
+      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes,
       horarios: [...f.querySelectorAll('[data-tipo="h"]')].map(r => ({ dia: Number(r.querySelector('select').value), hora: r.querySelector('input').value })).filter(h => h.hora),
       avulsas: [...f.querySelectorAll('[data-tipo="v"] input')].map(i => i.value).filter(Boolean).sort(),
       pular: [...f.querySelectorAll('[data-tipo="p"] input')].map(i => i.value).filter(Boolean).sort(),
