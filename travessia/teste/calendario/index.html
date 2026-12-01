@@ -439,7 +439,8 @@ footer a{color:var(--pink); text-decoration:none; margin-right:12px}
   .navlinks::-webkit-scrollbar{display:none}
   .quick-desk{display:none}
   .tabs{width:100%; border-radius:16px}
-  .tab{flex-direction:column; gap:2px; font-size:12px; padding:6px 4px; min-height:48px; border-radius:12px}
+  .tab{flex-direction:column; gap:2px; font-size:12px; padding:6px 4px; min-height:48px; border-radius:12px; min-width:0; white-space:normal; text-align:center; line-height:1.15; overflow-wrap:anywhere}
+  .tab > span:first-child{display:block; max-width:100%}
   .rot-bar{grid-template-columns:1fr auto; gap:8px}
   .rot-bar .nav{grid-column:1 / -1; justify-content:space-between; order:3}
   .rot-bar .nav h2{min-width:0; font-size:19px}
@@ -1659,9 +1660,29 @@ vigiaPend();
 
 window.addEventListener('storage',function(e){if(e.key==='uniCalPend')vigiaPend();});
 
+var OWNER_KEY='travessiaOwnerUid1';
+function lerOwner(){try{return localStorage.getItem(OWNER_KEY)||'';}catch(e){return '';}}
+function gravaOwner(u){try{if(u)localStorage.setItem(OWNER_KEY,u);else localStorage.removeItem(OWNER_KEY);}catch(e){}}
+function limparLocalOutroUsuario(){
+  ['uniCalendario1','uniViagemDatas1','travessiaStatusV1','travessiaBurocracia1','travessiaEmergencia1','agQueroIr','uniCalBase','uniCalPend','uniCalBackupConta','uniCalBackupAparelho','uniCalTraj','uniUrgSilenciado','uniLqFechadas','uniPassesCalc'].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+  gravaOwner('');
+  S=limpar(null);
+}
 document.addEventListener('uni-conta',function(ev){
+  var anterior=usuario;
   usuario=(ev.detail&&ev.detail.user)||null;syncPronto=false;estadoNuvem='';
-  nuvemUI();if(usuario){sincronizar();setTimeout(agendarVivo,4000);}
+  if(!usuario){
+    clearTimeout(tNuv);tNuv=null;
+    if(anterior||lerOwner()){limparLocalOutroUsuario();mostrarApp(false);mostrarSetup(false);}
+    nuvemUI();return;
+  }
+  var dono=lerOwner();
+  if(dono!==usuario.uid){
+    limparLocalOutroUsuario();
+    gravaOwner(usuario.uid);
+    mostrarApp(false);mostrarSetup(false);
+  }
+  nuvemUI();sincronizar();setTimeout(agendarVivo,4000);
 });
 function adotar(c){
   if(VER)return;
@@ -1735,6 +1756,8 @@ function escolherVersao(c,subirQi){
 async function salvarNuvem(){
   if(VER)return;
   if(!usuario||!window.CalNuvem||!S.ini)return;
+  var dono=lerOwner();if(dono&&dono!==usuario.uid)return;
+  gravaOwner(usuario.uid);
   clearTimeout(tNuv);tNuv=null;estadoNuvem='salvando';nuvemUI();
   try{await CalNuvem.salvar(JSON.parse(JSON.stringify(S)));syncPronto=true;ultimoSalvo=new Date();estadoNuvem='';gravaBase(S.atualizado);}
   catch(e){estadoNuvem='erro';}
@@ -1961,7 +1984,7 @@ preencherFusos();carregar();
 var diaParam=(new URLSearchParams(location.search)).get('dia');
 if(S.ini){var h0=hojeStr();mes=(okData(diaParam)?diaParam:(h0>=S.ini&&h0<=S.fim?h0:S.ini)).slice(0,7);$('#setup').hidden=true;mostrarApp(true);tudo();if(okData(diaParam))setTimeout(function(){abrirDia(diaParam);},80);}
 else{mostrarApp(false);mostrarSetup(false);}
-document.addEventListener('cosmos-sync-ready',function(){carregar();if(S.ini){$('#setup').hidden=true;mostrarApp(true);tudo();}});
+document.addEventListener('cosmos-sync-ready',function(){carregar();if(S.ini){$('#setup').hidden=true;mostrarApp(true);tudo();}else{mostrarApp(false);mostrarSetup(false);}});
 nuvemUI();receberLink();
 })();
 </script>
@@ -1995,7 +2018,7 @@ nuvemUI();receberLink();
   d.addEventListener('click',function(e){if(e.target===d)d.close();});
 })();
 </script>
-<script type="module" src="../cosmos-sync.js?v=1"></script>
+<script type="module" src="../cosmos-sync.js?v=2"></script>
 <script type="module" src="/travessia/calendario/nuvem.js?v=3"></script>
 <script defer src="/menu-ativo.js?v=2"></script><script defer src="/voltar-global.js?v=5"></script>
 <script src="/medir.js?v=1" defer></script>
