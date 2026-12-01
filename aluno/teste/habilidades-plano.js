@@ -29,7 +29,7 @@
       nomeEn: 'The 5 Polite Keys',
       desc: 'Base antes dos mapas: です, じゃないです, ます, ません e ください.',
       criterio: 'Disponível desde o início',
-      url: '/idiomas/teste/mapas/aula-zero.html',
+      url: '/idiomas/japones/aula-zero.html',
       padrao: 'auto'
     },
     {
@@ -51,7 +51,7 @@
       nomeEn: '12 Survival Maps',
       desc: 'Roleplay guiado do Aeroporto até Emergência com áudio e caderno.',
       criterio: 'Desbloqueia ao concluir a Aula Zero (ou liberação da professora)',
-      url: '/idiomas/teste/mapas/trilha-home.html',
+      url: '/idiomas/japones/',
       padrao: 'auto'
     },
     {
@@ -73,7 +73,7 @@
       nomeEn: 'Ear & Rhythm (Karaoke)',
       desc: 'Leitura em tempo real com furigana, tradução e pronúncia com músicas.',
       criterio: 'Desbloqueia ao jogar no Salão ou 3+ Mapas (ou liberação da professora)',
-      url: '/idiomas/teste/mapas/karaoke.html',
+      url: '/idiomas/planeta-utopia/salao/karaoke/',
       padrao: 'auto'
     },
     {
@@ -285,7 +285,7 @@
       const a = !!(mask & 1), f = !!(mask & 2), t = !!(mask & 4), ar = !!(mask & 8);
       const tot = (a ? 1 : 0) + (f ? 1 : 0) + (t ? 1 : 0) + (ar ? 1 : 0);
       const tag = comLink ? 'a' : 'div';
-      const href = comLink ? ` href="/idiomas/teste/mapas/mapa-aula.html?m=${m.slug}"` : '';
+      const href = comLink ? ` href="/idiomas/japones/mapa-aula.html?m=${m.slug}"` : '';
       return `<${tag}${href} class="mz-item${tot === 4 ? ' ok' : ''}">
         <span class="mz-t"><b>${m.num}</b> ${m.emo} ${m.nome}</span>
         <span class="mz-dots" title="Água · Fogo · Terra · Ar">

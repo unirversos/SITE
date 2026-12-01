@@ -28,8 +28,10 @@
       nome: 'As 5 Chaves Educadas',
       nomeEn: 'The 5 Polite Keys',
       desc: 'Base antes dos mapas: です, じゃないです, ます, ません e ください.',
+      descEn: 'Core base before maps: です, じゃないです, ます, ません and ください.',
       criterio: 'Disponível desde o início',
-      url: '/idiomas/teste/mapas/aula-zero.html',
+      criterioEn: 'Available from the start',
+      url: '/idiomas/japones/aula-zero.html',
       padrao: 'auto'
     },
     {
@@ -39,7 +41,9 @@
       nome: 'Leitura Kana (Hiragana & Katakana)',
       nomeEn: 'Kana Reading (Hiragana & Katakana)',
       desc: 'Reconhecimento de sons, sílabas e leitura guiada na Biblioteca Livre.',
+      descEn: 'Sound recognition, syllables and guided reading in the Open Library.',
       criterio: 'Disponível desde o início',
+      criterioEn: 'Available from the start',
       url: '/idiomas/biblioteca/',
       padrao: 'auto'
     },
@@ -50,8 +54,10 @@
       nome: '12 Mapas de Sobrevivência',
       nomeEn: '12 Survival Maps',
       desc: 'Roleplay guiado do Aeroporto até Emergência com áudio e caderno.',
+      descEn: 'Guided roleplay from Airport to Emergency with audio and notebook.',
       criterio: 'Desbloqueia ao concluir a Aula Zero (ou liberação da professora)',
-      url: '/idiomas/teste/mapas/trilha-home.html',
+      criterioEn: 'Unlocks after Lesson Zero (or teacher unlock)',
+      url: '/idiomas/japones/',
       padrao: 'auto'
     },
     {
@@ -61,7 +67,9 @@
       nome: 'Reflexo & Escuta no Salão',
       nomeEn: 'Listening & Reflexes in the Hall',
       desc: 'Treino de velocidade e precisão: Kaiten-Zushi, Konbini Express e Caligrafia.',
+      descEn: 'Speed and accuracy drills: Kaiten-Zushi, Konbini Express and Calligraphy.',
       criterio: 'Desbloqueia ao avançar em 2+ Mapas (ou liberação da professora)',
+      criterioEn: 'Unlocks after 2+ Maps (or teacher unlock)',
       url: '/idiomas/teste/salao/',
       padrao: 'auto'
     },
@@ -72,19 +80,26 @@
       nome: 'Ouvido & Ritmo (Karaokê)',
       nomeEn: 'Ear & Rhythm (Karaoke)',
       desc: 'Leitura em tempo real com furigana, tradução e pronúncia com músicas.',
+      descEn: 'Real-time reading with furigana, translation and pronunciation via songs.',
       criterio: 'Desbloqueia ao jogar no Salão ou 3+ Mapas (ou liberação da professora)',
-      url: '/idiomas/teste/mapas/karaoke.html',
+      criterioEn: 'Unlocks after playing in the Hall or 3+ Maps (or teacher unlock)',
+      url: '/idiomas/planeta-utopia/salao/karaoke/',
       padrao: 'auto'
     },
     {
       id: 'avancado',
       num: '06',
       ico: '✨',
-      nome: 'Gramática & Biblioteca Exclusiva',
-      nomeEn: 'Grammar & Exclusive Library',
-      desc: 'Materiais exclusivos da professora e galeria de gramática (N5 → N2).',
+      nome: 'Biblioteca Exclusiva & Gramática',
+      nomeEn: 'Exclusive Library & Grammar',
+      desc: 'PDFs, áudios exclusivos da professora e galeria de gramática (N5 → N2).',
+      descEn: 'Exclusive teacher PDFs, audio guides and grammar gallery (N5 → N2).',
       criterio: 'Liberado pela professora conforme seu nível',
-      url: '/idiomas/atividades/',
+      criterioEn: 'Unlocked by your teacher according to your level',
+      url: '/idiomas/teste/biblioteca-exclusiva/',
+      url2: '/idiomas/atividades/',
+      label2: '✦ Atividades',
+      label2En: '✦ Activities',
       padrao: 'locked'
     }
   ];
@@ -127,6 +142,8 @@
     const save = jGet('utopiaSave1', {}) || {};
     const salao = jGet('uniSalaoHistorico', []);
     const flashcards = jGet('uniFlashcards', []);
+    const notasCad = jGet('uniCadernoNotas', []);
+    const arrNotas = Array.isArray(notasCad) ? notasCad : [];
     const karaokeXP = parseInt(localStorage.getItem('uniKaraokeXP') || '0', 10) || 0;
     const stk = registrarStreak();
 
@@ -138,9 +155,10 @@
     MAPAS_META.forEach(m => {
       const st = mapasRaw[m.slug] || {};
       const steps = st.steps || {};
+      const temNota = arrNotas.some(n => n && n.mapa === m.slug);
       const agua = !!steps[1];
       const fogo = !!steps[2];
-      const terra = !!steps[4];
+      const terra = !!(steps[4] || temNota);
       const ar = !!(st.salao || st.ar || steps[3]);
       const mask = (agua ? 1 : 0) | (fogo ? 2 : 0) | (terra ? 4 : 0) | (ar ? 8 : 0);
       mapasBits.push(mask);
@@ -195,31 +213,75 @@
     };
   }
 
+  /* Mescla resumo local + remoto sem NUNCA regredir progresso (protege troca de aparelho!) */
+  function mesclarResumos(local, remoto) {
+    if (!remoto || typeof remoto !== 'object') return local;
+    if (!local || typeof local !== 'object') return remoto;
+    const bitsL = Array.isArray(local.mapasBits) ? local.mapasBits : [];
+    const bitsR = Array.isArray(remoto.mapasBits) ? remoto.mapasBits : [];
+    const mapasBits = MAPAS_META.map((_, i) => (Number(bitsL[i] || 0) | Number(bitsR[i] || 0)));
+    const pedras = mapasBits.reduce((s, m) => s + ((m & 1) ? 1 : 0) + ((m & 2) ? 1 : 0) + ((m & 4) ? 1 : 0) + ((m & 8) ? 1 : 0), 0);
+    const localTemSalao = (local.salaoPartidas || 0) >= (remoto.salaoPartidas || 0) && (local.salaoPartidas || 0) > 0;
+    const pontos = (local.salaoPartidas || local.mapasFeitos || local.azOk)
+      ? (local.pontosAtencao || [])
+      : (Array.isArray(remoto.pontosAtencao) && remoto.pontosAtencao.length ? remoto.pontosAtencao : (local.pontosAtencao || []));
+
+    return {
+      azOk: !!(local.azOk || remoto.azOk),
+      mapasFeitos: Math.max(local.mapasFeitos || 0, remoto.mapasFeitos || 0),
+      mapasTotal: 12,
+      pedras: Math.max(pedras, local.pedras || 0, remoto.pedras || 0),
+      pedrasMax: 48,
+      mapasBits,
+      salaoPartidas: Math.max(local.salaoPartidas || 0, remoto.salaoPartidas || 0),
+      salaoPrecisao: localTemSalao ? (local.salaoPrecisao || 0) : (remoto.salaoPrecisao || local.salaoPrecisao || 0),
+      salaoTempo: localTemSalao ? (local.salaoTempo || 0) : (remoto.salaoTempo || local.salaoTempo || 0),
+      karaokeXP: Math.max(local.karaokeXP || 0, remoto.karaokeXP || 0),
+      flashcards: Math.max(local.flashcards || 0, remoto.flashcards || 0),
+      nivel: Math.max(local.nivel || 1, remoto.nivel || 1),
+      xp: Math.max(local.xp || 0, remoto.xp || 0),
+      carimbos: Math.max(local.carimbos || 0, remoto.carimbos || 0),
+      streak: Math.max(local.streak || 0, remoto.streak || 0),
+      pontosAtencao: pontos.slice(0, 5)
+    };
+  }
+
+  /* Verifica se o resumo mesclado trouxe algum avanço real em relação ao remoto */
+  function ehMaisRico(merged, remoto) {
+    if (!remoto || typeof remoto !== 'object') {
+      /* Se ainda não existe remoto, só grava se o aluno tiver algum progresso real */
+      return !!(merged.azOk || merged.mapasFeitos > 0 || merged.pedras > 0 || merged.salaoPartidas > 0 || merged.karaokeXP > 0 || merged.flashcards > 0 || merged.xp > 0);
+    }
+    return assinaturaResumo(merged) !== assinaturaResumo(remoto);
+  }
+
   /* 8 Medalhas leves calculadas a partir do resumo */
-  function avaliarMedalhas(r) {
+  function avaliarMedalhas(r, lang) {
     const d = r || coletarResumoLocal();
+    const en = lang === 'en';
     return [
-      { id:'az',    emo:'🗝️', nome:'Primeiro Pouso',   desc:'Concluiu a Aula Zero',             ok: !!d.azOk },
-      { id:'m3',    emo:'🧭', nome:'Viajante Curioso', desc:'Avançou em 3+ Mapas',              ok: (d.mapasFeitos || 0) >= 3 },
-      { id:'m6',    emo:'🚅', nome:'Ritmo Shinkansen', desc:'Avançou em 6+ Mapas',              ok: (d.mapasFeitos || 0) >= 6 },
-      { id:'m12',   emo:'🏆', nome:'Mestre de Tóquio', desc:'Completou todos os 12 Mapas',      ok: (d.mapasFeitos || 0) >= 12 },
-      { id:'salao', emo:'🏮', nome:'Reflexo Afiado',   desc:'80%+ de precisão no Salão',        ok: (d.salaoPartidas || 0) >= 1 && (d.salaoPrecisao || 0) >= 80 },
-      { id:'fc',    emo:'🃏', nome:'Caderno Vivo',     desc:'Salvou 10+ Flashcards',            ok: (d.flashcards || 0) >= 10 },
-      { id:'kar',   emo:'🎤', nome:'Voz de Utopia',    desc:'Praticou no Karaokê Japonês',      ok: (d.karaokeXP || 0) > 0 },
-      { id:'stk',   emo:'🔥', nome:'Foco Constante',   desc:'Estudou 3+ dias seguidos',         ok: (d.streak || 0) >= 3 }
+      { id:'az',    emo:'🗝️', nome: en ? 'First Landing' : 'Primeiro Pouso',     desc: en ? 'Completed Lesson Zero' : 'Concluiu a Aula Zero',                ok: !!d.azOk },
+      { id:'m3',    emo:'🧭', nome: en ? 'Curious Traveler' : 'Viajante Curioso', desc: en ? 'Progressed in 3+ Maps' : 'Avançou em 3+ Mapas',                 ok: (d.mapasFeitos || 0) >= 3 },
+      { id:'m6',    emo:'🚅', nome: en ? 'Shinkansen Pace' : 'Ritmo Shinkansen',  desc: en ? 'Progressed in 6+ Maps' : 'Avançou em 6+ Mapas',                 ok: (d.mapasFeitos || 0) >= 6 },
+      { id:'m12',   emo:'🏆', nome: en ? 'Tokyo Master' : 'Mestre de Tóquio',     desc: en ? 'Completed all 12 Maps' : 'Completou todos os 12 Mapas',         ok: (d.mapasFeitos || 0) >= 12 },
+      { id:'salao', emo:'🏮', nome: en ? 'Sharp Reflex' : 'Reflexo Afiado',       desc: en ? '80%+ accuracy in the Hall' : '80%+ de precisão no Salão',       ok: (d.salaoPartidas || 0) >= 1 && (d.salaoPrecisao || 0) >= 80 },
+      { id:'fc',    emo:'🃏', nome: en ? 'Living Notebook' : 'Caderno Vivo',      desc: en ? 'Saved 10+ Flashcards' : 'Salvou 10+ Flashcards',                ok: (d.flashcards || 0) >= 10 },
+      { id:'kar',   emo:'🎤', nome: en ? 'Voice of Utopia' : 'Voz de Utopia',     desc: en ? 'Practiced in Karaoke' : 'Praticou no Karaokê Japonês',          ok: (d.karaokeXP || 0) > 0 },
+      { id:'stk',   emo:'🔥', nome: en ? 'Steady Focus' : 'Foco Constante',       desc: en ? '3+ day study streak' : 'Estudou 3+ dias seguidos',              ok: (d.streak || 0) >= 3 }
     ];
   }
 
   /* Calcula estado ('locked' | 'open' | 'done') e progresso (%) de cada habilidade */
-  function avaliarHabilidades(resumo, overridesProf, permissoesLegadas) {
+  function avaliarHabilidades(resumo, overridesProf, permissoesLegadas, lang) {
     const r = resumo || coletarResumoLocal();
     const ov = overridesProf || {};
     const perm = permissoesLegadas || null;
+    const en = lang === 'en';
 
     return HABILIDADES.map(h => {
       let estado = 'locked';
       let pct = 0;
-      let motivo = h.criterio;
+      let motivo = en ? (h.criterioEn || h.criterio) : h.criterio;
 
       if (h.id === 'chaves') {
         estado = r.azOk ? 'done' : 'open';
@@ -246,9 +308,9 @@
 
       /* Regra manual da professora tem prioridade total */
       const regra = ov[h.id];
-      if (regra === 'locked') { estado = 'locked'; motivo = 'Reservado pela professora para a próxima etapa'; }
-      else if (regra === 'open') { if (estado === 'locked') estado = 'open'; motivo = 'Liberado pela professora'; }
-      else if (regra === 'done') { estado = 'done'; pct = 100; motivo = 'Dominada ✓ (confirmado pela professora)'; }
+      if (regra === 'locked') { estado = 'locked'; motivo = en ? 'Reserved by your teacher for the next stage' : 'Reservado pela professora para a próxima etapa'; }
+      else if (regra === 'open') { if (estado === 'locked') estado = 'open'; motivo = en ? 'Unlocked by your teacher' : 'Liberado pela professora'; }
+      else if (regra === 'done') { estado = 'done'; pct = 100; motivo = en ? 'Mastered ✓ (confirmed by your teacher)' : 'Dominada ✓ (confirmado pela professora)'; }
 
       return Object.assign({}, h, { estado, pct, motivo, regra: regra || 'auto' });
     });
@@ -256,7 +318,8 @@
 
   /* Assinatura leve para só gravar no Firestore quando algo realmente mudou */
   function assinaturaResumo(r) {
-    return [r.azOk ? 1 : 0, r.mapasFeitos, r.pedras, (r.mapasBits || []).join(','), r.salaoPartidas, r.salaoPrecisao, r.karaokeXP, r.flashcards, r.nivel, r.xp, r.streak || 0].join('|');
+    if (!r) return '';
+    return [r.azOk ? 1 : 0, r.mapasFeitos || 0, r.pedras || 0, (r.mapasBits || []).join(','), r.salaoPartidas || 0, r.salaoPrecisao || 0, r.karaokeXP || 0, r.flashcards || 0, r.nivel || 1, r.xp || 0, r.streak || 0].join('|');
   }
 
   /* Detecta conquistas/desbloqueios novos desde a última visita para celebração leve */
@@ -285,7 +348,7 @@
       const a = !!(mask & 1), f = !!(mask & 2), t = !!(mask & 4), ar = !!(mask & 8);
       const tot = (a ? 1 : 0) + (f ? 1 : 0) + (t ? 1 : 0) + (ar ? 1 : 0);
       const tag = comLink ? 'a' : 'div';
-      const href = comLink ? ` href="/idiomas/teste/mapas/mapa-aula.html?m=${m.slug}"` : '';
+      const href = comLink ? ` href="/idiomas/japones/mapa-aula.html?m=${m.slug}"` : '';
       return `<${tag}${href} class="mz-item${tot === 4 ? ' ok' : ''}">
         <span class="mz-t"><b>${m.num}</b> ${m.emo} ${m.nome}</span>
         <span class="mz-dots" title="Água · Fogo · Terra · Ar">
@@ -303,6 +366,8 @@
     MAPAS_META,
     LISTA: HABILIDADES,
     coletarResumoLocal,
+    mesclarResumos,
+    ehMaisRico,
     avaliarMedalhas,
     avaliarHabilidades,
     assinaturaResumo,

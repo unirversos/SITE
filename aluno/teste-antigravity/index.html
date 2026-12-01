@@ -93,7 +93,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .cad-lista{display:flex;flex-direction:column;gap:8px}
 .cad-i{display:flex;justify-content:space-between;align-items:baseline;gap:12px;text-decoration:none;color:inherit;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 14px;min-height:44px}
 .cad-i:hover{border-color:var(--pink)}
-.cad-i b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cad-i small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.cad-i b{font-size:15px;min-width:0;overflow-wrap:anywhere;line-height:1.35}.cad-i small{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .cad-abrir{font-size:14px;font-weight:700;color:var(--pink-deep);text-decoration:none}
 .atalhos{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px}
 @media(max-width:900px){.atalhos{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .mat-c{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mat-c .pg{align-self:flex-start}
 .mat-n{font-size:13.5px;color:#705f6c}
 .mi{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;border:1.5px solid #ecdadd;color:var(--c)}.mi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-top:12px}html.previa [id^="cf-"],html.previa [id^="bz-"],html.previa .voltar-global,html.previa .uni-conta{display:none!important}
+html.previa .wrap>*:not(.cart-wrap):not(#area):not(.u-tabs):not(.u-pane){display:none!important}html.previa .teste-faixa,html.previa .cart-foot,html.previa #btn-sync-prof{display:none!important}html.previa body{padding-top:12px}html.previa [id^="cf-"],html.previa [id^="bz-"],html.previa .voltar-global,html.previa .uni-conta{display:none!important}
 .ver-trilha{margin:0}.dois:has(#continuar[hidden]){grid-template-columns:1fr}
 .mi.emo{font-size:18px;line-height:1}
 .pg{font-size:11px;font-weight:700;color:#a0712a;background:#fbf1de;border-radius:999px;padding:1px 8px}
@@ -139,14 +139,15 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
 
 .au-bar{display:flex;align-items:center;gap:10px;background:#f3f0fa;padding:8px 14px}.au-bar span{font-weight:700;font-size:13px;color:#5d4c97;flex:none}.au-if{flex:1;height:56px;border:0;border-radius:8px;background:#fff}
 .mat-n{font-size:14px;color:#705f6c;margin:0}
-.lic-grid{display:grid;gap:10px}
-.lic-card{background:#fdf6f4;border:1.5px solid #ecdadd;border-radius:16px;padding:12px 15px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.lic-card.feita{background:#e8efe8;border-color:rgba(81,113,88,.35)}
+.lic-grid{display:flex;flex-direction:column;gap:0}
+.lic-card{background:transparent;border:0;border-bottom:1px dashed #ecdadd;border-radius:0;padding:12px 2px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.lic-card:last-child{border-bottom:0}
+.lic-card.feita{opacity:.8}
 .lic-main{display:flex;gap:10px;align-items:center;flex:1;min-width:200px}
 .mini-b.pri{background:#c23f5e;border-color:#c23f5e;color:#fff}
-.bib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.bib-c{background:#fff;border:1.5px solid #ecdadd;border-left:5px solid #517158;border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;display:grid;gap:3px;transition:.15s}
-.bib-c:hover{border-color:#c23f5e;transform:translateY(-2px)}
+.bib-grid{display:flex;flex-wrap:wrap;gap:10px}
+.bib-c{background:transparent;border:0;border-left:3px solid #517158;border-radius:0;padding:4px 12px;text-decoration:none;color:inherit;display:grid;gap:2px;transition:.15s}
+.bib-c:hover{border-left-color:#c23f5e}
 .bib-c b{font-size:15px}.bib-c span{font-size:13px;color:#705f6c}
 .visor-bg{position:fixed;inset:0;z-index:80;background:rgba(58,43,56,.52);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
 .visor-box{width:min(1120px,96vw);height:92vh;background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3)}
@@ -155,61 +156,78 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
 .visor-foot{padding:8px 16px;background:#fdf6f4;border-top:1.5px solid #ecdadd}
 .teste-faixa{background:#fbf1de;color:#7a5418;font-size:13px;text-align:center;padding:6px 12px}
 
-/* Carteirinha oficial compacta no topo */
-.cart-wrap{background:#fff;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 28px -20px rgba(58,43,56,.45)}
-.cart-top{background:linear-gradient(90deg,#c23f5e,#d46579);color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em}
-.cart-top b{font-family:'Baloo 2',sans-serif;font-size:14px;letter-spacing:.04em}
-.cart-top ruby rt{font-size:8.5px;font-weight:500;opacity:.9}
-.cart-body{padding:16px 18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
-.cart-photo{width:88px;height:104px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fcecef,#fdf6f4);border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:36px;text-decoration:none}
+/* Cabeçalho minimalista com Avatar da Carteirinha (sem card pesado) */
+.cart-wrap{padding:6px 0 14px;border-bottom:1.5px solid var(--line)}
+.cart-body{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.cart-photo{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#f8dde1;border:2.5px solid #fff;box-shadow:0 6px 16px -10px rgba(58,43,56,.4);flex:none;display:grid;place-items:center;font-size:32px;text-decoration:none}
 .cart-photo svg{width:100%;height:100%;display:block}
-.cart-info{flex:1;min-width:210px;display:grid;gap:6px}
+.cart-info{flex:1;min-width:210px;display:grid;gap:4px}
 .cart-nome-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.cart-nome-row h1{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(24px,4.5vw,32px);line-height:1.05}
+.cart-nome-row h1{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(26px,4.5vw,34px);line-height:1.05}
 .cart-nome-row h1 em{font-style:normal;color:var(--pink)}
-.cart-kata{font-size:13px;font-weight:700;color:var(--sage);background:var(--sage-soft);padding:2px 9px;border-radius:999px}
-.cart-stats{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted);align-items:center}
+.cart-kata{font-size:12.5px;font-weight:700;color:var(--sage);background:var(--sage-soft);padding:1px 9px;border-radius:999px}
+.cart-info .nv{color:var(--muted);font-size:13.5px}
+.cart-info .nv a{color:var(--pink-deep);font-weight:700;text-decoration:none;margin-left:8px}
+.cart-info .nv a:hover{text-decoration:underline}
+.cart-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
 .cart-stats b{color:var(--ink)}
-.cart-xp{height:7px;border-radius:999px;background:#f3e6e9;overflow:hidden;max-width:280px}
-.cart-xp i{display:block;height:100%;background:linear-gradient(90deg,#c23f5e,#e08c86);border-radius:999px}
-.cart-foot{padding:10px 18px;background:#fdf6f4;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.cart-xp{height:5px;border-radius:999px;background:#efe2e6;overflow:hidden;max-width:220px;margin:2px 0}
+.cart-xp i{display:block;height:100%;background:var(--pink);border-radius:999px}
+.cart-foot{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.link-sutil{font-size:13.5px;font-weight:700;color:var(--pink-deep);text-decoration:none}
+.link-sutil:hover{text-decoration:underline}
+@media(max-width:520px){
+  .cart-photo{width:62px;height:62px;font-size:26px}
+  .cart-stats{gap:4px 10px;font-size:12px}
+}
 
-/* Abas leves da Área do Aluno */
-.u-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.u-tab{font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
-.u-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* Faixa discreta da Área da Professora (1 linha limpa) */
+.prof-card{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:0!important;border-left:4px solid var(--pink)!important;border-radius:12px!important;padding:10px 16px!important;text-decoration:none;color:inherit}
+.prof-card:hover{background:#fff8f9}
+.prof-card>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.prof-card b{font-size:14.5px;color:var(--ink)}
+.prof-go{font-weight:800;color:var(--pink-deep);white-space:nowrap;font-size:14px}
+
+/* Abas minimalistas com linha inferior */
+.u-tabs{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1.5px solid var(--line);padding-bottom:0}
+.u-tab{font:inherit;font-size:15px;font-weight:700;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 2px 10px;margin-bottom:-1.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .15s,border-color .15s}
+.u-tab:hover{color:var(--ink)}
+.u-tab.on{color:var(--pink-deep);border-bottom-color:var(--pink)}
+.u-pane{background:transparent!important;border:0!important;border-radius:0!important;padding:4px 0!important}
 .u-pane[hidden]{display:none!important}
 
-/* Plano de desbloqueio de habilidades */
-.hab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.hab-card{background:#fdf6f4;border:1.5px solid var(--line);border-left:5px solid var(--pink);border-radius:16px;padding:14px 15px;display:flex;flex-direction:column;gap:8px;transition:.15s}
-.hab-card.done{background:#e8efe8;border-left-color:var(--sage)}
-.hab-card.locked{background:#f7f2f3;border-left-color:#cab9be;opacity:.76}
-.hab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.hab-num{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.hab-st{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+/* Lista limpa de Habilidades (sem sistema de cards!) */
+.hab-grid{display:flex;flex-direction:column;gap:0}
+.hab-card{background:transparent;border:0;border-bottom:1px dashed var(--line);border-left:4px solid var(--pink);border-radius:0;padding:13px 0 13px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px}
+.hab-card:last-child{border-bottom:0}
+.hab-card.done{border-left-color:var(--sage)}
+.hab-card.locked{border-left-color:#d8c8cd;opacity:.65}
+.hab-main{flex:1;min-width:220px;display:grid;gap:3px}
+.hab-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hab-num{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.hab-st{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
 .hab-st.open{background:#fcecef;color:var(--pink-deep)}
-.hab-st.done{background:#d4e6d6;color:#2f4c35}
-.hab-st.locked{background:#ebe2e5;color:#705f6c}
-.hab-bar{height:7px;border-radius:999px;background:rgba(58,43,56,.10);overflow:hidden}
+.hab-st.done{background:#e8efe8;color:#3f5c46}
+.hab-st.locked{background:#f0e6e9;color:#705f6c}
+.hab-bar{height:5px;border-radius:999px;background:#efe2e6;overflow:hidden;max-width:180px;margin-top:2px}
 .hab-bar i{display:block;height:100%;background:var(--sage);border-radius:999px}
-.hab-cel{background:#fff7df;border:1.5px solid #efc463;color:#7a5418;border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.hab-cel{background:#fff7df;border-left:4px solid #efc463;color:#7a5418;border-radius:10px;padding:9px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700}
 
-/* Matriz compacta dos 12 Mapas (💧🔥🌱🌬️) e Medalhas */
-.mz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
-.mz-item{background:#fdf6f4;border:1.5px solid var(--line);border-radius:13px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px;text-decoration:none;color:inherit;font-size:13px;transition:.15s}
-a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
-.mz-item.ok{background:var(--sage-soft);border-color:rgba(81,113,88,.35)}
-.mz-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Matriz dos 12 Mapas em lista limpa de 2 colunas e Medalhas em selos leves */
+.mz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 24px}
+.mz-item{background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:8px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:inherit;font-size:14px}
+a.mz-item:hover{color:var(--pink-deep)}
+.mz-item.ok .mz-t{color:#3f5c46;font-weight:700}
+.mz-t{line-height:1.25;overflow-wrap:anywhere}
 .mz-dots{display:inline-flex;align-items:center;gap:4px;flex:none}
-.mz-dots small{font-size:11px;color:var(--muted);margin-left:2px;font-weight:700}
-.mz-d{width:9px;height:9px;border-radius:50%;background:#dfd3d6;display:inline-block}
+.mz-dots small{font-size:11px;color:var(--muted);margin-left:3px;font-weight:700}
+.mz-d{width:8px;height:8px;border-radius:50%;background:#dfd3d6;display:inline-block}
 .mz-d.ag.on{background:#467ba4}.mz-d.fg.on{background:#c23f5e}.mz-d.tr.on{background:#4f745b}.mz-d.ar.on{background:#8e681c}
-.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.med-c{background:#fdf6f4;border:1.5px solid var(--line);border-radius:15px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13px}
+.med-grid{display:flex;flex-wrap:wrap;gap:8px}
+.med-c{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;display:inline-flex;gap:7px;align-items:center;font-size:13px}
 .med-c.ok{background:#fffaf0;border-color:#efc463}
-.med-c.off{opacity:.52;filter:grayscale(.8)}
-.med-ic{font-size:24px;line-height:1;flex:none}
+.med-c.off{opacity:.48;filter:grayscale(.9)}
+.med-ic{font-size:16px;line-height:1;flex:none}
 </style>
 </head>
 <body>
@@ -227,13 +245,8 @@ a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
     </div>
   </nav>
 
-  <!-- CARTEIRINHA OFICIAL COMPACTA -->
+  <!-- TOPO MINIMALISTA COM AVATAR DA CARTEIRINHA -->
   <header class="cart-wrap" aria-label="Carteirinha de aventureiro">
-    <div class="cart-top">
-      <span>PLANETA UTOPIA · <span data-i="area">ÁREA DO ALUNO</span></span>
-      <b><ruby>冒険者証<rt>ぼうけんしゃしょう</rt></ruby></b>
-      <span id="cart-lv-badge">Nível 1</span>
-    </div>
     <div class="cart-body">
       <a class="cart-photo" id="av" href="/idiomas/avatar/" aria-label="Avatar da Carteirinha"></a>
       <div class="cart-info">
@@ -244,27 +257,25 @@ a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
         <p class="nv" id="nivel" style="margin:0"></p>
         <div class="cart-xp" aria-hidden="true"><i id="cart-xp-bar" style="width:10%"></i></div>
         <div class="cart-stats">
+          <span><b id="cart-lv-badge">Nível 1</b></span>
           <span>✨ <b id="cart-xp-txt">0 XP</b></span>
           <span>🔥 <b id="cart-streak">1 dia</b></span>
-          <span>🗺️ <b id="cart-mapas">0/12</b> mapas</span>
-          <span>🌱 <b id="cart-habs">0/6</b> habilidades</span>
+          <span>🗺️ <b id="cart-mapas">0/12</b> <span data-ut="mapas">mapas</span></span>
+          <span>🌱 <b id="cart-habs">0/6</b> <span data-ut="habs">habilidades</span></span>
         </div>
       </div>
+    </div>
+    <div class="cart-foot">
+      <a class="link-sutil" href="/idiomas/avatar/" data-ut="editarCart">🎫 Abrir / editar carteirinha →</a>
       <div class="perfil-a">
         <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
         <button type="button" class="sair-topo" id="sair-topo" data-i="sair">sair</button>
       </div>
     </div>
-    <div class="cart-foot">
-      <span class="mut peq" id="cart-sub">Sua carteirinha acompanha você nos mapas, no Salão e nas aulas.</span>
-      <div class="linha">
-        <a class="mini-b" href="/idiomas/avatar/">🪪 Abrir / editar carteirinha</a>
-      </div>
-    </div>
   </header>
 
-  <a class="cx prof-card" id="prof-card" href="/aulas/professora/teste/" hidden>
-    <span><span class="eyebrow">área da professora</span><b>Seus alunos, horários, habilidades e acompanhamento</b><span class="mut peq">Só você vê este cartão.</span></span>
+  <a class="prof-card" id="prof-card" href="/aulas/professora/teste/" hidden>
+    <span><span class="eyebrow">área da professora</span><b>Seus alunos, horários e habilidades</b></span>
     <span class="prof-go">Abrir →</span>
   </a>
 
@@ -273,23 +284,23 @@ a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
 
   <!-- 3 ABAS LEVES (Habilidades & Exercícios | Caderno | Evolução) -->
   <nav class="u-tabs" role="tablist" aria-label="Seções do aluno">
-    <button type="button" class="u-tab on" data-utab="habs" role="tab" aria-selected="true">🌱 Habilidades &amp; Exercícios</button>
-    <button type="button" class="u-tab" data-utab="caderno" role="tab" aria-selected="false">📒 Caderno</button>
-    <button type="button" class="u-tab" data-utab="evolucao" role="tab" aria-selected="false">📊 Evolução</button>
+    <button type="button" class="u-tab on" data-utab="habs" role="tab" aria-selected="true" data-ut="tabHabs">🌱 Habilidades &amp; Exercícios</button>
+    <button type="button" class="u-tab" data-utab="caderno" role="tab" aria-selected="false" data-ut="tabCad">📒 Caderno</button>
+    <button type="button" class="u-tab" data-utab="evolucao" role="tab" aria-selected="false" data-ut="tabEv">📊 Evolução</button>
   </nav>
 
   <section class="cx u-pane" id="pane-habs" data-upane="habs" style="border-left:5px solid var(--pink)">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
       <div>
-        <p class="eyebrow">plano de desbloqueio</p>
-        <h2>🌱 Suas habilidades na jornada</h2>
+        <p class="eyebrow" data-ut="planoEyebrow">plano de desbloqueio</p>
+        <h2 data-ut="planoTit">🌱 Suas habilidades na jornada</h2>
       </div>
       <span class="mut peq" id="hab-resumo">Desbloqueie etapas conforme avança ou com a professora.</span>
     </div>
     <div class="hab-cel" id="hab-celebracao" hidden></div>
     <div class="hab-grid" id="hab-plano"></div>
     <details class="det" style="margin-top:4px">
-      <summary>🗺️ Ver matriz dos 12 Mapas (💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)</summary>
+      <summary data-ut="mzSum">🗺️ Ver matriz dos 12 Mapas (💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)</summary>
       <div class="det-c" id="mz-aluno"></div>
     </details>
     <div id="continuar" hidden>
@@ -306,15 +317,15 @@ a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
   <section class="cx u-pane" id="desempenho" data-upane="evolucao" aria-labelledby="h-desemp" style="border-left:5px solid var(--sage)" hidden>
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
       <div>
-        <p class="eyebrow verde" id="h-desemp">salão unirversos · evolução</p>
-        <h2>📊 Tempo &amp; desempenho na jornada</h2>
+        <p class="eyebrow verde" id="h-desemp" data-ut="evEyebrow">salão unirversos · evolução</p>
+        <h2 data-ut="evTit">📊 Tempo &amp; desempenho na jornada</h2>
       </div>
-      <button type="button" class="mini-b" id="btn-sync-prof">☁️ Enviar evolução p/ professora</button>
+      <button type="button" class="mini-b" id="btn-sync-prof" data-ut="btnSync">☁️ Enviar evolução p/ professora</button>
     </div>
     <p class="mut peq" id="st-sync-prof" aria-live="polite"></p>
     <div id="desempenho-salao"></div>
     <div class="bloco">
-      <p class="eyebrow">🏆 conquistas</p>
+      <p class="eyebrow" data-ut="medTit">🏆 conquistas</p>
       <div class="med-grid" id="med-grid"></div>
     </div>
   </section>
@@ -330,7 +341,7 @@ a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
 <script src="/idiomas/dados/trilha-mapas.js?v=2"></script>
 <script src="/paralelos/temas.js?v=1"></script>
 <script src="/caderno-dados.js?v=8"></script>
-<script src="./habilidades-plano.js?v=3"></script>
+<script src="./habilidades-plano.js?v=4"></script>
 <script type="module" src="/aluno/aluno.js?v=5"></script>
 <script>
 (function(){
@@ -347,29 +358,44 @@ a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
     };
   });
 
+  /* Tradução leve PT / EN dos novos rótulos */
+  var UI_TX = {
+    pt: { mapas:'mapas', habs:'habilidades', editarCart:'🎫 Abrir / editar carteirinha', tabHabs:'🌱 Habilidades & Exercícios', tabCad:'📒 Caderno', tabEv:'📊 Evolução', planoEyebrow:'plano de desbloqueio', planoTit:'🌱 Suas habilidades na jornada', mzSum:'🗺️ Ver matriz dos 12 Mapas (💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)', evEyebrow:'salão unirversos · evolução', evTit:'📊 Tempo & desempenho na jornada', btnSync:'☁️ Enviar evolução p/ professora', medTit:'🏆 conquistas' },
+    en: { mapas:'maps', habs:'skills', editarCart:'🎫 Open / edit adventurer card', tabHabs:'🌱 Skills & Exercises', tabCad:'📒 Notebook', tabEv:'📊 Progress', planoEyebrow:'skill unlock plan', planoTit:'🌱 Your skills on the journey', mzSum:'🗺️ View 12 Maps matrix (💧 Water · 🔥 Fire · 🌱 Earth · 🌬️ Air)', evEyebrow:'unirversos hall · progress', evTit:'📊 Time & performance on the journey', btnSync:'☁️ Send progress to teacher', medTit:'🏆 badges' }
+  };
+  function aplicaUiLang(){
+    var lang = (window.UniL && window.UniL.lang === 'en') ? 'en' : 'pt';
+    var d = UI_TX[lang];
+    document.querySelectorAll('[data-ut]').forEach(function(el){ if(d[el.dataset.ut]) el.textContent = d[el.dataset.ut]; });
+  }
+
   /* Hidrata dados extras da Carteirinha oficial (katakana, XP, streak, mapas) */
-  function atualizaCarteirinha(){
+  function atualizaCarteirinha(resumoExt){
     var A = window.UtopiaAvatar, a = A && A.load ? A.load() : null;
     var H = window.UniHabilidades;
+    var en = window.UniL && window.UniL.lang === 'en';
     if(a && a.profile && a.profile.kata){
       var k = document.getElementById('cart-kata');
       if(k){ k.textContent = a.profile.kata; k.hidden = false; }
     }
     if(H){
-      var r = H.coletarResumoLocal();
-      var lv = document.getElementById('cart-lv-badge'); if(lv) lv.textContent = 'Nível ' + r.nivel;
-      var xp = document.getElementById('cart-xp-txt'); if(xp) xp.textContent = r.xp + ' XP';
-      var sk = document.getElementById('cart-streak'); if(sk) sk.textContent = r.streak + (r.streak === 1 ? ' dia' : ' dias');
-      var bar = document.getElementById('cart-xp-bar'); if(bar) bar.style.width = Math.min(100, (r.xp % 100) || (r.xp ? 100 : 8)) + '%';
-      var mp = document.getElementById('cart-mapas'); if(mp) mp.textContent = r.mapasFeitos + '/' + r.mapasTotal;
+      var r = resumoExt || H.coletarResumoLocal();
+      var lv = document.getElementById('cart-lv-badge'); if(lv) lv.textContent = (en ? 'Level ' : 'Nível ') + (r.nivel || 1);
+      var xp = document.getElementById('cart-xp-txt'); if(xp) xp.textContent = (r.xp || 0) + ' XP';
+      var sk = document.getElementById('cart-streak'); if(sk) sk.textContent = (r.streak || 1) + (en ? ((r.streak || 1) === 1 ? ' day' : ' days') : ((r.streak || 1) === 1 ? ' dia' : ' dias'));
+      var bar = document.getElementById('cart-xp-bar'); if(bar) bar.style.width = Math.min(100, ((r.xp || 0) % 100) || (r.xp ? 100 : 8)) + '%';
+      var mp = document.getElementById('cart-mapas'); if(mp) mp.textContent = (r.mapasFeitos || 0) + '/' + (r.mapasTotal || 12);
     }
+    aplicaUiLang();
   }
+  window.UniAtualizaCarteirinha = atualizaCarteirinha;
   atualizaCarteirinha();
-  document.addEventListener('uni-progresso', atualizaCarteirinha);
+  document.addEventListener('uni-progresso', function(){ atualizaCarteirinha(); });
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(function(){ atualizaCarteirinha(); }, 20); }); });
 })();
 </script>
 <script src="/idiomas/dados/cursos-gratis.js?v=1"></script>
-<script type="module" src="/aulas/aluno-teste-antigravity.js?v=7"></script>
+<script type="module" src="/aulas/aluno-teste-antigravity.js?v=9"></script>
 <script defer src="./desempenho-salao.js?v=1"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 </body>

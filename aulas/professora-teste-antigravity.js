@@ -99,7 +99,7 @@ function lista(){
     if (filtroSt === 'ativos') return a.ativo !== false;
     if (filtroSt === 'pausados') return a.ativo === false;
     if (filtroSt === 'tarefa') return !!(a.tarefa && a.tarefaFeita === a.tarefa);
-    if (filtroSt === 'gravar') { const p = proximas(a, 1)[0]; return !!(p && (a.gravar || []).includes(chave(p.ini))); }
+    if (filtroSt === 'gravar') { return proximas(a, 5).some(p => (a.gravar || []).includes(chave(p.ini))); }
     return true;
   };
   const renderCards = () => {
@@ -342,7 +342,7 @@ async function ficha(a){
     </div>
 
     <div class="f-pane" data-fpane="perms" hidden>
-      <fieldset><legend>🌱 Plano de Desbloqueio de Habilidades <span class="mut">(automático ou controle manual da professora)</span></legend>
+      <fieldset><legend>🌱 Plano de Desbloqueio de Habilidades <span class="mut">(controle único — substitui os antigos checkboxes)</span></legend>
         <div class="perm-list" id="hab-prof-list">${habLista.map(h => {
           const cur = habOverrides[h.id] || 'auto';
           return `<div class="hab-prof-row${cur === 'done' ? ' is-done' : cur === 'locked' ? ' is-locked' : ''}" data-hid="${h.id}">
@@ -356,9 +356,6 @@ async function ficha(a){
           </div>`;
         }).join('')}</div>
       </fieldset>
-      <fieldset><legend>🔑 Bibliotecas e trilhas visíveis (compatibilidade)</legend>
-        <div class="perm-list">${PERM_BIBS.map(b => `<label class="perm-row${perms[b.id] ? ' on' : ''}"><span><b>${b.ico} ${b.nome}</b><br><span class="mut peq">${b.desc}</span></span><input type="checkbox" class="perm-ck" data-perm="${b.id}" ${perms[b.id] ? 'checked' : ''}></label>`).join('')}</div>
-      </fieldset>
       ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas (Gramática N2)</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
     </div>
 
@@ -369,7 +366,7 @@ async function ficha(a){
             <div class="ev-kpi"><small>🗺️ Mapas concluídos</small><b>${res.mapasFeitos || 0}/12</b></div>
             <div class="ev-kpi"><small>🏮 Precisão no Salão</small><b>${res.salaoPartidas ? (res.salaoPrecisao || 0) + '%' : '—'}</b></div>
             <div class="ev-kpi"><small>⏱️ Tempo / resposta</small><b>${res.salaoPartidas ? (res.salaoTempo || 0) + 's' : '—'}</b></div>
-            <div class="ev-kpi"><small>🪪 Carteirinha</small><b>Nv.${res.nivel || 1} · ${res.xp || 0} XP</b></div>
+            <div class="ev-kpi"><small>🎫 Carteirinha</small><b>Nv.${res.nivel || 1} · ${res.xp || 0} XP</b></div>
           </div>
           <p class="mut peq">Aula Zero: <b>${res.azOk ? 'Concluída ✓' : 'Em aberto'}</b> · 🔥 Sequência: <b>${res.streak || 0}d</b> · Partidas no Salão: <b>${res.salaoPartidas || 0}</b> · Karaokê: <b>${res.karaokeXP || 0} XP</b> · Flashcards: <b>${res.flashcards || 0}</b>${res.atualizadoEm ? ' · Atualizado em ' + esc(new Date(res.atualizadoEm).toLocaleDateString('pt-BR')) : ''}</p>
         ` : '<p class="mut peq">Ainda não chegou nenhum resumo deste aluno. Assim que ele abrir a Área do aluno (teste) ou clicar em "Enviar evolução p/ professora", os dados dos Mapas, Salão e Carteirinha aparecem aqui.</p>'}
@@ -458,8 +455,12 @@ async function ficha(a){
     e.preventDefault();
     const email = $('f-email').value.trim().toLowerCase(), st = $('st');
     if (!editando && alunos.some(x => x.id === email)) { st.textContent = 'Esse e-mail já está cadastrado.'; return; }
-    const permissoes = {};
-    f.querySelectorAll('.perm-ck').forEach(ck => { permissoes[ck.dataset.perm] = ck.checked; });
+    const permissoes = {
+      mapas: habOverrides.mapas !== 'locked',
+      bibLivre: habOverrides.kana !== 'locked',
+      karaoke: habOverrides.karaoke === 'open' || habOverrides.karaoke === 'done',
+      bibExcl: habOverrides.avancado === 'open' || habOverrides.avancado === 'done'
+    };
     const dados = {
       nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes, habilidades: habOverrides,
       horarios: [...f.querySelectorAll('[data-tipo="h"]')].map(r => ({ dia: Number(r.querySelector('select').value), hora: r.querySelector('input').value })).filter(h => h.hora),

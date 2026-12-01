@@ -85,85 +85,112 @@ const BIBS_ALUNO = [
   { id:'karaoke', ico:'🎤', nome:'Karaokê com Furigana', nomeEn:'Karaoke with Furigana', desc:'Treine leitura e escuta com músicas japonesas.', url:'/idiomas/planeta-utopia/salao/karaoke/', padrao:false }
 ];
 function blocoBibliotecas(a){
-  if (!temAtiv) return '';
-  return `<div class="bloco"><p class="eyebrow verde">✦ ${EN() ? 'Exclusive room' : 'Sala exclusiva liberada'}</p>
-    <div class="bib-grid"><a class="bib-c" href="/idiomas/atividades/"><b>✦ ${EN() ? 'Activities Room' : 'Sala de Atividades'}</b><span>${EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.'}</span></a></div></div>`;
+  const itens = [];
+  const temBibExcl = (a && a.permissoes && a.permissoes.bibExcl) || (a && a.habilidades && (a.habilidades.avancado === 'open' || a.habilidades.avancado === 'done'));
+  if (temBibExcl) itens.push({ ico:'✨', nome: EN() ? 'Exclusive Library' : 'Biblioteca Exclusiva', desc: EN() ? 'Exclusive PDFs, audio and guides from your teacher.' : 'PDFs, áudios e guias exclusivos da professora.', url:'/idiomas/teste/biblioteca-exclusiva/' });
+  if (temAtiv) itens.push({ ico:'✦', nome: EN() ? 'Activities Room' : 'Sala de Atividades', desc: EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.', url:'/idiomas/atividades/' });
+  if (!itens.length) return '';
+  return `<div class="bloco"><p class="eyebrow verde">✦ ${EN() ? 'Exclusive rooms unlocked' : 'Salas exclusivas liberadas'}</p>
+    <div class="bib-grid">${itens.map(b => `<a class="bib-c" href="${esc(b.url)}"><b>${b.ico} ${esc(b.nome)}</b><span>${esc(b.desc)}</span></a>`).join('')}</div></div>`;
 }
 
-/* Plano de desbloqueio de habilidades + envio leve de resumo para a professora */
+/* Plano de desbloqueio de habilidades + envio leve anti-regressão para a professora */
 let resumoEnviadoAssinatura = '';
+function resumoEfetivo(){
+  const H = window.UniHabilidades;
+  if (!H) return null;
+  const remoto = aula && aula.resumo;
+  if (soLeitura && remoto) return remoto;
+  const local = H.coletarResumoLocal();
+  return H.mesclarResumos ? H.mesclarResumos(local, remoto) : local;
+}
+
 function pintaHabilidades(){
   const box = $('hab-plano'), H = window.UniHabilidades;
   if (!box || !H) return;
-  const r = (soLeitura && aula && aula.resumo) ? aula.resumo : H.coletarResumoLocal();
-  const lista = H.avaliarHabilidades(r, aula && aula.habilidades, aula && aula.permissoes);
+  const en = EN();
+  const r = resumoEfetivo();
+  if (window.UniAtualizaCarteirinha && r) window.UniAtualizaCarteirinha(r);
+  const lista = H.avaliarHabilidades(r, aula && aula.habilidades, aula && aula.permissoes, L.lang);
   const abertas = lista.filter(h => h.estado !== 'locked').length;
+  const dom = lista.filter(h => h.estado === 'done').length;
   const ch = $('cart-habs'); if (ch) ch.textContent = `${abertas}/${lista.length}`;
-  const hr = $('hab-resumo'); if (hr) hr.textContent = `${abertas} de ${lista.length} habilidades liberadas · ${lista.filter(h => h.estado === 'done').length} dominada(s)`;
+  const hr = $('hab-resumo'); if (hr) hr.textContent = en
+    ? `${abertas} of ${lista.length} skills unlocked · ${dom} mastered`
+    : `${abertas} de ${lista.length} habilidades liberadas · ${dom} dominada(s)`;
   if (!soLeitura && H.detectarNovidades) {
     const novas = H.detectarNovidades(lista);
     const cel = $('hab-celebracao');
     if (cel && novas.length) {
-      const msg = novas.map(n => n.tipo === 'done'
-        ? `🏆 Habilidade dominada: ${n.h.num} · ${n.h.nome}!`
-        : `🎉 Nova habilidade liberada: ${n.h.num} · ${n.h.nome}!`).join(' ');
+      const msg = novas.map(n => {
+        const nm = en ? (n.h.nomeEn || n.h.nome) : n.h.nome;
+        return n.tipo === 'done'
+          ? (en ? `🏆 Skill mastered: ${n.h.num} · ${nm}!` : `🏆 Habilidade dominada: ${n.h.num} · ${nm}!`)
+          : (en ? `🎉 New skill unlocked: ${n.h.num} · ${nm}!` : `🎉 Nova habilidade liberada: ${n.h.num} · ${nm}!`);
+      }).join(' ');
       cel.innerHTML = `<span>${esc(msg)}</span><button type="button" class="mini-b" id="cel-x" style="min-height:30px;padding:2px 10px">OK ✓</button>`;
       cel.hidden = false;
       $('cel-x').onclick = () => { cel.hidden = true; };
     }
   }
-  const ST_TXT = { open: EN() ? 'Unlocked' : '✨ Liberada', done: EN() ? 'Mastered ✓' : '✓ Dominada', locked: EN() ? 'Locked' : '🔒 Próxima etapa' };
+  const ST_TXT = { open: en ? 'Unlocked' : '✨ Liberada', done: en ? 'Mastered ✓' : '✓ Dominada', locked: en ? 'Next stage' : '🔒 Próxima etapa' };
   box.innerHTML = lista.map(h => `
     <article class="hab-card ${h.estado}">
-      <div class="hab-head">
-        <span class="hab-num">Etapa ${h.num}</span>
-        <span class="hab-st ${h.estado}">${ST_TXT[h.estado]}</span>
+      <div class="hab-main">
+        <div class="hab-head">
+          <span class="hab-num">${h.num}</span>
+          <strong style="font-size:15.5px">${h.ico} ${esc(en ? (h.nomeEn || h.nome) : h.nome)}</strong>
+          <span class="hab-st ${h.estado}">${ST_TXT[h.estado]}</span>
+        </div>
+        <p class="mut peq" style="margin:0">${esc(en ? (h.descEn || h.desc) : h.desc)}</p>
+        <div class="linha" style="gap:10px">
+          <div class="hab-bar" style="flex:1" aria-hidden="true"><i style="width:${h.pct}%"></i></div>
+          <span class="mut" style="font-size:12px">${esc(h.motivo)}</span>
+        </div>
       </div>
-      <strong style="font-size:16px">${h.ico} ${esc(EN() ? (h.nomeEn || h.nome) : h.nome)}</strong>
-      <p class="mut peq" style="margin:0">${esc(h.desc)}</p>
-      <div class="hab-bar" aria-hidden="true"><i style="width:${h.pct}%"></i></div>
-      <div class="linha" style="justify-content:space-between;margin-top:auto">
-        <span class="mut" style="font-size:12px">${esc(h.motivo)}</span>
-        ${h.estado !== 'locked' ? `<a class="mini-b pri" href="${esc(h.url)}" style="min-height:34px;padding:4px 12px">${EN() ? 'Practice →' : 'Praticar →'}</a>` : ''}
+      <div class="linha" style="gap:6px">
+        ${h.estado !== 'locked' && h.url2 ? `<a class="mini-b" href="${esc(h.url2)}" style="min-height:34px;padding:4px 12px">${esc(en ? (h.label2En || h.label2) : h.label2)}</a>` : ''}
+        ${h.estado !== 'locked' ? `<a class="mini-b pri" href="${esc(h.url)}" style="min-height:34px;padding:4px 14px">${en ? 'Practice →' : 'Praticar →'}</a>` : ''}
       </div>
     </article>`).join('');
 
-  /* Matriz compacta dos 12 Mapas e Medalhas */
+  /* Matriz compacta dos 12 Mapas e Medalhas em selos leves */
   const mz = $('mz-aluno');
-  if (mz && H.renderMatrizHtml) mz.innerHTML = H.renderMatrizHtml(r.mapasBits, true);
+  if (mz && H.renderMatrizHtml) mz.innerHTML = H.renderMatrizHtml(r.mapasBits, !soLeitura);
   const mg = $('med-grid');
   if (mg && H.avaliarMedalhas) {
-    mg.innerHTML = H.avaliarMedalhas(r).map(m => `
-      <div class="med-c ${m.ok ? 'ok' : 'off'}">
+    mg.innerHTML = H.avaliarMedalhas(r, L.lang).map(m => `
+      <span class="med-c ${m.ok ? 'ok' : 'off'}" title="${esc(m.desc)}">
         <span class="med-ic" aria-hidden="true">${m.emo}</span>
-        <div><b>${esc(m.nome)}</b><br><span class="mut" style="font-size:12px">${esc(m.desc)}</span></div>
-      </div>`).join('');
+        <b>${esc(m.nome)}</b>
+      </span>`).join('');
   }
 }
 
 async function enviaResumo(manual){
   const H = window.UniHabilidades;
   if (!H || !aula || !meuEmail || soLeitura) return;
-  const r = H.coletarResumoLocal();
-  const sig = H.assinaturaResumo(r);
-  const remoto = aula.resumo && aula.resumo.sig;
-  if (!manual && (sig === remoto || sig === resumoEnviadoAssinatura)) return;
+  const merged = resumoEfetivo();
+  const sig = H.assinaturaResumo(merged);
+  const remoto = aula.resumo || null;
+  if (!manual && (sig === resumoEnviadoAssinatura || (H.ehMaisRico && !H.ehMaisRico(merged, remoto)))) return;
   const st = $('st-sync-prof');
-  if (manual && st) st.textContent = 'Enviando evolução para a professora…';
+  if (manual && st) st.textContent = EN() ? 'Sending progress to teacher…' : 'Enviando evolução para a professora…';
   try {
-    const payload = Object.assign({}, r, { sig, atualizadoEm: new Date().toISOString() });
+    const payload = Object.assign({}, merged, { sig, atualizadoEm: new Date().toISOString() });
     await grava({ resumo: payload });
     aula.resumo = payload;
     resumoEnviadoAssinatura = sig;
-    if (manual && st) st.textContent = 'Evolução enviada para a professora ✓';
+    if (manual && st) st.textContent = EN() ? 'Progress sent to teacher ✓' : 'Evolução enviada para a professora ✓';
   } catch (e) {
     console.warn('resumo', e);
     if (manual && st) st.textContent = (e && e.code === 'permission-denied')
-      ? 'O envio de evolução ainda precisa ser liberado nas regras do Firebase (campo resumo). Avise a professora.'
-      : 'Não consegui enviar agora.';
+      ? (EN() ? 'Progress sync still needs to be enabled in Firebase rules (resumo field). Let your teacher know.' : 'O envio de evolução ainda precisa ser liberado nas regras do Firebase (campo resumo). Avise a professora.')
+      : (EN() ? 'Could not send right now.' : 'Não consegui enviar agora.');
   }
 }
 if ($('btn-sync-prof')) $('btn-sync-prof').onclick = () => enviaResumo(true);
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(() => { if (aula) pinta(); pintaHabilidades(); }, 25)));
 pintaHabilidades();
 function cardMat(m){
   const i = m.cat && CAT.find(x => x.id === m.cat), fez = (aula.feitos || []).includes(m.url);
