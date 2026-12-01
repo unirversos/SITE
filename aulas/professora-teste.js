@@ -4,7 +4,20 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, DIAS, chave, ymd } from "/aulas/aulas-comum.js?v=2";
-import { mostrarExercicios } from "/aulas/resultados-teste.js?v=2";
+import { mostrarExercicios } from "/aulas/resultados-teste.js?v=4";
+
+/* Sugestão de acompanhamento só com o que é da aula (tarefa, materiais, próxima aula, gravação) */
+function sugestaoAula(a){
+  const dicas = [];
+  const nMat = (a.material || []).filter(m => m && m.t).length, nFeitos = (a.feitos || []).length;
+  if (a.tarefa && a.tarefaFeita === a.tarefa) dicas.push('Tarefa feita: corrigir no começo da aula e passar a próxima.');
+  else if (a.tarefa) dicas.push('Tarefa ainda em aberto: retomar juntos na aula.');
+  if (nMat && nFeitos < nMat) dicas.push(`Faltam ${nMat - nFeitos} de ${nMat} materiais.`);
+  const p = proximas(a, 1)[0];
+  if (p && (a.gravar || []).includes(chave(p.ini))) dicas.push('Pediu gravação da próxima aula.');
+  if (!a.missaoViagem) dicas.push('Ainda sem desafio: combinar um na próxima aula.');
+  return dicas.join(' · ');
+}
 
 const $ = id => document.getElementById(id), area = $('area');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -100,7 +113,26 @@ function lista(){
     if (filtroSt === 'ativos') return a.ativo !== false;
     if (filtroSt === 'pausados') return a.ativo === false;
     if (filtroSt === 'tarefa') return !!(a.tarefa && a.tarefaFeita === a.tarefa);
-    if (filtroSt === 'gravar') { const p = proximas(a, 1)[0]; return !!(p && (a.gravar || []).includes(chave(p.ini))); }
+    if (filtroSt === 'gravar') { return proximas(a, 5).some(p => (a.gravar || []).includes(chave(p.ini))); }
+    return true;
+  };
+  const H = window.UniHabilidades;
+  const NIVEIS = (H && H.NIVEIS_PROF) || ['Iniciante · Viagem', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'Conversação'];
+  const CHIPS_ATIV = [
+    { id:'chaves',   lbl:'🗝️ 5 Chaves' },
+    { id:'kana',     lbl:'あ Kana' },
+    { id:'mapas',    lbl:'🗺️ 12 Mapas' },
+    { id:'salao',    lbl:'🏮 Salão' },
+    { id:'karaoke',  lbl:'🎤 Karaokê' },
+    { id:'avancado', lbl:'✨ Exclusiva' }
+  ];
+  const ativLigada = (a, id) => {
+    const h = (a.habilidades || {})[id];
+    if (h === 'locked') return false;
+    if (h === 'open' || h === 'done') return true;
+    const p = a.permissoes || {};
+    if (id === 'avancado') return !!p.bibExcl;
+    if (id === 'karaoke') return !!p.karaoke;
     return true;
   };
   const renderCards = () => {
@@ -109,12 +141,39 @@ function lista(){
       const p = proximas(a, 1)[0];
       const nMat = (a.material || []).filter(m => m && m.t).length;
       const nFeitos = (a.feitos || []).length;
-      const r = a.resumo || null;
-      const resumoTxt = r ? ` · 🗺️ ${r.mapasFeitos || 0}/12${r.salaoPartidas ? ` · 🏮 ${r.salaoPrecisao || 0}%` : ''}${r.streak ? ` · 🔥 ${r.streak}d` : ''}` : '';
-      return `<button type="button" class="aluno" data-id="${esc(a.id)}">
-        <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
-        <span class="info"><b>${esc(a.nome || 'Sem nome')}</b><span class="mut peq">${esc(a.id)}${nMat ? ` · 📚 ${nFeitos}/${nMat}` : ''}${resumoTxt}</span></span>
-        <span class="prox">${p && (a.gravar || []).includes(chave(p.ini)) ? '<em class="tag rec">gravar a próxima</em> ' : ''}${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">✓ tarefa feita</em> ' : ''}${a.ativo === false ? '<em class="tag">pausado</em>' : p ? 'próxima: ' + esc(quando(p.ini)) : '<span class="mut">sem aula marcada</span>'}</span></button>`;
+      const resumoTxt = '';
+      const sug = sugestaoAula(a);
+      const nvAtual = a.nivelProf || 'Iniciante · Viagem';
+      return `<article class="al-row${a.ativo === false ? ' pausado' : ''}" data-row="${esc(a.id)}">
+        <div class="al-top">
+          <div class="al-id">
+            <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
+            <div>
+              <b>${esc(a.nome || 'Sem nome')}</b>
+              ${a.tarefa && a.tarefaFeita === a.tarefa ? ' <em class="tag">✓ tarefa feita</em>' : ''}
+              ${p && (a.gravar || []).includes(chave(p.ini)) ? ' <em class="tag rec">gravar</em>' : ''}
+              ${a.ativo === false ? ' <em class="tag">pausado</em>' : ''}
+              <div class="mut peq">${esc(a.id)}${nMat ? ` · 📚 ${nFeitos}/${nMat}` : ''}${resumoTxt}${p ? ' · ' + esc(quando(p.ini)) : ''}</div>
+            </div>
+          </div>
+          <div class="al-ctrl">
+            <select class="al-nivel" data-nv="${esc(a.id)}" aria-label="Nível de ${esc(a.nome || a.id)}">
+              ${NIVEIS.map(n => `<option value="${esc(n)}"${nvAtual === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+            </select>
+            <button type="button" class="mini" data-abrir-ficha="${esc(a.id)}">Ficha →</button>
+          </div>
+        </div>
+
+
+        ${sug ? `<div class="al-sug"><b>💡 Sugestão:</b> ${esc(sug)}</div>` : ''}
+
+        <div class="al-missao">
+          <span class="peq" style="font-weight:700">🏁 Desafio!:</span>
+          <input type="text" data-mis="${esc(a.id)}" value="${esc(a.missaoViagem || '')}" placeholder="Ex.: pedir comida sem peixe no restaurante, sozinha">
+          <button type="button" class="mini" data-save-row="${esc(a.id)}">Salvar</button>
+          <span class="al-st" data-st="${esc(a.id)}" aria-live="polite"></span>
+        </div>
+      </article>`;
     }).join('') || '<p class="mut">Nenhum aluno encontrado neste filtro.</p>';
   };
   area.innerHTML = blocoHoje() + `<div class="topo"><h2>Seus alunos <span class="mut">(${alunos.length})</span></h2><div class="linha"><a class="btn claro" href="/idiomas/atividades/gramatica-n2/">✦ Atividades</a><button type="button" class="btn claro" id="todos">📚 Mandar para todos</button><button type="button" class="btn claro" id="btn-csv">📊 CSV</button><button type="button" class="btn" id="novo">+ Novo aluno</button></div></div>
@@ -125,11 +184,52 @@ function lista(){
         <button type="button" data-fl="tarefa">✓ Tarefa feita</button>
         <button type="button" data-fl="gravar">🔴 Pediu gravação</button>
         <button type="button" data-fl="pausados">Pausados</button>
+        <button type="button" id="btn-compacto" title="Alternar modo compacto">☰ Compacto</button>
       </div>
       ${alunos.length > 2 ? '<input type="search" id="busca-al" class="busca-al" placeholder="🔍 Buscar aluno por nome ou e-mail…">' : ''}
     </div>
     <div class="alunos" id="lista-al">${renderCards()}</div>`;
-  const atualizaLista = () => { $('lista-al').innerHTML = renderCards(); area.querySelectorAll('.aluno').forEach(b => b.onclick = () => ficha(alunos.find(a => a.id === b.dataset.id))); };
+
+  async function salvarRapido(id){
+    const a = alunos.find(x => x.id === id); if (!a) return;
+    const row = area.querySelector(`[data-row="${CSS.escape(id)}"]`); if (!row) return;
+    const nivelProf = (row.querySelector('[data-nv]') || {}).value || 'Iniciante · Viagem';
+    const missaoViagem = ((row.querySelector('[data-mis]') || {}).value || '').trim();
+    const st = row.querySelector('[data-st]');
+    if (st) st.textContent = 'Salvando…';
+    try {
+      await updateDoc(doc(db, 'aulas', id), { nivelProf, missaoViagem, atualizado: new Date().toISOString() });
+      a.nivelProf = nivelProf; a.missaoViagem = missaoViagem;
+      if (st) { st.textContent = 'Salvo ✓'; setTimeout(() => { if (st.textContent === 'Salvo ✓') st.textContent = ''; }, 2400); }
+    } catch (e) {
+      console.warn(e);
+      if (st) st.textContent = 'Erro ao salvar';
+    }
+  }
+
+  const atualizaLista = () => {
+    $('lista-al').innerHTML = renderCards();
+    area.querySelectorAll('[data-abrir-ficha]').forEach(b => b.onclick = () => ficha(alunos.find(a => a.id === b.dataset.abrirFicha)));
+    area.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {
+      const row = b.closest('.al-row');
+      if (row) row.classList.toggle('aberta');
+    });
+    area.querySelectorAll('[data-nv]').forEach(s => s.onchange = () => salvarRapido(s.dataset.nv));
+    area.querySelectorAll('[data-save-row]').forEach(b => b.onclick = () => salvarRapido(b.dataset.saveRow));
+    area.querySelectorAll('[data-mis]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); salvarRapido(inp.dataset.mis); } });
+  };
+  let compacto = false;
+  try { compacto = localStorage.getItem('uniProfCompacto') === '1'; } catch (e) {}
+  const aplicaCompacto = () => {
+    $('lista-al').classList.toggle('compacto', compacto);
+    const bc = $('btn-compacto');
+    if (bc) { bc.classList.toggle('on', compacto); bc.textContent = compacto ? '☰ Compacto ✓' : '☰ Compacto'; }
+  };
+  if ($('btn-compacto')) $('btn-compacto').onclick = () => {
+    compacto = !compacto;
+    try { localStorage.setItem('uniProfCompacto', compacto ? '1' : '0'); } catch (e) {}
+    aplicaCompacto();
+  };
   $('novo').onclick = () => ficha(null); $('todos').onclick = mandarTodos; $('btn-csv').onclick = exportarCsv;
   if ($('busca-al')) $('busca-al').oninput = e => { buscaQ = e.target.value.trim().toLowerCase(); atualizaLista(); };
   $('al-filtros').querySelectorAll('[data-fl]').forEach(b => {
@@ -140,6 +240,7 @@ function lista(){
     };
   });
   atualizaLista();
+  aplicaCompacto();
   ligaHoje();
 }
 
@@ -292,11 +393,7 @@ const PERM_BIBS = [
 async function ficha(a){
   editando = a ? a.id : null; feitosAtual = (a && a.feitos) || []; a = a || { ativo: true, dur: 60, horarios: [], avulsas: [], pular: [], material: [] };
   const perms = Object.assign({ mapas: true, bibLivre: true, bibExcl: false, karaoke: false }, a.permissoes || {});
-  const habOverrides = Object.assign({}, a.habilidades || {});
   const H = window.UniHabilidades;
-  const habLista = H ? H.LISTA : [];
-  const res = a.resumo || null;
-  const habAvaliadas = H ? H.avaliarHabilidades(res || { azOk:false, mapasFeitos:0, mapasTotal:12, pedras:0, pedrasMax:48, salaoPartidas:0, salaoPrecisao:0, salaoTempo:0, karaokeXP:0, flashcards:0, nivel:1, xp:0 }, habOverrides, perms) : [];
   let notas = '';
   if (editando) { try { const n = await getDoc(doc(db, 'aulas_notas', editando)); if (n.exists()) notas = n.data().texto || ''; } catch (e) {} }
   area.innerHTML = `<button type="button" class="voltar" id="voltar">← Todos os alunos</button>
@@ -306,8 +403,8 @@ async function ficha(a){
     <div class="f-tabs" role="tablist">
       <button type="button" class="f-tab on" data-ftab="agenda">📅 Agenda &amp; Pós-Aula</button>
       <button type="button" class="f-tab" data-ftab="licoes">📚 Lições &amp; Materiais</button>
-      <button type="button" class="f-tab" data-ftab="perms">🌱 Habilidades &amp; Permissões</button>
-      <button type="button" class="f-tab" data-ftab="evolucao">📊 Evolução</button>
+      <button type="button" class="f-tab" data-ftab="perms">🔑 Acessos</button>
+      ${editando ? '<button type="button" class="f-tab" data-ftab="evolucao">📊 Exercícios</button>' : ''}
       <button type="button" class="f-tab" data-ftab="notas">📒 Caderno &amp; Notas</button>
     </div>
 
@@ -343,52 +440,14 @@ async function ficha(a){
     </div>
 
     <div class="f-pane" data-fpane="perms" hidden>
-      <fieldset><legend>🌱 Plano de Desbloqueio de Habilidades <span class="mut">(automático ou controle manual da professora)</span></legend>
-        <div class="perm-list" id="hab-prof-list">${habLista.map(h => {
-          const cur = habOverrides[h.id] || 'auto';
-          return `<div class="hab-prof-row${cur === 'done' ? ' is-done' : cur === 'locked' ? ' is-locked' : ''}" data-hid="${h.id}">
-            <span><b>${h.num} · ${h.ico} ${esc(h.nome)}</b><br><span class="mut peq">${esc(h.criterio)}</span></span>
-            <div class="hab-seg" role="group" aria-label="Estado de ${esc(h.nome)}">
-              <button type="button" class="${cur==='auto'?'on':''}" data-hk="${h.id}" data-hv="auto">Auto</button>
-              <button type="button" class="${cur==='open'?'on':''}" data-hk="${h.id}" data-hv="open">🔓 Liberar</button>
-              <button type="button" class="${cur==='done'?'on':''}" data-hk="${h.id}" data-hv="done">✓ Dominada</button>
-              <button type="button" class="${cur==='locked'?'on':''}" data-hk="${h.id}" data-hv="locked">🔒 Travar</button>
-            </div>
-          </div>`;
-        }).join('')}</div>
-      </fieldset>
-      <fieldset><legend>🔑 Bibliotecas e trilhas visíveis (compatibilidade)</legend>
-        <div class="perm-list">${PERM_BIBS.map(b => `<label class="perm-row${perms[b.id] ? ' on' : ''}"><span><b>${b.ico} ${b.nome}</b><br><span class="mut peq">${b.desc}</span></span><input type="checkbox" class="perm-ck" data-perm="${b.id}" ${perms[b.id] ? 'checked' : ''}></label>`).join('')}</div>
+      <fieldset><legend>🔑 O que este aluno vê além das aulas</legend>
+        <label class="perm-row${perms.bibExcl ? ' on' : ''}"><span><b>✨ Biblioteca Exclusiva</b><br><span class="mut peq">PDFs, áudios e guias seus.</span></span><input type="checkbox" class="perm-ck" data-perm="bibExcl"${perms.bibExcl ? ' checked' : ''}></label>
+        <p class="mut peq">A trilha, o Salão e o Karaokê são do site e ficam fora daqui.</p>
       </fieldset>
       ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas (Gramática N2)</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
     </div>
 
-    <div class="f-pane" data-fpane="evolucao" hidden>
-      ${editando ? '<fieldset><legend>✍️ Sala de Atividades <span class="mut">(direto da conta do aluno)</span></legend><div id="rs-box"></div></fieldset>' : ''}
-      <fieldset><legend>🗺️ Mapas, Salão e Carteirinha</legend>
-        ${res ? `
-          <div class="ev-kpis">
-            <div class="ev-kpi"><small>🗺️ Mapas concluídos</small><b>${res.mapasFeitos || 0}/12</b></div>
-            <div class="ev-kpi"><small>🏮 Precisão no Salão</small><b>${res.salaoPartidas ? (res.salaoPrecisao || 0) + '%' : '—'}</b></div>
-            <div class="ev-kpi"><small>⏱️ Tempo / resposta</small><b>${res.salaoPartidas ? (res.salaoTempo || 0) + 's' : '—'}</b></div>
-            <div class="ev-kpi"><small>🪪 Carteirinha</small><b>Nv.${res.nivel || 1} · ${res.xp || 0} XP</b></div>
-          </div>
-          <p class="mut peq">Aula Zero: <b>${res.azOk ? 'Concluída ✓' : 'Em aberto'}</b> · 🔥 Sequência: <b>${res.streak || 0}d</b> · Partidas no Salão: <b>${res.salaoPartidas || 0}</b> · Karaokê: <b>${res.karaokeXP || 0} XP</b> · Flashcards: <b>${res.flashcards || 0}</b>${res.atualizadoEm ? ' · Atualizado em ' + esc(new Date(res.atualizadoEm).toLocaleDateString('pt-BR')) : ''}</p>
-        ` : '<p class="mut peq">Mapas, Salão e Carteirinha ficam guardados no aparelho do aluno. Para aparecerem aqui, falta liberar o campo resumo nas regras do Firebase (decisão da Aline). Ainda não chegou nenhum resumo deste aluno.</p>'}
-      </fieldset>
-      ${res && Array.isArray(res.mapasBits) && H && H.renderMatrizHtml ? `
-        <fieldset><legend>🗺️ Matriz dos 12 Mapas <span class="mut">(💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)</span></legend>
-          ${H.renderMatrizHtml(res.mapasBits, false)}
-        </fieldset>` : ''}
-      ${res && Array.isArray(res.pontosAtencao) && res.pontosAtencao.length ? `
-        <fieldset style="background:#fff7df;border-color:#efc463"><legend>🎯 Pontos de atenção para os primeiros 5 min da aula</legend>
-          <ul class="lista">${res.pontosAtencao.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-          <button type="button" class="mini" id="btn-puxar-atencao">➕ Puxar para o resumo de pós-aula</button>
-        </fieldset>` : ''}
-      <fieldset><legend>🌱 Status atual das 6 habilidades</legend>
-        <div class="perm-list">${habAvaliadas.map(h => `<div class="hab-prof-row${h.estado === 'done' ? ' is-done' : h.estado === 'locked' ? ' is-locked' : ''}"><span><b>${h.num} · ${h.ico} ${esc(h.nome)}</b><br><span class="mut peq">${esc(h.motivo)}</span></span><em class="tag">${h.estado === 'done' ? '✓ Dominada' : h.estado === 'open' ? `✨ ${h.pct}%` : '🔒 Bloqueada'}</em></div>`).join('')}</div>
-      </fieldset>
-    </div>
+    ${editando ? '<div class="f-pane" data-fpane="evolucao" hidden><div id="rs-box"></div></div>' : ''}
 
     <div class="f-pane" data-fpane="notas" hidden>
       <div class="privado"><label for="f-notas">Suas anotações <span class="mut">(só você vê)</span></label><textarea id="f-notas" rows="5">${esc(notas)}</textarea></div>
@@ -409,16 +468,6 @@ async function ficha(a){
   f.querySelectorAll('.perm-ck').forEach(ck => {
     ck.onchange = () => ck.closest('.perm-row').classList.toggle('on', ck.checked);
   });
-  f.querySelectorAll('[data-hk]').forEach(btn => {
-    btn.onclick = () => {
-      const k = btn.dataset.hk, v = btn.dataset.hv;
-      if (v === 'auto') delete habOverrides[k]; else habOverrides[k] = v;
-      const row = btn.closest('.hab-prof-row');
-      row.classList.toggle('is-done', v === 'done');
-      row.classList.toggle('is-locked', v === 'locked');
-      row.querySelectorAll('[data-hk]').forEach(b => b.classList.toggle('on', b === btn));
-    };
-  });
   if ($('btn-pos')) $('btn-pos').onclick = () => {
     const v = $('f-pos').value.trim(); if (!v) return;
     $('f-recado').value = v;
@@ -426,13 +475,6 @@ async function ficha(a){
     $('f-notas').value = `[${hoje}] ${v}\n` + $('f-notas').value;
     $('f-pos').value = '';
     $('st').textContent = 'Resumo aplicado — clique em Salvar tudo ✓';
-  };
-  if ($('btn-puxar-atencao') && res && Array.isArray(res.pontosAtencao)) $('btn-puxar-atencao').onclick = () => {
-    const txt = 'Vamos revisar na próxima aula: ' + res.pontosAtencao.join(' · ');
-    $('f-pos').value = txt;
-    f.querySelector('[data-ftab="agenda"]').click();
-    $('f-pos').focus();
-    $('st').textContent = 'Pontos de atenção copiados para o resumo rápido ✓';
   };
   $('voltar').onclick = () => lista();
   if (editando) $('prev-ab').onclick = () => previa(editando);
@@ -461,16 +503,16 @@ async function ficha(a){
     e.preventDefault();
     const email = $('f-email').value.trim().toLowerCase(), st = $('st');
     if (!editando && alunos.some(x => x.id === email)) { st.textContent = 'Esse e-mail já está cadastrado.'; return; }
-    const permissoes = {};
+    const permissoes = Object.assign({}, a.permissoes || {});
     f.querySelectorAll('.perm-ck').forEach(ck => { permissoes[ck.dataset.perm] = ck.checked; });
     const dados = {
-      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes, habilidades: habOverrides,
+      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes, habilidades: a.habilidades || {},
       horarios: [...f.querySelectorAll('[data-tipo="h"]')].map(r => ({ dia: Number(r.querySelector('select').value), hora: r.querySelector('input').value })).filter(h => h.hora),
       avulsas: [...f.querySelectorAll('[data-tipo="v"] input')].map(i => i.value).filter(Boolean).sort(),
       pular: [...f.querySelectorAll('[data-tipo="p"] input')].map(i => i.value).filter(Boolean).sort(),
       material: [...f.querySelectorAll('[data-tipo="m"]')].map(leMat).filter(m => m.t),
       recado: $('f-recado').value.trim(), tarefa: $('f-tarefa').value.trim(), gravacoes: [...f.querySelectorAll('[data-tipo="g"]')].map(r => { const [t, u] = r.querySelectorAll('input'); const url = u.value.trim(); return { t: t.value.trim() || url, url }; }).filter(m => m.t),
-      gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], resumo: a.resumo || null, tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
+      gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], resumo: a.resumo || null, nivelProf: a.nivelProf || 'Iniciante · Viagem', missaoViagem: a.missaoViagem || '', tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
     };
     st.textContent = 'Salvando…';
     try {

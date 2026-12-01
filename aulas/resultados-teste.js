@@ -26,7 +26,7 @@ async function lerCatalogo(){
     while ((m = re.exec(t))) {
       const resto = m[3], pega = k => { const x = resto.match(new RegExp(k + ":\\s*'([^']*)'")); return x ? x[1] : ''; };
       const por = resto.match(/por:\s*(\d+)/);
-      catalogo[m[1]] = { livro: m[2], jp: pega('jp'), cur: pega('cur'), nivel: pega('nivel'), quiz: /quiz:\s*true/.test(resto), por: por ? +por[1] : 1 };
+      catalogo[m[1]] = { livro: m[2], jp: pega('jp'), cur: pega('cur'), nivel: pega('nivel'), url: pega('url'), quiz: /quiz:\s*true/.test(resto), por: por ? +por[1] : 1 };
     }
   } catch (e) { console.warn('catálogo', e); }
   return catalogo;
@@ -88,6 +88,7 @@ const CSS = `.rs-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax
 .rs-lin:last-child{border:0}.rs-lin .n{font-weight:700;font-size:14px}.rs-lin .n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 .rs-lin .q{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right}
 .rs-bar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:#fff}.rs-bar i{display:block;min-width:3px}
+.rs-corr{color:#8a6212;font-weight:700;text-decoration:none;border-bottom:1.5px solid #e9c97a}.rs-corr:hover{color:#5e4207}
 .rs-sem{width:100%;height:auto;max-width:520px}.rs-sem .rs-v{font-size:12px;fill:#3a2b38;font-weight:700}.rs-sem .rs-x{font-size:12px;fill:#705f6c}
 @media(max-width:600px){.rs-lin{grid-template-columns:1fr auto}.rs-lin .rs-bar{grid-column:1 / -1;grid-row:2}}`;
 
@@ -115,9 +116,9 @@ export async function mostrarExercicios(box, email){
       <div class="rs-t" style="--c:#b8a9a4"><b>${ult ? new Date(ult).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '—'}</b><span>última resposta</span></div>
     </div>
     <div class="rs-leg"><span><i style="background:${COR.ok}"></i>Aprovadas</span><span><i style="background:${COR.rev}"></i>Esperando sua correção</span><span><i style="background:${COR.and}"></i>Em andamento</span><span><i style="background:${COR.falta};border:1px solid #d9ccc8"></i>Ainda não começou</span></div>
-    <div>${linhas.map(l => `<div class="rs-lin"><span class="n" lang="ja">${esc(l.a.jp || l.id)}<small lang="pt-BR">${esc(l.a.cur)}</small></span>${barra(l.c, l.tot)}<span class="q">${l.a.quiz ? `${l.c.ok} certas` : `${l.c.ok}/${l.tot || '?'}`}${l.c.rev ? ` · <b style="color:#8a6212">${l.c.rev} p/ corrigir</b>` : ''}</span></div>`).join('')}</div>
+    <div>${linhas.map(l => `<div class="rs-lin"><span class="n" lang="ja">${esc(l.a.jp || l.id)}<small lang="pt-BR">${esc(l.a.cur)}</small></span>${barra(l.c, l.tot)}<span class="q">${l.a.quiz ? `${l.c.ok} certas` : `${l.c.ok}/${l.tot || '?'}`}${l.c.rev && l.a.url ? ` · <a class="rs-corr" href="${esc(l.a.url)}?aluno=${encodeURIComponent(email)}">✍️ corrigir ${l.c.rev} →</a>` : (l.c.rev ? ` · <b style="color:#8a6212">${l.c.rev} p/ corrigir</b>` : '')}</span></div>`).join('')}</div>
     <p class="eyebrow verde" style="margin-top:6px">Semana a semana</p>
     <div class="rs-leg"><span><i style="background:${COR.and}"></i>Respostas enviadas</span><span><i style="background:${COR.ok}"></i>Aprovadas por você</span></div>
     ${semanas(datas)}
-    <p class="mut peq">Por enquanto entram só os exercícios da Sala de Atividades (eles já ficam na conta). Os jogos do Salão e os mapas ficam no aparelho do aluno e entram depois.</p>`;
+    <p class="mut peq">Exercícios da Sala de Atividades deste aluno, direto da conta dele.</p>`;
 }
