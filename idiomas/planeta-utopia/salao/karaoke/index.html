@@ -257,6 +257,38 @@ h1{font-family:var(--f-display); font-size:clamp(22px,3vw,30px); font-weight:800
 .l-ro{color:#9cc3e6; font-weight:400; letter-spacing:.01em}
 .l-pt{color:#ffe3b0; font-weight:500}
 .lyrics-head h3{max-width:none}
+/* Palavra e correspondência */
+.m-nav{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px}
+.m-info{font-size:13px; color:var(--muted)}
+.m-verso{font-size:clamp(24px,3.2vw,34px); font-weight:700; line-height:1.7; padding:10px 14px; background:var(--bg2); border-radius:14px; border:1px solid var(--line)}
+.m-tok{border-radius:6px; padding:0 2px; transition:background .25s}
+.m-trad{font-size:clamp(16px,2vw,20px); color:#ffe3b0}
+.m-dica{font-size:13px; color:var(--muted)}
+.m-cols{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.m-col{display:grid; gap:8px; align-content:start}
+.m-chip{border:2px solid var(--line); background:var(--card2); color:#fff; border-radius:14px; padding:10px 14px; font-size:18px; font-weight:700; text-align:left; min-height:52px; transition:.15s}
+.m-chip small{display:block; font-size:12.5px; font-weight:500; color:#ff9bb5}
+.m-chip.sel{border-color:var(--ar); box-shadow:0 0 0 3px rgba(236,192,114,.3)}
+.m-chip.feito{color:#1d1722; cursor:default}
+.m-chip.feito small{color:#3a2b38}
+.m-chip.erro{animation:mtreme .35s; border-color:#ff6b81}
+@keyframes mtreme{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.m-fim{padding:12px 14px; border-radius:14px; background:rgba(111,208,155,.16); border:1px solid var(--terra); display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between}
+@media (max-width:560px){ .m-cols{grid-template-columns:1fr} }
+/* Palavras por nível */
+.lvl-tabs{display:flex; flex-wrap:wrap; gap:6px}
+.lvl-tabs .btn{min-width:64px}
+.words-list{display:grid; gap:6px; max-height:46vh; overflow:auto; padding:2px}
+.w-row{display:grid; grid-template-columns:minmax(120px,.8fr) 1.4fr auto; gap:10px; align-items:baseline; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:8px 12px}
+.w-word{font-size:20px; font-weight:700}
+.w-word small{display:block; font-size:12.5px; font-weight:500; color:#ff9bb5}
+.w-mean{font-size:14.5px; color:#ffe3b0}
+.w-count{font-size:12px; color:var(--muted); white-space:nowrap}
+.words-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.words-msg{font-size:13px; color:var(--muted)}
+.words-note{font-size:12px; color:var(--muted); line-height:1.5}
+.words-note a{color:var(--agua)}
+@media (max-width:560px){ .w-row{grid-template-columns:1fr auto} .w-mean{grid-column:1 / -1} }
 /* Modo estudo */
 .study-strip{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; border-radius:14px; background:rgba(125,163,201,.14); border:1px dashed rgba(125,163,201,.55)}
 .study-strip.esperando{border-style:solid; border-color:var(--ar); background:rgba(236,192,114,.16)}
@@ -375,6 +407,8 @@ body.modo-aula .l-pt{font-size:clamp(18px,2.2vw,30px)}
           <button type="button" class="btn sm agua" id="btnAiEnhance" disabled title="Gerar Furigana, Romaji e Tradução PT-BR">✨ Traduzir + Furigana</button>
           <button type="button" class="btn sm" id="btnPickLyrics" disabled>🔍 Trocar letra</button>
           <button type="button" class="btn sm" id="btnEditLyrics" disabled>✏️ Editar</button>
+          <button type="button" class="btn sm" id="btnWords" disabled>📚 Palavras JLPT</button>
+          <button type="button" class="btn sm" id="btnMatch" disabled>🎨 Correspondência</button>
         </div>
       </div>
 
@@ -422,6 +456,47 @@ body.modo-aula .l-pt{font-size:clamp(18px,2.2vw,30px)}
       <button type="submit" class="btn pri">Buscar</button>
     </form>
     <div class="cand-list" id="candList"></div>
+  </div>
+</div>
+
+<!-- Modal: Palavra e correspondência -->
+<div class="modal" id="matchModal" hidden>
+  <div class="modal-card" style="width:min(760px,100%)">
+    <div class="modal-head">
+      <h3>🎨 Palavra e correspondência</h3>
+      <button type="button" class="btn sm" id="mFechar">✕</button>
+    </div>
+    <div class="m-nav">
+      <button type="button" class="btn sm" id="mAnt">◀ Verso anterior</button>
+      <span class="m-info" id="mInfo"></span>
+      <button type="button" class="btn sm" id="mProx">Próximo verso ▶</button>
+    </div>
+    <div class="m-verso" id="mVerso" lang="ja"></div>
+    <div class="m-trad" id="mTrad"></div>
+    <p class="m-dica" id="mDica">Toque numa palavra em japonês e depois no significado dela. Acertou, o par ganha a mesma cor.</p>
+    <div class="m-cols">
+      <div class="m-col" id="mWords"></div>
+      <div class="m-col" id="mMeans"></div>
+    </div>
+    <div class="m-fim" id="mFim" hidden></div>
+    <p class="words-note">Os significados são tradução automática de palavra solta e podem errar: use a tradução do verso como pista.</p>
+  </div>
+</div>
+
+<!-- Modal: Palavras por nível JLPT -->
+<div class="modal" id="wordsModal" hidden>
+  <div class="modal-card" style="width:min(720px,100%)">
+    <div class="modal-head">
+      <h3>📚 Palavras da música por nível</h3>
+      <button type="button" class="btn sm" onclick="document.getElementById('wordsModal').hidden=true">✕</button>
+    </div>
+    <div class="lvl-tabs" id="lvlTabs" role="tablist"></div>
+    <div class="words-list" id="wordsList"></div>
+    <div class="words-foot">
+      <button type="button" class="btn sm" id="btnWordsCopy">📋 Copiar lista</button>
+      <span id="wordsMsg" class="words-msg"></span>
+    </div>
+    <p class="words-note">O nível de cada palavra é o do <b>kanji mais difícil</b> que ela tem. O JLPT não publica lista oficial de vocabulário, então isto é uma estimativa. Palavras só em kana ficam em "Só kana". Os significados são tradução automática e podem errar. Níveis dos kanji: <a href="http://www.tanos.co.uk/jlpt/" target="_blank" rel="noopener">Jonathan Waller, JLPT Resources</a> (CC BY).</p>
   </div>
 </div>
 
@@ -705,7 +780,7 @@ function mountYouTube(videoId){
 }
 
 function enableDeck(on){
-  ['btnPlayPause','btnBack3','btnFwd3','btnLoop','btnSpeak','btnMic','btnAiEnhance','btnPickLyrics','btnEditLyrics','btnStartSync','btnCaderno']
+  ['btnPlayPause','btnBack3','btnFwd3','btnLoop','btnSpeak','btnMic','btnAiEnhance','btnPickLyrics','btnEditLyrics','btnWords','btnMatch','btnStartSync','btnCaderno']
     .forEach(id => { $(id).disabled = !on; });
 }
 
@@ -905,7 +980,7 @@ function getKuroshiro(){
 }
 
 // ---------- Tradução + Furigana (Kuroshiro + Gemini opcional ou Tradutor Gratuito) ----------
-async function enhanceLyrics(){
+async function enhanceLyrics(manual){
   if(!S.current || !S.current.lines.length) return;
   const btn = $('btnAiEnhance');
   btn.disabled = true;
@@ -951,7 +1026,7 @@ async function enhanceLyrics(){
   const lines = S.current.lines;
 
   // 1) Furigana real (<ruby>) + Romaji limpo via Kuroshiro/Kuromoji (sem precisar de chave!)
-  const needsReading = lines.some(l => (hasKanji(l.jp) && !l.ruby) || !l.ro || hasKanji(l.ro));
+  const needsReading = manual === true && lines.some(l => (hasKanji(l.jp) && !l.ruby) || !l.ro || hasKanji(l.ro));
   // Roda em segundo plano: a tradução não espera o dicionário
   const furiPromise = !needsReading ? Promise.resolve() : (async () => {
     const kuro = await getKuroshiro();
@@ -1000,7 +1075,7 @@ async function enhanceLyrics(){
 
   await furiPromise;
 
-  setStatus('✨ Furigana, Romaji e Tradução prontos! Clique em qualquer verso para cantar junto.', 'ok');
+  setStatus(manual === true ? '✨ Furigana, Romaji e Tradução prontos! Clique em qualquer verso para cantar junto.' : '✨ Tradução pronta! Para furigana e romaji dos kanjis, clique em “Traduzir + Furigana”.', 'ok');
   btn.disabled = false;
   btn.textContent = '✨ Traduzir + Furigana';
 }
@@ -1101,6 +1176,243 @@ $('btnPlayPause').onclick = () => {
 $('btnBack3').onclick = () => { if(ytPlayer) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 3), true); };
 $('btnFwd3').onclick = () => { if(ytPlayer) ytPlayer.seekTo(ytPlayer.getCurrentTime() + 3, true); };
 $('speedSel').onchange = function(){ if(ytPlayer) ytPlayer.setPlaybackRate(parseFloat(this.value) || 1); };
+// ---------- Palavras por nível JLPT ----------
+let jlptKanji = null, wordsByLevel = null, curLvl = 'N5';
+const LVLS = ['N5','N4','N3','N2','N1','OUT','KANA'];
+const LVL_NOME = { N5:'N5', N4:'N4', N3:'N3', N2:'N2', N1:'N1', OUT:'Fora da lista', KANA:'Só kana' };
+function glossCache(){ try{ return JSON.parse(localStorage.getItem('uniKaraokeGlossV1') || '{}'); }catch(e){ return {}; } }
+function glossSave(c){ try{ localStorage.setItem('uniKaraokeGlossV1', JSON.stringify(c)); }catch(e){} }
+async function carregarKanjiJlpt(){
+  if(jlptKanji) return jlptKanji;
+  const r = await fetch('/idiomas/dados/jlpt-kanji.json');
+  const j = await r.json();
+  const map = {};
+  ['N5','N4','N3','N2','N1'].forEach(n => { for(const k of j.levels[n]) map[k] = n; });
+  jlptKanji = map;
+  return map;
+}
+function nivelDaPalavra(w){
+  const ks = [...w].filter(ch => /[\u4e00-\u9faf々]/.test(ch));
+  if(!ks.length) return 'KANA';
+  let pior = null, fora = false;
+  for(const k of ks){
+    const n = jlptKanji[k];
+    if(!n){ fora = true; continue; }
+    if(!pior || Number(n[1]) < Number(pior[1])) pior = n;
+  }
+  if(fora && !pior) return 'OUT';
+  if(fora) return 'OUT';
+  return pior;
+}
+async function extrairPalavras(){
+  const kuro = await getKuroshiro();
+  if(!kuro || !kuro._analyzer || typeof kuro._analyzer.parse !== 'function') throw new Error('dicionario');
+  await carregarKanjiJlpt();
+  const texto = S.current.lines.map(l => l.jp).join('\n');
+  const toks = await kuro._analyzer.parse(texto);
+  const uso = new Map();
+  for(const t of toks){
+    if(!['名詞','動詞','形容詞','副詞'].includes(t.pos)) continue;
+    if(['非自立','接尾','数','代名詞','特殊'].includes(t.pos_detail_1)) continue;
+    const w = (t.basic_form && t.basic_form !== '*') ? t.basic_form : t.surface_form;
+    if(!w || !/[\u3040-\u30ff\u4e00-\u9faf]/.test(w)) continue;
+    if(/^[\u3040-\u309f]$/.test(w)) continue;
+    if(['する','いる','ある','なる','いう','くる','もの','こと','どう','そう','これ','それ','ここ','そこ'].includes(w)) continue; // palavras de ligação, sem valor de estudo
+    uso.set(w, (uso.get(w) || 0) + 1);
+  }
+  const grupos = {}; LVLS.forEach(l => grupos[l] = []);
+  for(const [w, n] of uso){
+    let leitura = '';
+    if(/[\u4e00-\u9faf]/.test(w)){ try{ leitura = await kuro.convert(w, { to: 'hiragana' }); }catch(e){} }
+    grupos[nivelDaPalavra(w)].push({ w, n, leitura: leitura === w ? '' : leitura });
+  }
+  LVLS.forEach(l => grupos[l].sort((a, b) => b.n - a.n));
+  return grupos;
+}
+function renderNiveis(){
+  $('lvlTabs').innerHTML = LVLS.filter(l => l === curLvl || wordsByLevel[l].length || ['N5','N4','N3','N2','N1'].includes(l)).map(l =>
+    `<button type="button" class="btn sm ${l === curLvl ? 'on' : ''}" data-l="${l}">${LVL_NOME[l]} · ${wordsByLevel[l].length}</button>`).join('');
+  $('lvlTabs').querySelectorAll('button').forEach(b => b.onclick = () => { curLvl = b.dataset.l; renderNiveis(); });
+  const lista = wordsByLevel[curLvl];
+  const cache = glossCache(), campo = LANG === 'en' ? 'en' : 'pt';
+  $('wordsList').innerHTML = lista.length ? lista.map(x => `
+    <div class="w-row">
+      <div class="w-word" lang="ja">${x.w}${x.leitura ? `<small>${x.leitura}</small>` : ''}</div>
+      <div class="w-mean" data-w="${x.w}">${(cache[x.w] && cache[x.w][campo]) || '…'}</div>
+      <div class="w-count">${x.n}×</div>
+    </div>`).join('') : '<p style="color:var(--muted);font-size:14px">Nenhuma palavra nesse nível nesta música.</p>';
+  traduzirNivel(lista.slice(0, 40), campo);
+}
+async function traduzirNivel(lista, campo){
+  const cache = glossCache();
+  const falta = lista.filter(x => !(cache[x.w] && cache[x.w][campo]));
+  for(let i = 0; i < falta.length; i += 5){
+    await Promise.all(falta.slice(i, i + 5).map(async x => {
+      try{
+        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(x.w)}&langpair=ja|${campo === 'en' ? 'en' : 'pt-BR'}`);
+        if(!r.ok) return;
+        const j = await r.json();
+        const tx = j.responseData?.translatedText;
+        if(tx){
+          cache[x.w] = Object.assign(cache[x.w] || {}, { [campo]: tx });
+          const el = document.querySelector(`.w-mean[data-w="${CSS.escape(x.w)}"]`);
+          if(el) el.textContent = tx;
+        }
+      }catch(e){}
+    }));
+  }
+  glossSave(cache);
+}
+$('btnWords').onclick = async () => {
+  if(!S.current || !S.current.lines.length) return;
+  $('wordsModal').hidden = false;
+  $('wordsMsg').textContent = '';
+  $('wordsList').innerHTML = '<p style="color:var(--muted);font-size:14px">⏳ Lendo a letra e separando as palavras…</p>';
+  try{
+    wordsByLevel = await extrairPalavras();
+    curLvl = ['N5','N4','N3','N2','N1','OUT','KANA'].find(l => wordsByLevel[l].length) || 'N5';
+    renderNiveis();
+  }catch(e){
+    $('wordsList').innerHTML = '<p style="color:#ff9bb0;font-size:14px">Não consegui carregar o dicionário de japonês agora. Feche e tente de novo em alguns segundos.</p>';
+  }
+};
+$('btnWordsCopy').onclick = async () => {
+  if(!wordsByLevel) return;
+  const cache = glossCache(), campo = LANG === 'en' ? 'en' : 'pt';
+  const txt = wordsByLevel[curLvl].map(x => [x.w, x.leitura, (cache[x.w] && cache[x.w][campo]) || ''].join('\t')).join('\n');
+  try{ await navigator.clipboard.writeText(txt); $('wordsMsg').textContent = '✓ Lista copiada (palavra, leitura, significado).'; }
+  catch(e){ $('wordsMsg').textContent = 'Não consegui copiar automaticamente.'; }
+};
+
+// ---------- Palavra e correspondência (exercício) ----------
+const COR_PAR = ['#ff9fb2','#8fdcb4','#9dc0fa','#ffd982','#cdb3ff','#ffb27a'];
+const LIGACAO = ['する','いる','ある','なる','いう','くる','もの','こと','どう','そう','これ','それ','ここ','そこ'];
+let mV = null;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const baseDe = t => (t.basic_form && t.basic_form !== '*') ? t.basic_form : t.surface_form;
+function tokenConteudo(t){
+  if(!['名詞','動詞','形容詞','副詞'].includes(t.pos)) return false;
+  if(['非自立','接尾','数','代名詞','特殊'].includes(t.pos_detail_1)) return false;
+  const w = baseDe(t);
+  if(!w || !/[\u3040-\u30ff\u4e00-\u9faf]/.test(w)) return false;
+  if(/^[\u3040-\u309f]$/.test(w) || LIGACAO.includes(w)) return false;
+  return true;
+}
+async function glosaDe(w, campo){
+  const cache = glossCache();
+  if(cache[w] && cache[w][campo]) return cache[w][campo];
+  try{
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(w)}&langpair=ja|${campo === 'en' ? 'en' : 'pt-BR'}`);
+    if(!r.ok) return '';
+    const j = await r.json();
+    const tx = (j.responseData?.translatedText || '').trim();
+    if(tx){ const c = glossCache(); c[w] = Object.assign(c[w] || {}, { [campo]: tx }); glossSave(c); }
+    return tx;
+  }catch(e){ return ''; }
+}
+const glosaBoa = (m, w) => !!m && m.length <= 40 && m.toLowerCase() !== w && !/[\u3040-\u30ff\u4e00-\u9faf]/.test(m);
+async function montarVerso(idx){
+  const lines = S.current.lines, campo = LANG === 'en' ? 'en' : 'pt';
+  $('mFim').hidden = true;
+  $('mWords').innerHTML = ''; $('mMeans').innerHTML = '';
+  $('mVerso').textContent = lines[idx].jp;
+  $('mTrad').textContent = trad(lines[idx]);
+  $('mInfo').textContent = `Verso ${idx + 1} de ${lines.length} · montando…`;
+  const kuro = await getKuroshiro();
+  if(!kuro || !kuro._analyzer || typeof kuro._analyzer.parse !== 'function') throw new Error('dicionario');
+  const toks = await kuro._analyzer.parse(lines[idx].jp);
+  const tokens = toks.map(t => ({ s: t.surface_form, w: baseDe(t), ok: tokenConteudo(t) }));
+  const vistos = new Set(), cand = [];
+  for(const t of tokens){ if(t.ok && !vistos.has(t.w)){ vistos.add(t.w); cand.push(t.w); } }
+  const lista = cand.slice(0, 6);
+  const glosas = await Promise.all(lista.map(w => glosaDe(w, campo)));
+  const pares = [], usados = new Set();
+  for(let i = 0; i < lista.length; i++){
+    const w = lista[i], m = glosas[i];
+    if(!glosaBoa(m, w) || usados.has(m.toLowerCase())) continue;
+    usados.add(m.toLowerCase());
+    let leitura = '';
+    if(/[\u4e00-\u9faf]/.test(w)){ try{ leitura = await kuro.convert(w, { to: 'hiragana' }); }catch(e){} }
+    pares.push({ id: pares.length, w, leitura: leitura === w ? '' : leitura, mean: m });
+  }
+  mV = { idx, tokens, pares, selW: null, selM: null, acertos: 0, erros: 0, feitos: 0 };
+  mRender();
+}
+function mRender(){
+  const v = mV, lines = S.current.lines;
+  const porPalavra = new Map(v.pares.map(p => [p.w, p]));
+  $('mVerso').innerHTML = v.tokens.map(t => {
+    const p = porPalavra.get(t.w);
+    return p && t.ok ? `<span class="m-tok" data-pid="${p.id}">${esc(t.s)}</span>` : esc(t.s);
+  }).join('');
+  $('mInfo').textContent = `Verso ${v.idx + 1} de ${lines.length} · ${v.feitos}/${v.pares.length} pares`;
+  if(v.pares.length < 2){
+    $('mWords').innerHTML = ''; $('mMeans').innerHTML = '';
+    $('mDica').textContent = 'Este verso não rendeu pares bons para o exercício. Passe para o próximo verso.';
+    return;
+  }
+  $('mDica').textContent = 'Toque numa palavra em japonês e depois no significado dela. Acertou, o par ganha a mesma cor.';
+  $('mWords').innerHTML = v.pares.map(p => `<button type="button" class="m-chip" data-t="w" data-id="${p.id}" lang="ja">${esc(p.w)}${p.leitura ? `<small>${esc(p.leitura)}</small>` : ''}</button>`).join('');
+  const emb = v.pares.slice();
+  for(let i = emb.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [emb[i], emb[j]] = [emb[j], emb[i]]; }
+  $('mMeans').innerHTML = emb.map(p => `<button type="button" class="m-chip" data-t="m" data-id="${p.id}">${esc(p.mean)}</button>`).join('');
+  document.querySelectorAll('.m-chip').forEach(b => b.onclick = () => mClique(b));
+}
+function mClique(btn){
+  const v = mV;
+  if(!v || btn.classList.contains('feito')) return;
+  const tipo = btn.dataset.t, id = Number(btn.dataset.id);
+  document.querySelectorAll(`.m-chip[data-t="${tipo}"]`).forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  if(tipo === 'w') v.selW = id; else v.selM = id;
+  if(v.selW === null || v.selM === null) return;
+  const w = document.querySelector(`.m-chip[data-t="w"][data-id="${v.selW}"]`);
+  const m = document.querySelector(`.m-chip[data-t="m"][data-id="${v.selM}"]`);
+  if(v.selW === v.selM){
+    const cor = COR_PAR[v.feitos % COR_PAR.length];
+    [w, m].forEach(b => { b.classList.remove('sel'); b.classList.add('feito'); b.style.background = cor; b.style.borderColor = cor; });
+    document.querySelectorAll(`.m-tok[data-pid="${v.selW}"]`).forEach(e => { e.style.background = cor; e.style.color = '#1d1722'; });
+    v.feitos++; v.acertos++;
+    $('mInfo').textContent = `Verso ${v.idx + 1} de ${S.current.lines.length} · ${v.feitos}/${v.pares.length} pares`;
+    if(v.feitos === v.pares.length){
+      const fim = $('mFim'); fim.hidden = false;
+      fim.innerHTML = `<span>✓ Verso completo! ${v.acertos} acertos e ${v.erros} ${v.erros === 1 ? 'erro' : 'erros'}.</span><button type="button" class="btn pri" id="mFimProx">Próximo verso ▶</button>`;
+      $('mFimProx').onclick = () => mIr(1);
+      if(typeof addXp === 'function') addXp(v.erros === 0 ? 10 : 5);
+    }
+  } else {
+    v.erros++;
+    [w, m].forEach(b => { b.classList.remove('sel'); b.classList.add('erro'); setTimeout(() => b.classList.remove('erro'), 400); });
+  }
+  v.selW = null; v.selM = null;
+}
+async function mIr(passo){
+  const n = S.current.lines.length;
+  let idx = mV ? mV.idx : Math.max(0, S.activeIdx);
+  $('mDica').textContent = 'Montando o exercício…';
+  try{
+    for(let tent = 0; tent < 12; tent++){
+      idx = (idx + passo + n) % n;
+      await montarVerso(idx);
+      if(mV.pares.length >= 2) return;
+    }
+  }catch(e){
+    $('mDica').textContent = 'Não consegui carregar o dicionário de japonês agora. Feche e tente de novo em alguns segundos.';
+  }
+}
+$('btnMatch').onclick = async () => {
+  if(!S.current || !S.current.lines.length) return;
+  try{ if(ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); }catch(e){}
+  $('matchModal').hidden = false;
+  mV = null;
+  const ini = S.activeIdx >= 0 ? S.activeIdx : 0;
+  mV = { idx: ini - 1, pares: [] };
+  await mIr(1);
+};
+$('mFechar').onclick = () => { $('matchModal').hidden = true; };
+$('mAnt').onclick = () => mIr(-1);
+$('mProx').onclick = () => mIr(1);
+
 function studyShow(esperando){
   const st = $('studyStrip');
   st.hidden = !S.study;
@@ -1203,7 +1515,7 @@ $('btnMic').onclick = function(){
 };
 
 // Traduzir + Furigana
-$('btnAiEnhance').onclick = enhanceLyrics;
+$('btnAiEnhance').onclick = () => enhanceLyrics(true);
 
 // Trocar letra (LRCLIB modal)
 function renderCandidates(list){
