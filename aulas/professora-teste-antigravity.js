@@ -62,6 +62,90 @@ function ligaHoje(){
   timerHoje = setTimeout(() => { const b = area.querySelector('.hoje'); if (b && !editando) { b.outerHTML = blocoHoje(); ligaHoje(); } }, 30e3);
 }
 
+/* gera array de datas YYYY-MM-DD entre inicio (inclusivo) e volta (exclusivo) */
+function datasIntervalo(iniStr, voltaStr){
+  const out = [];
+  if (!iniStr || !voltaStr || iniStr >= voltaStr) return out;
+  const cur = new Date(iniStr + 'T12:00:00Z'), fim = new Date(voltaStr + 'T12:00:00Z');
+  for (let i = 0; i < 180 && cur < fim; i++) {
+    out.push(cur.toISOString().slice(0, 10));
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return out;
+}
+function fmtDataBR(ymdStr){
+  if (!ymdStr) return '';
+  const [y, m, d] = ymdStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* Modal rápido: Recesso / Férias coletivas (desativa aulas num período e programa a volta) */
+function abrirRecesso(){
+  fechaPicker();
+  const ativos = alunos.filter(x => x.ativo !== false);
+  const existente = ativos.find(x => x.recesso && x.recesso.volta)?.recesso || null;
+  const hojeYmd = ymd(new Date());
+  const anoProx = new Date().getFullYear() + 1;
+  const iniDef = (existente && existente.inicio) || hojeYmd;
+  const voltaDef = (existente && existente.volta) || `${anoProx}-02-02`;
+  const msgDef = (existente && existente.msg) || 'Estamos em recesso! As aulas particulares voltam na data programada 🌸';
+
+  const d = document.createElement('div'); d.className = 'picker'; d.id = 'picker'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Recesso e férias coletivas');
+  d.innerHTML = `<div class="pk-box">
+    <div class="topo"><h2>🏖️ Recesso / Férias para todos</h2><button type="button" class="x" id="pk-x" aria-label="Fechar">×</button></div>
+    <p class="mut peq">Pausa as aulas particulares de todos os <b>${ativos.length} alunos ativos</b> no período escolhido e já deixa a volta programada automaticamente (sem apagar horários fixos).</p>
+    <div class="dois">
+      <div><label for="rc-ini">Pausar aulas a partir de</label><input type="date" id="rc-ini" value="${esc(iniDef)}"></div>
+      <div><label for="rc-volta">Volta das aulas em</label><input type="date" id="rc-volta" value="${esc(voltaDef)}"></div>
+    </div>
+    <div><label for="rc-msg">Aviso para os alunos durante o recesso</label><textarea id="rc-msg" rows="2">${esc(msgDef)}</textarea></div>
+    <div class="linha">
+      <button type="button" class="btn" id="rc-aplicar">🏖️ Aplicar para todos (${ativos.length})</button>
+      ${existente ? '<button type="button" class="btn claro perigo" id="rc-tirar">✕ Cancelar recesso</button>' : ''}
+      <span class="mut peq" id="rc-st" aria-live="polite"></span>
+    </div>
+  </div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('#pk-x')) fechaPicker(); });
+  document.addEventListener('keydown', escFecha);
+
+  $('rc-aplicar').onclick = async () => {
+    const ini = $('rc-ini').value, volta = $('rc-volta').value, msg = $('rc-msg').value.trim();
+    const dias = datasIntervalo(ini, volta);
+    if (!dias.length) { $('rc-st').textContent = 'A data de volta precisa ser depois do início.'; return; }
+    $('rc-aplicar').disabled = true; $('rc-st').textContent = 'Aplicando recesso…';
+    let ok = 0;
+    for (const a of ativos) {
+      const antDias = new Set((a.recesso && a.recesso.dias) || []);
+      const basePular = (a.pular || []).filter(x => !antDias.has(x));
+      const novoPular = [...new Set(basePular.concat(dias))].sort();
+      const recesso = { inicio: ini, volta, msg, dias };
+      try {
+        await updateDoc(doc(db, 'aulas', a.id), { pular: novoPular, recesso, atualizado: new Date().toISOString() });
+        a.pular = novoPular; a.recesso = recesso; ok++;
+      } catch (e) { console.warn(a.id, e); }
+    }
+    $('rc-st').textContent = `Recesso aplicado para ${ok} de ${ativos.length} alunos ✓ (volta em ${fmtDataBR(volta)})`;
+    lista();
+  };
+
+  if ($('rc-tirar')) $('rc-tirar').onclick = async () => {
+    $('rc-tirar').disabled = true; $('rc-st').textContent = 'Removendo recesso…';
+    let ok = 0;
+    for (const a of ativos) {
+      if (!a.recesso) continue;
+      const antDias = new Set(a.recesso.dias || []);
+      const novoPular = (a.pular || []).filter(x => !antDias.has(x));
+      try {
+        await updateDoc(doc(db, 'aulas', a.id), { pular: novoPular, recesso: null, atualizado: new Date().toISOString() });
+        a.pular = novoPular; a.recesso = null; ok++;
+      } catch (e) { console.warn(a.id, e); }
+    }
+    $('rc-st').textContent = `Recesso removido de ${ok} aluno(s) ✓`;
+    lista();
+  };
+}
+
 function exportarCsv(){
   if (!alunos.length) return;
   const rows = [['Nome','Email','Status','Materiais_Feitos','Materiais_Total','Mapas_12','Salao_Precisao','Salao_Tempo_s','Streak_Dias','Nivel','XP','Atualizado']];
@@ -102,24 +186,29 @@ function lista(){
     if (filtroSt === 'gravar') { return proximas(a, 5).some(p => (a.gravar || []).includes(chave(p.ini))); }
     return true;
   };
-  const H = window.UniHabilidades;
-  const NIVEIS = (H && H.NIVEIS_PROF) || ['Iniciante · Viagem', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'Conversação'];
+  const NIVEIS = ['Iniciante', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'Conversação'];
   const CHIPS_ATIV = [
-    { id:'chaves',   lbl:'🗝️ 5 Chaves' },
-    { id:'kana',     lbl:'あ Kana' },
-    { id:'mapas',    lbl:'🗺️ 12 Mapas' },
-    { id:'salao',    lbl:'🏮 Salão' },
-    { id:'karaoke',  lbl:'🎤 Karaokê' },
-    { id:'avancado', lbl:'✨ Exclusiva' }
+    { id:'bibLivre', lbl:'📚 Biblioteca Livre', padrao:true },
+    { id:'bibExcl',  lbl:'✨ Biblioteca Exclusiva', padrao:false },
+    { id:'gramN2',   lbl:'✦ Gramática & Atividades', padrao:false },
+    { id:'karaoke',  lbl:'🎤 Karaokê', padrao:false }
   ];
-  const ativLigada = (a, id) => {
-    const h = (a.habilidades || {})[id];
-    if (h === 'locked') return false;
-    if (h === 'open' || h === 'done') return true;
-    const p = a.permissoes || {};
-    if (id === 'avancado') return !!p.bibExcl;
-    if (id === 'karaoke') return !!p.karaoke;
-    return true;
+  const ativLigada = (a, c) => {
+    const p = a.permissoes || null;
+    return p && p[c.id] !== undefined ? !!p[c.id] : c.padrao;
+  };
+  const sugestaoAula = a => {
+    const nMat = (a.material || []).filter(m => m && m.t).length;
+    const nFeitos = (a.feitos || []).length;
+    const rec = a.recesso && a.recesso.volta && ymd(new Date()) < a.recesso.volta;
+    const dicas = [];
+    if (rec) dicas.push(`Em recesso até ${fmtDataBR(a.recesso.volta)}.`);
+    if (a.tarefa && a.tarefaFeita === a.tarefa) dicas.push('Tarefa marcada como feita — corrigir no início da aula.');
+    else if (a.tarefa) dicas.push('Tarefa em aberto — retomar juntos.');
+    if (nMat > 0 && nFeitos < nMat) dicas.push(`Faltam ${nMat - nFeitos} de ${nMat} materiais enviados.`);
+    else if (nMat > 0 && nFeitos === nMat) dicas.push('Todos os materiais concluídos — pronto para avançar!');
+    if (!a.missaoViagem) dicas.push('Definir missão/foco para este ciclo.');
+    return dicas.slice(0, 2).join(' · ');
   };
   const renderCards = () => {
     const list = alunos.filter(passaFiltro);
@@ -127,20 +216,20 @@ function lista(){
       const p = proximas(a, 1)[0];
       const nMat = (a.material || []).filter(m => m && m.t).length;
       const nFeitos = (a.feitos || []).length;
-      const r = a.resumo || null;
-      const resumoTxt = r ? ` · 🗺️ ${r.mapasFeitos || 0}/12${r.salaoPartidas ? ` · 🏮 ${r.salaoPrecisao || 0}%` : ''}${r.streak ? ` · 🔥 ${r.streak}d` : ''}` : '';
-      const sug = H && H.gerarSugestaoAcompanhamento ? H.gerarSugestaoAcompanhamento(a) : '';
-      const nvAtual = a.nivelProf || 'Iniciante · Viagem';
+      const sug = sugestaoAula(a);
+      const nvAtual = a.nivelProf || 'Iniciante';
+      const recAtivo = a.recesso && a.recesso.volta && ymd(new Date()) < a.recesso.volta;
       return `<article class="al-row${a.ativo === false ? ' pausado' : ''}" data-row="${esc(a.id)}">
         <div class="al-top">
           <div class="al-id">
             <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
             <div>
               <b>${esc(a.nome || 'Sem nome')}</b>
+              ${recAtivo ? ` <em class="tag">🏖️ volta ${esc(fmtDataBR(a.recesso.volta))}</em>` : ''}
               ${a.tarefa && a.tarefaFeita === a.tarefa ? ' <em class="tag">✓ tarefa feita</em>' : ''}
               ${p && (a.gravar || []).includes(chave(p.ini)) ? ' <em class="tag rec">gravar</em>' : ''}
               ${a.ativo === false ? ' <em class="tag">pausado</em>' : ''}
-              <div class="mut peq">${esc(a.id)}${nMat ? ` · 📚 ${nFeitos}/${nMat}` : ''}${resumoTxt}${p ? ' · ' + esc(quando(p.ini)) : ''}</div>
+              <div class="mut peq">${esc(a.id)}${nMat ? ` · 📚 ${nFeitos}/${nMat}` : ''}${p ? ' · ' + esc(quando(p.ini)) : ''}</div>
             </div>
           </div>
           <div class="al-ctrl">
@@ -153,9 +242,9 @@ function lista(){
         </div>
 
         <div class="al-ativs" aria-label="Atividades de ${esc(a.nome || a.id)}">
-          <span class="mut peq" style="margin-right:2px">Atividades:</span>
+          <span class="mut peq" style="margin-right:2px">Acessos:</span>
           ${CHIPS_ATIV.map(c => {
-            const on = ativLigada(a, c.id);
+            const on = ativLigada(a, c);
             return `<button type="button" class="al-chip ${on ? 'on' : 'off'}" data-al="${esc(a.id)}" data-chip="${c.id}" aria-pressed="${on}">${c.lbl}</button>`;
           }).join('')}
         </div>
@@ -164,14 +253,14 @@ function lista(){
 
         <div class="al-missao">
           <span class="peq" style="font-weight:700">🧭 Missão nesta viagem:</span>
-          <input type="text" data-mis="${esc(a.id)}" value="${esc(a.missaoViagem || '')}" placeholder="Ex.: Conseguir pedir comida sem peixe e fazer check-in no hotel sozinho…">
+          <input type="text" data-mis="${esc(a.id)}" value="${esc(a.missaoViagem || '')}" placeholder="Ex.: Focar em conversação para a viagem / revisão N4…">
           <button type="button" class="mini" data-save-row="${esc(a.id)}">Salvar</button>
           <span class="al-st" data-st="${esc(a.id)}" aria-live="polite"></span>
         </div>
       </article>`;
     }).join('') || '<p class="mut">Nenhum aluno encontrado neste filtro.</p>';
   };
-  area.innerHTML = blocoHoje() + `<div class="topo"><h2>Seus alunos <span class="mut">(${alunos.length})</span></h2><div class="linha"><a class="btn claro" href="/idiomas/atividades/gramatica-n2/">✦ Atividades</a><button type="button" class="btn claro" id="todos">📚 Mandar para todos</button><button type="button" class="btn claro" id="btn-csv">📊 CSV</button><button type="button" class="btn" id="novo">+ Novo aluno</button></div></div>
+  area.innerHTML = blocoHoje() + `<div class="topo"><h2>Seus alunos <span class="mut">(${alunos.length})</span></h2><div class="linha"><button type="button" class="btn claro" id="btn-recesso">🏖️ Recesso / Férias</button><button type="button" class="btn claro" id="todos">📚 Mandar para todos</button><button type="button" class="btn claro" id="btn-csv">📊 CSV</button><button type="button" class="btn" id="novo">+ Novo aluno</button></div></div>
     <div class="linha" style="justify-content:space-between">
       <div class="al-filtros" id="al-filtros">
         <button type="button" class="on" data-fl="todos">Todos (${alunos.length})</button>
@@ -188,25 +277,17 @@ function lista(){
   async function salvarRapido(id){
     const a = alunos.find(x => x.id === id); if (!a) return;
     const row = area.querySelector(`[data-row="${CSS.escape(id)}"]`); if (!row) return;
-    const nivelProf = (row.querySelector('[data-nv]') || {}).value || 'Iniciante · Viagem';
+    const nivelProf = (row.querySelector('[data-nv]') || {}).value || 'Iniciante';
     const missaoViagem = ((row.querySelector('[data-mis]') || {}).value || '').trim();
-    const habs = Object.assign({}, a.habilidades || {});
+    const permissoes = Object.assign({}, a.permissoes || {});
     row.querySelectorAll('[data-chip]').forEach(ch => {
-      const k = ch.dataset.chip, on = ch.classList.contains('on');
-      if (on) { if (habs[k] === 'locked' || k === 'avancado' || k === 'karaoke') habs[k] = 'open'; }
-      else { habs[k] = 'locked'; }
+      permissoes[ch.dataset.chip] = ch.classList.contains('on');
     });
-    const permissoes = {
-      mapas: habs.mapas !== 'locked',
-      bibLivre: habs.kana !== 'locked',
-      karaoke: habs.karaoke === 'open' || habs.karaoke === 'done',
-      bibExcl: habs.avancado === 'open' || habs.avancado === 'done'
-    };
     const st = row.querySelector('[data-st]');
     if (st) st.textContent = 'Salvando…';
     try {
-      await updateDoc(doc(db, 'aulas', id), { nivelProf, missaoViagem, habilidades: habs, permissoes, atualizado: new Date().toISOString() });
-      a.nivelProf = nivelProf; a.missaoViagem = missaoViagem; a.habilidades = habs; a.permissoes = permissoes;
+      await updateDoc(doc(db, 'aulas', id), { nivelProf, missaoViagem, permissoes, atualizado: new Date().toISOString() });
+      a.nivelProf = nivelProf; a.missaoViagem = missaoViagem; a.permissoes = permissoes;
       if (st) { st.textContent = 'Salvo ✓'; setTimeout(() => { if (st.textContent === 'Salvo ✓') st.textContent = ''; }, 2400); }
     } catch (e) {
       console.warn(e);
@@ -243,7 +324,7 @@ function lista(){
     try { localStorage.setItem('uniProfCompacto', compacto ? '1' : '0'); } catch (e) {}
     aplicaCompacto();
   };
-  $('novo').onclick = () => ficha(null); $('todos').onclick = mandarTodos; $('btn-csv').onclick = exportarCsv;
+  $('novo').onclick = () => ficha(null); $('todos').onclick = mandarTodos; $('btn-csv').onclick = exportarCsv; $('btn-recesso').onclick = abrirRecesso;
   if ($('busca-al')) $('busca-al').oninput = e => { buscaQ = e.target.value.trim().toLowerCase(); atualizaLista(); };
   $('al-filtros').querySelectorAll('[data-fl]').forEach(b => {
     b.onclick = () => {
@@ -397,20 +478,15 @@ function previa(email){
 }
 
 const PERM_BIBS = [
-  { id:'mapas', ico:'🗺️', nome:'Trilha dos 12 Mapas Gamificados', desc:'Aula Zero + 12 cenários de viagem com roleplay e áudio.', padrao:true },
-  { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre (Curadoria)', desc:'Hiragana, Katakana e materiais gratuitos selecionados.', padrao:true },
-  { id:'bibExcl', ico:'✨', nome:'Biblioteca Exclusiva', desc:'PDFs, áudios e guias exclusivos da professora.', padrao:false },
-  { id:'karaoke', ico:'🎤', nome:'Karaokê com Furigana', desc:'Treino de leitura e escuta com músicas japonesas.', padrao:false }
+  { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre', desc:'Curadoria de Hiragana, Katakana e materiais gratuitos.', padrao:true },
+  { id:'bibExcl',  ico:'✨', nome:'Biblioteca Exclusiva', desc:'PDFs, áudios e guias exclusivos da professora.', padrao:false },
+  { id:'gramN2',   ico:'✦',  nome:'Gramática & Atividades', desc:'Exercícios de gramática liberados para o nível do aluno.', padrao:false },
+  { id:'karaoke',  ico:'🎤', nome:'Karaokê com Furigana', desc:'Treino de leitura e escuta com músicas japonesas.', padrao:false }
 ];
 
 async function ficha(a){
   editando = a ? a.id : null; feitosAtual = (a && a.feitos) || []; a = a || { ativo: true, dur: 60, horarios: [], avulsas: [], pular: [], material: [] };
-  const perms = Object.assign({ mapas: true, bibLivre: true, bibExcl: false, karaoke: false }, a.permissoes || {});
-  const habOverrides = Object.assign({}, a.habilidades || {});
-  const H = window.UniHabilidades;
-  const habLista = H ? H.LISTA : [];
-  const res = a.resumo || null;
-  const habAvaliadas = H ? H.avaliarHabilidades(res || { azOk:false, mapasFeitos:0, mapasTotal:12, pedras:0, pedrasMax:48, salaoPartidas:0, salaoPrecisao:0, salaoTempo:0, karaokeXP:0, flashcards:0, nivel:1, xp:0 }, habOverrides, perms) : [];
+  const perms = Object.assign({ bibLivre: true, bibExcl: false, gramN2: false, karaoke: false }, a.permissoes || {});
   let notas = '';
   if (editando) { try { const n = await getDoc(doc(db, 'aulas_notas', editando)); if (n.exists()) notas = n.data().texto || ''; } catch (e) {} }
   area.innerHTML = `<button type="button" class="voltar" id="voltar">← Todos os alunos</button>
@@ -420,8 +496,7 @@ async function ficha(a){
     <div class="f-tabs" role="tablist">
       <button type="button" class="f-tab on" data-ftab="agenda">📅 Agenda &amp; Pós-Aula</button>
       <button type="button" class="f-tab" data-ftab="licoes">📚 Lições &amp; Materiais</button>
-      <button type="button" class="f-tab" data-ftab="perms">🌱 Habilidades &amp; Permissões</button>
-      <button type="button" class="f-tab" data-ftab="evolucao">📊 Evolução</button>
+      <button type="button" class="f-tab" data-ftab="perms">🔑 Acessos &amp; Atividades</button>
       <button type="button" class="f-tab" data-ftab="notas">📒 Caderno &amp; Notas</button>
     </div>
 
@@ -457,47 +532,10 @@ async function ficha(a){
     </div>
 
     <div class="f-pane" data-fpane="perms" hidden>
-      <fieldset><legend>🌱 Plano de Desbloqueio de Habilidades <span class="mut">(controle único — substitui os antigos checkboxes)</span></legend>
-        <div class="perm-list" id="hab-prof-list">${habLista.map(h => {
-          const cur = habOverrides[h.id] || 'auto';
-          return `<div class="hab-prof-row${cur === 'done' ? ' is-done' : cur === 'locked' ? ' is-locked' : ''}" data-hid="${h.id}">
-            <span><b>${h.num} · ${h.ico} ${esc(h.nome)}</b><br><span class="mut peq">${esc(h.criterio)}</span></span>
-            <div class="hab-seg" role="group" aria-label="Estado de ${esc(h.nome)}">
-              <button type="button" class="${cur==='auto'?'on':''}" data-hk="${h.id}" data-hv="auto">Auto</button>
-              <button type="button" class="${cur==='open'?'on':''}" data-hk="${h.id}" data-hv="open">🔓 Liberar</button>
-              <button type="button" class="${cur==='done'?'on':''}" data-hk="${h.id}" data-hv="done">✓ Dominada</button>
-              <button type="button" class="${cur==='locked'?'on':''}" data-hk="${h.id}" data-hv="locked">🔒 Travar</button>
-            </div>
-          </div>`;
-        }).join('')}</div>
+      <fieldset><legend>🔑 Acessos e bibliotecas liberadas para este aluno</legend>
+        <div class="perm-list">${PERM_BIBS.map(b => `<label class="perm-row${perms[b.id] ? ' on' : ''}"><span><b>${b.ico} ${b.nome}</b><br><span class="mut peq">${b.desc}</span></span><input type="checkbox" class="perm-ck" data-perm="${b.id}" ${perms[b.id] ? 'checked' : ''}></label>`).join('')}</div>
       </fieldset>
       ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas (Gramática N2)</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
-    </div>
-
-    <div class="f-pane" data-fpane="evolucao" hidden>
-      <fieldset><legend>📊 Acompanhamento de exercícios do aluno</legend>
-        ${res ? `
-          <div class="ev-kpis">
-            <div class="ev-kpi"><small>🗺️ Mapas concluídos</small><b>${res.mapasFeitos || 0}/12</b></div>
-            <div class="ev-kpi"><small>🏮 Precisão no Salão</small><b>${res.salaoPartidas ? (res.salaoPrecisao || 0) + '%' : '—'}</b></div>
-            <div class="ev-kpi"><small>⏱️ Tempo / resposta</small><b>${res.salaoPartidas ? (res.salaoTempo || 0) + 's' : '—'}</b></div>
-            <div class="ev-kpi"><small>🎫 Carteirinha</small><b>Nv.${res.nivel || 1} · ${res.xp || 0} XP</b></div>
-          </div>
-          <p class="mut peq">Aula Zero: <b>${res.azOk ? 'Concluída ✓' : 'Em aberto'}</b> · 🔥 Sequência: <b>${res.streak || 0}d</b> · Partidas no Salão: <b>${res.salaoPartidas || 0}</b> · Karaokê: <b>${res.karaokeXP || 0} XP</b> · Flashcards: <b>${res.flashcards || 0}</b>${res.atualizadoEm ? ' · Atualizado em ' + esc(new Date(res.atualizadoEm).toLocaleDateString('pt-BR')) : ''}</p>
-        ` : '<p class="mut peq">Ainda não chegou nenhum resumo deste aluno. Assim que ele abrir a Área do aluno (teste) ou clicar em "Enviar evolução p/ professora", os dados dos Mapas, Salão e Carteirinha aparecem aqui.</p>'}
-      </fieldset>
-      ${res && Array.isArray(res.mapasBits) && H && H.renderMatrizHtml ? `
-        <fieldset><legend>🗺️ Matriz dos 12 Mapas <span class="mut">(💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)</span></legend>
-          ${H.renderMatrizHtml(res.mapasBits, false)}
-        </fieldset>` : ''}
-      ${res && Array.isArray(res.pontosAtencao) && res.pontosAtencao.length ? `
-        <fieldset style="background:#fff7df;border-color:#efc463"><legend>🎯 Pontos de atenção para os primeiros 5 min da aula</legend>
-          <ul class="lista">${res.pontosAtencao.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-          <button type="button" class="mini" id="btn-puxar-atencao">➕ Puxar para o resumo de pós-aula</button>
-        </fieldset>` : ''}
-      <fieldset><legend>🌱 Status atual das 6 habilidades</legend>
-        <div class="perm-list">${habAvaliadas.map(h => `<div class="hab-prof-row${h.estado === 'done' ? ' is-done' : h.estado === 'locked' ? ' is-locked' : ''}"><span><b>${h.num} · ${h.ico} ${esc(h.nome)}</b><br><span class="mut peq">${esc(h.motivo)}</span></span><em class="tag">${h.estado === 'done' ? '✓ Dominada' : h.estado === 'open' ? `✨ ${h.pct}%` : '🔒 Bloqueada'}</em></div>`).join('')}</div>
-      </fieldset>
     </div>
 
     <div class="f-pane" data-fpane="notas" hidden>
@@ -518,16 +556,6 @@ async function ficha(a){
   f.querySelectorAll('.perm-ck').forEach(ck => {
     ck.onchange = () => ck.closest('.perm-row').classList.toggle('on', ck.checked);
   });
-  f.querySelectorAll('[data-hk]').forEach(btn => {
-    btn.onclick = () => {
-      const k = btn.dataset.hk, v = btn.dataset.hv;
-      if (v === 'auto') delete habOverrides[k]; else habOverrides[k] = v;
-      const row = btn.closest('.hab-prof-row');
-      row.classList.toggle('is-done', v === 'done');
-      row.classList.toggle('is-locked', v === 'locked');
-      row.querySelectorAll('[data-hk]').forEach(b => b.classList.toggle('on', b === btn));
-    };
-  });
   if ($('btn-pos')) $('btn-pos').onclick = () => {
     const v = $('f-pos').value.trim(); if (!v) return;
     $('f-recado').value = v;
@@ -535,13 +563,6 @@ async function ficha(a){
     $('f-notas').value = `[${hoje}] ${v}\n` + $('f-notas').value;
     $('f-pos').value = '';
     $('st').textContent = 'Resumo aplicado — clique em Salvar tudo ✓';
-  };
-  if ($('btn-puxar-atencao') && res && Array.isArray(res.pontosAtencao)) $('btn-puxar-atencao').onclick = () => {
-    const txt = 'Vamos revisar na próxima aula: ' + res.pontosAtencao.join(' · ');
-    $('f-pos').value = txt;
-    f.querySelector('[data-ftab="agenda"]').click();
-    $('f-pos').focus();
-    $('st').textContent = 'Pontos de atenção copiados para o resumo rápido ✓';
   };
   $('voltar').onclick = () => lista();
   if (editando) $('prev-ab').onclick = () => previa(editando);
@@ -570,20 +591,16 @@ async function ficha(a){
     e.preventDefault();
     const email = $('f-email').value.trim().toLowerCase(), st = $('st');
     if (!editando && alunos.some(x => x.id === email)) { st.textContent = 'Esse e-mail já está cadastrado.'; return; }
-    const permissoes = {
-      mapas: habOverrides.mapas !== 'locked',
-      bibLivre: habOverrides.kana !== 'locked',
-      karaoke: habOverrides.karaoke === 'open' || habOverrides.karaoke === 'done',
-      bibExcl: habOverrides.avancado === 'open' || habOverrides.avancado === 'done'
-    };
+    const permissoes = {};
+    f.querySelectorAll('.perm-ck').forEach(ck => { permissoes[ck.dataset.perm] = ck.checked; });
     const dados = {
-      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes, habilidades: habOverrides,
+      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes,
       horarios: [...f.querySelectorAll('[data-tipo="h"]')].map(r => ({ dia: Number(r.querySelector('select').value), hora: r.querySelector('input').value })).filter(h => h.hora),
       avulsas: [...f.querySelectorAll('[data-tipo="v"] input')].map(i => i.value).filter(Boolean).sort(),
       pular: [...f.querySelectorAll('[data-tipo="p"] input')].map(i => i.value).filter(Boolean).sort(),
       material: [...f.querySelectorAll('[data-tipo="m"]')].map(leMat).filter(m => m.t),
       recado: $('f-recado').value.trim(), tarefa: $('f-tarefa').value.trim(), gravacoes: [...f.querySelectorAll('[data-tipo="g"]')].map(r => { const [t, u] = r.querySelectorAll('input'); const url = u.value.trim(); return { t: t.value.trim() || url, url }; }).filter(m => m.t),
-      gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], resumo: a.resumo || null, nivelProf: a.nivelProf || 'Iniciante · Viagem', missaoViagem: a.missaoViagem || '', tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
+      gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], resumo: a.resumo || null, recesso: a.recesso || null, nivelProf: a.nivelProf || 'Iniciante · Viagem', missaoViagem: a.missaoViagem || '', tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
     };
     st.textContent = 'Salvando…';
     try {
