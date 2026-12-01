@@ -290,6 +290,7 @@ function pinta(){
         : `<p class="mut">${t('faltam', { f: falta(p.ini - agora) })}</p><span class="btn grande off" aria-disabled="true">${t('entrar')}</span>`);
     if (agora < p.ini) c += `<div class="linha">${btnGravar(p, a)}<span class="mut peq">${t('gravDica')}</span></div>`;
   }
+  if (a.missaoViagem) c += `<div class="bloco" style="border-left:4px solid var(--pink);padding:8px 14px;background:#fff8f9;border-radius:8px;border-top:0"><p class="eyebrow">🧭 ${EN() ? 'Your mission for this trip' : 'Sua missão nesta viagem'}${a.nivelProf ? ` · <span style="color:var(--sage)">${esc(a.nivelProf)}</span>` : ''}</p><p class="pre" style="font-weight:700">${comLinks(a.missaoViagem)}</p></div>`;
   if (a.recado) c += `<div class="bloco"><p class="eyebrow verde">${t('recado')}${tagNovo(novos.recado)}</p><p class="pre">${comLinks(a.recado)}</p></div>`;
   if (a.tarefa) c += `<div class="bloco"><p class="eyebrow">${t('tarefa')}${tagNovo(novos.tarefa)}</p><label class="tarefa${feita ? ' feita' : ''}"><input type="checkbox" id="feita"${feita ? ' checked' : ''}><span class="pre">${comLinks(a.tarefa)}</span></label><p class="mut peq" id="st-t" aria-live="polite">${feita ? t('feita') : ''}</p></div>`;
   c += blocoPlan(a);
@@ -371,7 +372,7 @@ onAuthStateChanged(auth, async u => {
     /* escuta o cadastro em tempo real: quando a professora salva, a área do aluno se atualiza sozinha (sem recarregar) */
     if (parar) parar();
     parar = onSnapshot(doc(db, 'aulas', meuEmail), s => {
-      if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<section class="cx"><p class="eyebrow">${t('aulaPart')}</p><p class="mut peq">${t('semCadastro', { e: esc(meuEmail) })}</p></section>`; return; }
+      if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<p class="mut peq" style="padding:2px 0;border-left:3px solid var(--line);padding-left:10px">${t('semCadastro', { e: esc(meuEmail) })}</p>`; return; }
       const nova = s.data();
       if (!aula) calculaNovos(nova); else marcaMudancas(aula, nova);
       const primeira = !aula; aula = nova; pinta(); pintaHabilidades();

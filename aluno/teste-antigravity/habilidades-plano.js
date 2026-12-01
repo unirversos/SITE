@@ -362,9 +362,56 @@
     }).join('')}</div>`;
   }
 
+  /* Gera uma sugestão prática de acompanhamento para a professora bater o olho antes da aula */
+  function gerarSugestaoAcompanhamento(aluno) {
+    const a = aluno || {};
+    const r = a.resumo || null;
+    const nMat = (a.material || []).filter(m => m && m.t).length;
+    const nFeitos = (a.feitos || []).length;
+    const dicas = [];
+
+    if (a.tarefa && a.tarefaFeita === a.tarefa) {
+      dicas.push('Tarefa marcada como feita — corrigir no início e passar próximo passo.');
+    } else if (a.tarefa && a.tarefaFeita !== a.tarefa) {
+      dicas.push('Tarefa ainda em aberto — retomar juntos na aula.');
+    }
+
+    if (r) {
+      if (Array.isArray(r.pontosAtencao) && r.pontosAtencao.length) {
+        dicas.push('Ponto de atenção: ' + r.pontosAtencao[0]);
+      }
+      if (!r.azOk && (r.mapasFeitos || 0) === 0) {
+        dicas.push('Começar pela Aula Zero (5 chaves).');
+      } else if ((r.mapasFeitos || 0) >= 2 && !(a.habilidades && a.habilidades.salao === 'open')) {
+        dicas.push('Pronto para ativar 🏮 Salão para ganhar velocidade.');
+      } else if ((r.salaoPartidas || 0) >= 2 && (r.salaoPrecisao || 0) >= 85 && !(a.habilidades && a.habilidades.karaoke === 'open')) {
+        dicas.push('Ótima precisão no Salão (' + r.salaoPrecisao + '%) — vale liberar 🎤 Karaokê.');
+      } else if ((r.mapasFeitos || 0) > 0 && (r.mapasFeitos || 0) < 12) {
+        const prox = MAPAS_META[r.mapasFeitos];
+        if (prox) dicas.push(`Próximo mapa natural: ${prox.num} ${prox.emo} ${prox.nome}.`);
+      }
+    } else if (nMat > 0 && nFeitos < nMat) {
+      dicas.push(`Faltam ${nMat - nFeitos} de ${nMat} materiais enviados.`);
+    } else {
+      dicas.push('Definir nível e missão inicial desta viagem para orientar a trilha.');
+    }
+
+    return dicas.slice(0, 2).join(' · ');
+  }
+
+  const NIVEIS_PROF = [
+    'Iniciante · Viagem',
+    'JLPT N5',
+    'JLPT N4',
+    'JLPT N3',
+    'JLPT N2',
+    'Conversação'
+  ];
+
   window.UniHabilidades = {
     MAPAS_META,
     LISTA: HABILIDADES,
+    NIVEIS_PROF,
     coletarResumoLocal,
     mesclarResumos,
     ehMaisRico,
@@ -372,6 +419,7 @@
     avaliarHabilidades,
     assinaturaResumo,
     detectarNovidades,
-    renderMatrizHtml
+    renderMatrizHtml,
+    gerarSugestaoAcompanhamento
   };
 })();
