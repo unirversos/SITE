@@ -1,0 +1,76 @@
+/* Unirversos · proporção das aulas (celular, tablet, computador)
+   Regra: as caixas ficam do tamanho de antes; só a fonte cresce com a tela.
+   A largura do conteúdo e as colunas decidem o tamanho dos cards. */
+
+:root{
+  --fs-base:16px;   /* texto corrido */
+  --fs-jp:18px;     /* palavra em japonês nos cards */
+  --fs-pt:13px;     /* português nos cards */
+  --toque:44px;     /* altura mínima de botão */
+  --no:56px;        /* bolinha da trilha */
+  --cols:2;         /* cards de palavra por linha */
+}
+@media (min-width:601px){
+  :root{ --fs-base:17px; --fs-jp:20px; --fs-pt:14px; --no:60px; --cols:3; }
+}
+@media (min-width:1025px){
+  :root{ --fs-base:18px; --fs-jp:21px; --fs-pt:14px; --toque:40px; --no:64px; --cols:4; }
+}
+
+/* ---------- Aula (mapa-aula e aula-zero) ---------- */
+body{ font-size:var(--fs-base) }
+.novel-shell{ max-width:860px }
+
+.vocab-wrap{ display:grid; grid-template-columns:repeat(var(--cols), minmax(0,1fr)); gap:8px }
+.vocab-pill{ padding:8px 13px; gap:8px; min-width:0; width:100% }
+.vocab-pill .vp-jp{ font-size:var(--fs-jp); line-height:1.25; overflow-wrap:anywhere }
+.vocab-pill .vp-pt{ font-size:var(--fs-pt) }
+
+.molde-tab{ padding:6px 13px }
+.molde-stage{ padding:16px 18px }
+.molde-slot-btn{ padding:4px 12px }
+
+.btn, .molde-tab, .listen-opt{ min-height:var(--toque) }
+.btn.small{ min-height:calc(var(--toque) - 4px) }
+.pill{ min-height:calc(var(--toque) - 4px) }
+
+/* ---------- Trilha ---------- */
+.wrap{ max-width:860px }
+.no-circulo{ width:var(--no); height:var(--no) }
+.avatar-walker{ width:var(--no); height:var(--no) }
+.no-nome{ font-size:12.5px; padding:2px 10px }
+.no-num{ font-size:12px; padding:1px 6px }
+.pedra{ width:8px; height:8px }
+.btn-ro{ min-height:var(--toque); display:inline-flex; align-items:center }
+.legenda-el{ font-size:13px }
+.el-pill{ font-size:12.5px }
+
+/* Celular: a trilha vira uma coluna em zigue-zague, sem rolar para o lado */
+@media (max-width:600px){
+  .trilha-box{ overflow:visible; padding:18px 12px }
+  .trilha-inner{ min-width:0 }
+  .trilha-svg, .avatar-walker{ display:none }
+  .nos-layer{
+    position:relative; inset:auto; pointer-events:auto;
+    display:flex; flex-direction:column; gap:14px; padding:4px 0;
+  }
+  .nos-layer::before{
+    content:""; position:absolute; top:20px; bottom:20px; left:50%;
+    border-left:3px dashed #E2D3CE; transform:translateX(-50%); z-index:0;
+  }
+  .no-mapa{
+    position:relative; left:auto !important; top:auto !important; transform:none; z-index:1;
+    display:grid; grid-template-columns:auto auto; grid-template-rows:auto auto;
+    column-gap:10px; row-gap:4px; align-items:center; justify-items:start; align-self:flex-start;
+  }
+  .no-mapa > div:first-child{ grid-row:1 / 3; grid-column:1 }
+  .no-mapa > .no-nome{ grid-row:1; grid-column:2; align-self:end }
+  .no-mapa > .pedras{ grid-row:2; grid-column:2; align-self:start }
+  .no-mapa:nth-child(even){ align-self:flex-end; justify-items:end }
+  .no-mapa:nth-child(even) > div:first-child{ grid-column:2 }
+  .no-mapa:nth-child(even) > .no-nome, .no-mapa:nth-child(even) > .pedras{ grid-column:1 }
+  .no-mapa:hover:not(.locked){ transform:none }
+  .no-circulo{ width:var(--no); height:var(--no) }
+  .no-nome{ font-size:13px; padding:3px 10px }
+  .no-nome .ro{ display:none !important }
+}
