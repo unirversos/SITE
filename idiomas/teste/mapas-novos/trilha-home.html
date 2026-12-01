@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c24460">
+<meta name="robots" content="noindex">
+<title>Trilha de Mapas · Unirversos Idiomas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#FDF8F6; --card:#FFFFFF; --ink:#4A4149; --soft:#71676E; --line:#EFE4E0;
+  --rose:#B5514D; --rose-soft:#FBEBE7;
+  --sage:#4F7461; --sage-soft:#EAF3EE;
+  --agua:#4A7FA8; --fogo:#C23F5E; --terra:#517158; --ar:#8E6A1F;
+  --shadow:0 10px 28px rgba(74,65,73,.07);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+.ro{display:none}
+body.ver-ro .ro{display:inline}
+body{
+  font-family:'Zen Maru Gothic',sans-serif; background:var(--paper); color:var(--ink);
+  line-height:1.6; padding:20px 16px 72px;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(224,140,134,.11) 0, transparent 42%),
+    radial-gradient(circle at 88% 30%, rgba(139,144,196,.09) 0, transparent 40%);
+}
+.wrap{max-width:860px; margin:0 auto; display:grid; gap:20px}
+.header{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px}
+.eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--rose); font-weight:700}
+h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weight:800; line-height:1.15}
+.top-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.btn-ro{border:1.5px solid var(--line); background:var(--card); border-radius:999px; padding:6px 14px; font-weight:700; font-size:13px; cursor:pointer}
+.legenda-el{
+  display:flex; flex-wrap:wrap; gap:10px; background:var(--card); border:1.5px solid var(--line);
+  border-radius:999px; padding:6px 16px; font-size:12.5px; font-weight:700; box-shadow:var(--shadow);
+}
+.legenda-el span{display:inline-flex; align-items:center; gap:5px}
+.dot-el{width:9px; height:9px; border-radius:50%; display:inline-block}
+.trilha-box{
+  position:relative; background:var(--card); border:1.5px solid var(--line);
+  border-radius:28px; padding:24px 16px; box-shadow:var(--shadow); overflow-x:auto;
+}
+.trilha-inner{position:relative; min-width:560px}
+@media(max-width:600px){
+  .no-circulo{width:42px; height:42px}
+  .no-nome{font-size:10px; padding:1px 7px}
+  .no-nome .ro{display:none!important}
+  .avatar-walker{width:44px; height:44px}
+}
+.trilha-svg{width:100%; height:auto; display:block}
+.nos-layer{position:absolute; inset:0; pointer-events:none}
+.no-mapa{
+  position:absolute; transform:translate(-50%,-50%); pointer-events:auto;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  background:none; border:0; cursor:pointer; font:inherit; transition:transform .2s ease;
+}
+.no-mapa:hover:not(.locked){transform:translate(-50%,-54%) scale(1.06)}
+.no-circulo{
+  position:relative; width:56px; height:56px; border-radius:50%; background:var(--card);
+  border:2.5px solid var(--line); overflow:hidden;
+  box-shadow:0 6px 16px rgba(74,65,73,.14); transition:all .25s ease;
+}
+.no-circulo img{width:100%; height:100%; object-fit:cover; display:block}
+.no-num{
+  position:absolute; top:-4px; right:-4px; background:var(--ink); color:#fff;
+  font-size:10px; font-weight:800; padding:1px 5px; border-radius:999px; border:1.5px solid #fff;
+}
+.no-mapa.atual .no-circulo{
+  border-color:var(--rose);
+  box-shadow:0 0 0 6px rgba(181,81,77,.18); animation:pulso 2.4s ease-in-out infinite;
+}
+.no-mapa.atual .no-num{background:var(--rose)}
+.no-mapa.feito .no-circulo{border-color:var(--sage)}
+.no-mapa.feito .no-num{background:var(--sage)}
+.no-mapa.locked{opacity:.68}
+.no-mapa.locked .no-circulo img{filter:grayscale(1) brightness(.9)}
+.btn-pular{background:transparent; border:1px dashed var(--line); color:var(--soft); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; margin-top:6px}
+.btn-pular:hover{border-color:var(--rose); color:var(--rose)}
+@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.no-nome{
+  background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:999px;
+  padding:2px 10px; font-size:11.5px; font-weight:700; color:var(--ink); white-space:nowrap;
+}
+.pedras{display:flex; gap:4px; background:rgba(255,255,255,.9); padding:2px 6px; border-radius:999px; border:1px solid var(--line)}
+.pedra{width:7px; height:7px; border-radius:50%; background:#E2D8D5}
+.pedra.agua.on{background:var(--agua)}
+.pedra.fogo.on{background:var(--fogo)}
+.pedra.terra.on{background:var(--terra)}
+.pedra.ar.on{background:var(--ar)}
+.avatar-walker{
+  position:absolute; width:56px; height:56px; transform:translate(-50%,-95%);
+  pointer-events:none; z-index:10;
+  transition:left 1.1s cubic-bezier(.34,1.35,.64,1), top 1.1s cubic-bezier(.34,1.35,.64,1);
+}
+.avatar-bob{
+  width:100%; height:100%; border-radius:50%; background:#FFF; border:3px solid var(--rose);
+  box-shadow:0 8px 18px rgba(74,65,73,.18); overflow:hidden; display:grid; place-items:center;
+  animation:caminhar 1.8s ease-in-out infinite;
+}
+@keyframes caminhar{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+.detalhe-card{
+  background:var(--card); border:1.5px solid var(--line); border-radius:26px;
+  padding:16px; box-shadow:var(--shadow); display:grid; grid-template-columns:220px 1fr auto;
+  align-items:center; gap:18px;
+}
+@media(max-width:700px){.detalhe-card{grid-template-columns:1fr; padding:16px}}
+.detalhe-thumb{
+  width:100%; aspect-ratio:16/10; border-radius:18px; overflow:hidden;
+  border:1.5px solid var(--line); background:var(--paper);
+}
+.detalhe-thumb img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s ease}
+.detalhe-card:hover .detalhe-thumb img{transform:scale(1.03)}
+.detalhe-info h2{font-family:'Baloo 2',sans-serif; font-size:22px; font-weight:800; margin-bottom:2px}
+.detalhe-info p{color:var(--soft); font-size:14.5px}
+.el-status{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.el-pill{font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid var(--line); color:var(--soft); background:var(--paper)}
+.el-pill.on{color:#fff; border-color:transparent}
+.el-pill.agua.on{background:var(--agua)}
+.el-pill.fogo.on{background:var(--fogo)}
+.el-pill.terra.on{background:var(--terra)}
+.el-pill.ar.on{background:var(--ar)}
+.btn-entrar{
+  background:var(--rose); color:#fff; border:0; border-radius:999px; padding:12px 26px;
+  font-weight:700; font-size:15px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+}
+</style>
+</head>
+<body class="ver-ro">
+<div class="wrap">
+  <header class="header">
+    <div>
+      <p class="eyebrow">Planeta Utopia · Sua Travessia</p>
+      <h1>Caminho dos 12 Mapas</h1>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-ro" id="btnRo" aria-pressed="true">Romaji: ON</button>
+      <button type="button" class="btn-ro" id="btnFlashcards">📒 Flashcards (<span data-unicad-count>0</span>)</button>
+      <a href="/idiomas/planeta-utopia/salao/karaoke/" class="btn-ro" style="text-decoration:none; color:inherit">🎤 Karaokê</a>
+      <div class="legenda-el">
+        <span><i class="dot-el" style="background:var(--agua)"></i>💧 Água</span>
+        <span><i class="dot-el" style="background:var(--fogo)"></i>🔥 Fogo</span>
+        <span><i class="dot-el" style="background:var(--terra)"></i>🌱 Terra</span>
+        <span><i class="dot-el" style="background:var(--ar)"></i>🌬️ Ar</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="trilha-box">
+    <div class="trilha-inner">
+    <svg class="trilha-svg" viewBox="0 0 800 560" aria-hidden="true">
+      <defs>
+        <linearGradient id="estradaGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F8DDE1"/>
+          <stop offset="50%" stop-color="#E8EFE8"/>
+          <stop offset="100%" stop-color="#EEEFF9"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 120 Q200 70 400 120 T800 110 L800 560 L0 560 Z" fill="#FAF2EF"/>
+      <path d="M0 320 Q240 270 480 320 T800 300 L800 560 L0 560 Z" fill="#F5ECE8"/>
+      <path d="M 100 75 C 320 75, 520 75, 690 120 C 765 145, 745 225, 620 245 C 420 265, 220 235, 110 295 C 45 335, 85 405, 230 415 C 420 425, 580 395, 700 475"
+            fill="none" stroke="url(#estradaGrad)" stroke-width="26" stroke-linecap="round"/>
+      <path d="M 100 75 C 320 75, 520 75, 690 120 C 765 145, 745 225, 620 245 C 420 265, 220 235, 110 295 C 45 335, 85 405, 230 415 C 420 425, 580 395, 700 475"
+            fill="none" stroke="#D9C8C3" stroke-width="2.5" stroke-dasharray="7 9" stroke-linecap="round"/>
+    </svg>
+    <div class="nos-layer" id="nosLayer"></div>
+    <div class="avatar-walker" id="walker" aria-hidden="true"><div class="avatar-bob" id="walkerAvatar">🧳</div></div>
+    </div>
+  </section>
+
+  <section class="detalhe-card" id="detalheCard" aria-live="polite"></section>
+</div>
+
+<script src="/idiomas/dados/avatar.js?v=20261016g"></script>
+<script src="dados/dicionario-caderno.js"></script>
+<script>
+(function(){
+'use strict';
+const PARADAS = [
+  { slug:'aulazero', num:'00', emoji:'🗝️', titulo:'Aula Zero', jp:'じゅんび', ro:'junbi', desc:'Ambientação rápida: conheça os 4 elementos, teste os moldes e crie seus primeiros Flashcards no Caderno.', url:'aula-zero.html', x:12, y:14 },
+  { slug:'aeroporto', num:'01', emoji:'✈️', titulo:'Aeroporto', jp:'くうこう', ro:'kūkō', desc:'Imigração, bagagem, destino final e frases salva-vidas.', url:'mapa-aula.html?m=aeroporto', x:33, y:14 },
+  { slug:'sinalizacao', num:'02', emoji:'🪧', titulo:'Sinalização', jp:'かんばん', ro:'kanban', desc:'Placas do terminal: saída, banheiro, regras e じゃないです.', url:'mapa-aula.html?m=sinalizacao', x:55, y:15 },
+  { slug:'trens', num:'03', emoji:'🚆', titulo:'Trens', jp:'でんしゃ', ro:'densha', desc:'Passagem, Suica, plataforma 3 e baldeação rumo a Shinjuku.', url:'mapa-aula.html?m=trens', x:77, y:19 },
+  { slug:'hotel', num:'04', emoji:'🏨', titulo:'Hotel', jp:'ホテル', ro:'hoteru', desc:'Check-in, horário do café da manhã e problema no quarto na 1ª noite.', url:'mapa-aula.html?m=hotel', x:86, y:34 },
+  { slug:'kombini', num:'05', emoji:'🏪', titulo:'Konbini', jp:'コンビニ', ro:'konbini', desc:'Onigiri, esquentar bentô, recusar sacola (いりません) e recibo.', url:'mapa-aula.html?m=kombini', x:68, y:44 },
+  { slug:'restaurante', num:'06', emoji:'🍜', titulo:'Restaurante', jp:'しょくどう', ro:'shokudō', desc:'Mesa para 2, restrições alimentares (ほんだし) e conta.', url:'mapa-aula.html?m=restaurante', x:46, y:46 },
+  { slug:'apresentacao', num:'07', emoji:'🤝', titulo:'Apresentação', jp:'じこしょうかい', ro:'jikoshōkai', desc:'Conhecer a Fátima, falar de onde veio, trabalho e hobby.', url:'mapa-aula.html?m=apresentacao', x:24, y:49 },
+  { slug:'horas', num:'08', emoji:'🕒', titulo:'Horas', jp:'じかん', ro:'jikan', desc:'Horário do museu e agendamento da visita com a Fátima.', url:'mapa-aula.html?m=horas', x:13, y:63 },
+  { slug:'planos', num:'09', emoji:'🎉', titulo:'Planos', jp:'やくそく', ro:'yakusoku', desc:'Convidar a Hana (〜ませんか), recusar com ちょっと… e combinar chá.', url:'mapa-aula.html?m=planos', x:29, y:75 },
+  { slug:'compras', num:'10', emoji:'🛍️', titulo:'Compras', jp:'かいもの', ro:'kaimono', desc:'Lembrancinhas, これ・それ・あれ, Tax-Free e cartão.', url:'mapa-aula.html?m=compras', x:51, y:76 },
+  { slug:'roupas', num:'11', emoji:'👗', titulo:'Roupas', jp:'ふく', ro:'fuku', desc:'Provador (〜てもいいですか), tamanhos menores no Japão e cores.', url:'mapa-aula.html?m=roupas', x:71, y:80 },
+  { slug:'emergencia', num:'12', emoji:'🆘', titulo:'Emergência', jp:'きんきゅう', ro:'kinkyū', desc:'Posto policial (110), item perdido, dor, わかりません e ambulância (119).', url:'mapa-aula.html?m=emergencia', x:87, y:87 }
+];
+
+function lerProgresso(){
+  let azOk = false, mapas = {}, notas = [];
+  try{
+    azOk = localStorage.getItem('testeMapasNovos_azFeita') === 'true' || localStorage.getItem('testeMapasNovos_azPulada') === 'true';
+    mapas = JSON.parse(localStorage.getItem('testeMapasNovos_progresso') || '{}');
+    notas = JSON.parse(localStorage.getItem('testeMapasNovos_notas') || '[]');
+  }catch(e){}
+  return PARADAS.map((p, idx) => {
+    const st = mapas[p.slug] || {};
+    const temCaderno = notas.some(n => n.mapa === p.slug);
+    const cenaOk = p.slug === 'aulazero' ? azOk : !!(st.steps && st.steps[3]);
+    const elementos = {
+      agua: p.slug === 'aulazero' ? azOk : !!(st.steps && st.steps[1]),
+      fogo: p.slug === 'aulazero' ? azOk : !!(st.steps && st.steps[2]),
+      terra: (p.slug === 'aulazero' && azOk) || temCaderno || !!(st.steps && st.steps[4]),
+      ar: p.slug === 'aulazero' ? azOk : !!(st.salao || st.ar || cenaOk)
+    };
+    const concluido = elementos.agua && elementos.fogo && elementos.terra && cenaOk;
+    const desbloqueado = idx === 0 || azOk;
+    return Object.assign({}, p, { elementos, concluido, desbloqueado });
+  });
+}
+
+const lista = lerProgresso();
+let atualIdx = lista.findIndex(p => p.desbloqueado && !p.concluido);
+if(atualIdx < 0) atualIdx = lista.every(p => p.concluido) ? lista.length - 1 : 0;
+let selectedIdx = atualIdx;
+
+try{
+  const A = window.UtopiaAvatar;
+  if(A){ const a = A.load(); const sel = (a && a.sel) || A.DEFAULT; document.getElementById('walkerAvatar').innerHTML = A.svg(sel, { viewBox:'40 46 160 160', still:true }); }
+}catch(e){}
+
+function moverAvatarPara(idx){
+  const p = lista[idx], w = document.getElementById('walker');
+  w.style.left = p.x + '%'; w.style.top = p.y + '%';
+}
+
+function renderDetalhe(idx){
+  const p = lista[idx], el = p.elementos;
+  const imgSrc = `Ibagens/${p.slug}.webp`;
+  document.getElementById('detalheCard').innerHTML = `
+    <div class="detalhe-thumb"><img src="${imgSrc}" alt="${p.titulo}" loading="lazy"></div>
+    <div class="detalhe-info">
+      <span class="eyebrow">Mapa ${p.num} · ${p.jp} <span class="ro">(${p.ro})</span></span>
+      <h2>${p.emoji} ${p.titulo}</h2>
+      <p>${p.desc}</p>
+      <div class="el-status">
+        <span class="el-pill agua ${el.agua?'on':''}">💧 Água · Ouvir</span>
+        <span class="el-pill fogo ${el.fogo?'on':''}">🔥 Fogo · Moldes</span>
+        <span class="el-pill terra ${el.terra?'on':''}">🌱 Terra · Caderno → Flashcards</span>
+        <span class="el-pill ar ${el.ar?'on':''}">🌬️ Ar · Salão</span>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end">
+      ${p.desbloqueado
+        ? `<a href="${p.url}" class="btn-entrar">Entrar na cena →</a>`
+        : `<a href="aula-zero.html" class="btn-entrar">🔒 Fazer Aula Zero →</a>
+           <button type="button" class="btn-pular" id="btnPularAZ">Pular Aula Zero e liberar mapas</button>`}
+    </div>`;
+  const bp = document.getElementById('btnPularAZ');
+  if(bp){
+    bp.onclick = () => {
+      try{ localStorage.setItem('testeMapasNovos_azPulada', 'true'); }catch(e){}
+      location.reload();
+    };
+  }
+}
+
+document.getElementById('nosLayer').innerHTML = lista.map((p, i) => `
+  <button type="button" class="no-mapa ${p.concluido?'feito':''} ${i===atualIdx?'atual':''} ${!p.desbloqueado?'locked':''}" style="left:${p.x}%; top:${p.y}%" data-idx="${i}">
+    <div style="position:relative">
+      <div class="no-circulo"><img src="Ibagens/${p.slug}.webp" alt="${p.titulo}" loading="lazy"></div>
+      <span class="no-num">${p.num}</span>
+    </div>
+    <span class="no-nome">${p.titulo} <span class="ro">· ${p.ro}</span></span>
+    <div class="pedras">
+      <i class="pedra agua ${p.elementos.agua?'on':''}"></i>
+      <i class="pedra fogo ${p.elementos.fogo?'on':''}"></i>
+      <i class="pedra terra ${p.elementos.terra?'on':''}"></i>
+      <i class="pedra ar ${p.elementos.ar?'on':''}"></i>
+    </div>
+  </button>`).join('');
+
+document.getElementById('nosLayer').querySelectorAll('.no-mapa').forEach(btn => {
+  btn.onclick = () => {
+    const i = +btn.dataset.idx;
+    if(selectedIdx === i && lista[i].desbloqueado){
+      location.href = lista[i].url;
+      return;
+    }
+    selectedIdx = i;
+    if(lista[i].desbloqueado) moverAvatarPara(i);
+    renderDetalhe(i);
+    const dc = document.getElementById('detalheCard');
+    if(dc && window.innerWidth <= 820) dc.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  };
+});
+
+let roOn = true;
+try{ roOn = localStorage.getItem('utopiaRomaji') !== '0'; }catch(e){}
+document.body.classList.toggle('ver-ro', roOn);
+const bRo = document.getElementById('btnRo');
+bRo.textContent = 'Romaji: ' + (roOn ? 'ON' : 'OFF');
+bRo.onclick = function(){
+  const on = document.body.classList.toggle('ver-ro');
+  try{ localStorage.setItem('utopiaRomaji', on ? '1' : '0'); }catch(e){}
+  this.textContent = 'Romaji: ' + (on ? 'ON' : 'OFF');
+};
+document.getElementById('btnFlashcards').onclick = function(){
+  if(window.UniCaderno) window.UniCaderno.abrirMeuCaderno();
+};
+
+moverAvatarPara(atualIdx);
+renderDetalhe(atualIdx);
+/* teste: sem service worker */
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c24460">
+<meta name="robots" content="noindex">
+<title>Aula Zero · Planeta Utopia · Unirversos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#f9f3ee; --washi:#fffcf9; --ink:#382b36; --muted:#726470; --line:rgba(56,43,54,.10);
+  --pink:#c24460; --pink-soft:#fcecef;
+  --sage:#4f745b; --sage-soft:#eaf3ec;
+  --gold:#8e681c; --gold-soft:#fff7df; --gold-line:#efc463;
+  --agua:#467ba4; --fogo:#c24460; --ar:#8e681c; --terra:#4f745b;
+  --f-display:"Baloo 2","Zen Maru Gothic",system-ui,sans-serif;
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0; min-height:100vh; background:var(--paper); color:var(--ink);
+  font-family:var(--f-body); font-size:15.5px; line-height:1.55;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(235,175,165,.20) 0, transparent 48%),
+    radial-gradient(circle at 85% 90%, rgba(168,195,212,.22) 0, transparent 48%);
+  padding:16px max(14px,env(safe-area-inset-right)) 44px max(14px,env(safe-area-inset-left));
+}
+button{font:inherit; color:inherit; cursor:pointer}
+button:focus-visible{outline:3px solid #b7a6dc; outline-offset:2px}
+.ro{display:none; color:var(--muted); font-size:.9em; font-weight:500}
+body.ver-ro .ro{display:inline}
+.ro-blk{display:none; color:var(--muted); font-size:.9em; font-weight:500}
+body.ver-ro .ro-blk{display:block}
+
+/* Moldura cinematográfica única (Visual Novel Lo-Fi) */
+.novel-shell{
+  max-width:920px; margin:0 auto; border-radius:30px; overflow:hidden;
+  background:var(--washi); border:1.5px solid rgba(56,43,54,.10);
+  box-shadow:0 22px 54px rgba(56,43,54,.12);
+}
+
+/* Palco ilustrado protagonista */
+.hero-scene{
+  position:relative; width:100%; aspect-ratio:16/8.6; min-height:240px; max-height:410px;
+  background:#dfd6cf; overflow:hidden;
+}
+.hero-img{
+  width:100%; height:100%; object-fit:cover; object-position:center 55%; display:block;
+  transition:filter .9s ease, transform 1.2s ease;
+}
+.hero-scene::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(56,43,54,.24) 0%, transparent 32%, transparent 62%, rgba(255,252,249,.94) 100%);
+}
+
+/* HUD translúcido no topo da ilustração */
+.hud-top{
+  position:absolute; top:14px; left:14px; right:14px; z-index:4;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+}
+.hud-brand{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,252,249,.88); backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.7); border-radius:999px;
+  padding:5px 14px; box-shadow:0 6px 18px rgba(56,43,54,.12);
+}
+.hud-brand strong{font-family:var(--f-display); font-size:15px; font-weight:800; color:var(--ink)}
+.hud-brand span{font-size:11.5px; color:var(--pink); font-weight:700; text-transform:uppercase; letter-spacing:.08em}
+.hud-tools{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.pill{
+  border:1px solid rgba(255,255,255,.75); background:rgba(255,252,249,.88); backdrop-filter:blur(10px);
+  border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:700; color:var(--ink);
+  box-shadow:0 4px 12px rgba(56,43,54,.10); transition:transform .15s, background .15s;
+  display:inline-flex; align-items:center; gap:5px; min-height:34px;
+}
+.pill:hover{transform:translateY(-1px); background:#fff}
+.pill.xp{background:rgba(255,247,223,.94); color:var(--gold); border-color:rgba(239,196,99,.7)}
+
+/* Hotspots vivos sobre a ilustração real */
+.hs{
+  position:absolute; z-index:3; transform:translate(-50%,-50%);
+  width:42px; height:42px; border-radius:50%; border:0; background:transparent; padding:0;
+}
+.hs::before{
+  content:""; position:absolute; inset:5px; border-radius:50%;
+  background:rgba(255,252,249,.94); border:2px solid var(--pink);
+  box-shadow:0 4px 14px rgba(56,43,54,.25); transition:.2s;
+}
+.hs::after{
+  content:""; position:absolute; inset:-2px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.9); animation:ping 2.2s ease-out infinite;
+}
+.hs span{position:relative; z-index:1; font-size:14px; font-weight:800; color:var(--pink)}
+.hs.visto::before{border-color:var(--sage); background:var(--sage-soft)}
+.hs.visto::after{animation:none; opacity:0}
+.hs.visto span{color:var(--sage)}
+@keyframes ping{0%{transform:scale(.75);opacity:.85}100%{transform:scale(1.45);opacity:0}}
+
+/* Balão flutuante quando toca num hotspot da cena */
+.scene-bubble{
+  position:absolute; left:16px; bottom:52px; z-index:5; max-width:340px;
+  background:rgba(255,252,249,.95); backdrop-filter:blur(10px);
+  border:1.5px solid rgba(56,43,54,.12); border-radius:18px; padding:10px 14px;
+  box-shadow:0 12px 28px rgba(56,43,54,.16); display:flex; align-items:center; gap:10px;
+  animation:popIn .22s ease-out;
+}
+@keyframes popIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scene-bubble .sb-jp{font-weight:800; font-size:17px; display:block}
+.scene-bubble .sb-pt{font-size:12.5px; color:var(--muted); display:block}
+
+/* Navegação dos 4 Elementos acoplada na transição entre cena e diálogo */
+.el-bar{
+  position:relative; z-index:4; margin-top:-24px; padding:0 22px;
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;
+}
+.el-tabs{display:flex; flex-wrap:wrap; gap:6px}
+.el-tab{
+  border:1.5px solid rgba(56,43,54,.10); background:rgba(255,252,249,.95); backdrop-filter:blur(8px);
+  border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; color:var(--muted);
+  display:inline-flex; align-items:center; gap:6px; transition:all .2s;
+  box-shadow:0 4px 12px rgba(56,43,54,.06);
+}
+.el-tab:hover{transform:translateY(-1px); color:var(--ink)}
+.el-tab.now{color:#fff; border-color:transparent; box-shadow:0 6px 16px rgba(56,43,54,.16)}
+.el-tab.now[data-el="agua"]{background:var(--agua)}
+.el-tab.now[data-el="fogo"]{background:var(--fogo)}
+.el-tab.now[data-el="ar"]{background:var(--ar)}
+.el-tab.now[data-el="terra"]{background:var(--terra)}
+.el-tab.done:not(.now){border-color:rgba(79,116,91,.45); color:var(--sage); background:var(--sage-soft)}
+.scene-hint{font-size:12px; color:var(--muted); font-weight:700; background:rgba(255,252,249,.9); padding:4px 10px; border-radius:999px}
+
+/* Dock narrativa limpa (sem caixas empilhadas!) */
+.dock{
+  padding:20px 26px 26px; display:grid; gap:18px;
+  animation:fadeDock .25s ease-out;
+}
+@media(max-width:600px){.dock{padding:16px 16px 22px}}
+@keyframes fadeDock{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.dock-title{display:grid; gap:3px}
+.dock-title h2{font-family:var(--f-display); font-size:clamp(21px,3.2vw,26px); line-height:1.18; margin:0}
+.dock-title p{margin:0; color:var(--muted); font-size:14.5px}
+
+/* Botões refinados */
+.btn{
+  border:1.5px solid var(--line); background:#fff; border-radius:999px;
+  padding:10px 18px; font-weight:700; min-height:42px; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  transition:transform .15s, box-shadow .15s, border-color .15s;
+}
+.btn:hover:not(:disabled){border-color:var(--pink); transform:translateY(-1px)}
+.btn.small{padding:6px 13px; min-height:34px; font-size:13px}
+.btn.pri{background:var(--pink); border-color:var(--pink); color:#fff; box-shadow:0 6px 16px rgba(194,68,96,.24)}
+.btn.pri:disabled{opacity:.42; cursor:not-allowed; transform:none; box-shadow:none}
+.btn.sage{background:var(--sage); border-color:var(--sage); color:#fff; box-shadow:0 6px 16px rgba(79,116,91,.24)}
+.btn.ghost{background:transparent; border-color:transparent; color:var(--muted)}
+.btn.ghost:hover:not(:disabled){color:var(--ink); border-color:var(--line)}
+
+/* PASSO 1 · Trilho Fluido das 5 Chaves */
+.frase-rail{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+  padding:14px 18px; border-radius:20px;
+  background:linear-gradient(120deg, #f3f7fa 0%, #fcf6f1 100%);
+}
+.frase-eq{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+.word-pill{
+  border:0; background:#fff; border-radius:14px; padding:8px 14px; text-align:left;
+  box-shadow:0 3px 10px rgba(56,43,54,.07); transition:transform .15s;
+}
+.word-pill:hover{transform:translateY(-1px)}
+.word-pill .w-jp{font-size:22px; font-weight:800; display:block; line-height:1.2}
+.word-pill small{font-size:11.5px; color:var(--muted)}
+.eq-plus{font-size:18px; font-weight:800; color:var(--muted)}
+.key-slot{
+  border:2px solid var(--gold-line); background:var(--gold-soft); border-radius:16px;
+  padding:8px 16px; text-align:left; transition:transform .2s;
+}
+.key-slot.pop{animation:popKey .35s ease-out}
+@keyframes popKey{0%{transform:scale(.92)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+.key-slot .k-jp{font-size:23px; font-weight:800; color:var(--pink); display:block; line-height:1.2}
+.key-slot small{font-size:11.5px; color:var(--gold); font-weight:700}
+.frase-meaning{flex:1 1 200px; text-align:right}
+@media(max-width:640px){.frase-meaning{text-align:left}}
+.frase-meaning strong{font-size:17px; color:var(--agua); display:block}
+.frase-meaning span{font-size:13px; color:var(--muted)}
+
+.keys-strip{display:flex; flex-wrap:wrap; gap:8px}
+.key-chip{
+  flex:1 1 110px; border:1.5px solid var(--line); background:#fff; border-radius:16px;
+  padding:9px 10px; display:flex; align-items:center; gap:8px; text-align:left; transition:all .18s;
+}
+.key-chip:hover{border-color:var(--agua); transform:translateY(-1px)}
+.key-chip.on{border-color:var(--pink); background:var(--pink-soft)}
+.key-chip.seen:not(.on){border-color:rgba(79,116,91,.35); background:var(--sage-soft)}
+.key-chip .kc-ico{font-size:18px}
+.key-chip .kc-jp{font-weight:800; font-size:14px; display:block; line-height:1.15}
+.key-chip .kc-sub{font-size:11px; color:var(--muted); display:block}
+
+/* PASSO 2 · Encaixe tátil estilo blocos de madeira */
+.enc-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px}
+.enc-prompt{font-size:16px; font-weight:800; color:var(--ink)}
+.enc-dica{font-size:13.5px; color:var(--muted); display:block}
+.enc-tray{
+  min-height:62px; padding:10px 14px; border-radius:18px;
+  border:2px dashed rgba(194,68,96,.28); background:#fff8f9;
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+}
+.enc-placeholder{color:#a89aa5; font-size:14px; font-style:italic}
+.enc-bank{display:flex; flex-wrap:wrap; gap:10px}
+.tile{
+  border:1.5px solid rgba(56,43,54,.14); background:#fff; border-radius:14px;
+  padding:9px 16px; font-weight:800; font-size:17px;
+  box-shadow:0 3px 0 rgba(56,43,54,.12); transition:all .14s;
+  display:inline-flex; flex-direction:column; align-items:center; line-height:1.2;
+}
+.tile:hover:not(:disabled){border-color:var(--pink); transform:translateY(-2px); box-shadow:0 5px 0 rgba(194,68,96,.22)}
+.tile:disabled{opacity:.28; cursor:default; transform:none; box-shadow:none}
+.tile.placed{background:var(--gold-soft); border-color:var(--gold-line); box-shadow:0 3px 0 #e3ba59}
+.tile small{font-size:11px; font-weight:500; color:var(--muted)}
+
+/* PASSO 3 · Barra de Apoio Integrada (sem 2 cards quadrados!) */
+.apoio-strip{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+  padding:16px 18px; border-radius:20px; background:linear-gradient(120deg, #fdf8ec 0%, #f4f8fb 100%);
+}
+.apoio-demo-sign{
+  background:#4f7a58; color:#fff; border-radius:14px; padding:10px 18px; text-align:center;
+  border:2.5px solid #fff; box-shadow:0 6px 16px rgba(56,43,54,.12); min-width:140px;
+}
+.apoio-demo-sign strong{font-size:21px; display:block; line-height:1.2}
+.apoio-demo-sign span{color:#ffe08a; font-size:12px; font-weight:700}
+.apoio-actions{display:flex; flex-wrap:wrap; gap:8px; flex:1 1 280px}
+
+/* PASSO 4 · Flashcard 3D protagonista */
+.fc-layout{display:grid; grid-template-columns:1fr 1.15fr; gap:20px; align-items:center}
+@media(max-width:700px){.fc-layout{grid-template-columns:1fr}}
+.fc-stage{perspective:1000px}
+.fc-card{
+  position:relative; width:100%; min-height:210px; transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.34,1.35,.64,1); cursor:pointer;
+}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{
+  position:absolute; inset:0; backface-visibility:hidden; border-radius:24px; padding:20px 22px;
+  display:grid; align-content:space-between; border:1.5px solid rgba(56,43,54,.12);
+  box-shadow:0 14px 30px rgba(56,43,54,.10);
+}
+.fc-front{background:linear-gradient(155deg, #ffffff 0%, #fdf5f0 100%)}
+.fc-back{background:linear-gradient(155deg, #ebf5ed 0%, #ffffff 100%); border-color:rgba(79,116,91,.35); transform:rotateY(180deg)}
+.fc-meta{display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.fc-body{text-align:center}
+.fc-jp{font-size:clamp(22px,4vw,29px); font-weight:800}
+.fc-jp b{color:var(--pink)}
+.fc-pt{font-family:var(--f-display); font-size:22px; font-weight:800; color:var(--sage)}
+.fc-tip{font-size:13.5px; color:var(--muted); margin-top:4px}
+.fc-foot{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--muted)}
+.fc-side{display:grid; gap:12px}
+.fc-dots{display:flex; flex-wrap:wrap; gap:6px}
+.fc-dot{
+  border:1.5px solid var(--line); background:#fff; border-radius:999px;
+  padding:5px 11px; font-size:12.5px; font-weight:700;
+}
+.fc-dot.on{background:var(--sage); border-color:var(--sage); color:#fff}
+.diario-input{
+  width:100%; min-height:42px; border:1.5px solid var(--line); border-radius:14px;
+  padding:8px 14px; font:inherit; font-size:14.5px; background:#fff;
+}
+.diario-input:focus{outline:none; border-color:var(--sage)}
+
+.feedback{font-size:14px; font-weight:700; border-radius:14px; transition:.2s}
+.feedback.ok{color:var(--sage); background:var(--sage-soft); padding:10px 14px}
+.feedback.erro{color:var(--pink); background:var(--pink-soft); padding:10px 14px}
+.dock-foot{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-top:4px}
+.dock-foot-g{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+
+/* Drawer Ar */
+.drawer{position:fixed; inset:0; z-index:80; background:rgba(56,43,54,.42); backdrop-filter:blur(3px); display:grid; place-items:center; padding:16px}
+.drawer-card{width:min(500px,100%); background:var(--washi); border-radius:24px; padding:22px; box-shadow:0 18px 42px rgba(56,43,54,.22); display:grid; gap:12px; max-height:85vh; overflow:auto}
+.drawer-head{display:flex; justify-content:space-between; align-items:center}
+.ar-item{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px}
+</style>
+</head>
+<body class="ver-ro">
+
+<div class="novel-shell">
+  <section class="hero-scene" aria-label="Estação de Tóquio ganhando cor">
+    <img class="hero-img" id="heroImg" src="Ibagens/aulazero.webp" alt="Plataforma ilustrada da estação de Tóquio">
+
+    <header class="hud-top">
+      <div class="hud-brand">
+        <span>Aula Zero</span>
+        <strong>Sua Travessia em Tóquio</strong>
+      </div>
+      <div class="hud-tools">
+        <span class="pill xp" id="xp">✨ 0 XP</span>
+        <button class="pill" type="button" id="btnRo" aria-pressed="true">Romaji: ON</button>
+        <button class="pill" type="button" id="btnAr">🌬️ Ar</button>
+        <button class="pill" type="button" id="btnMeuCaderno">📒 Caderno (<span data-unicad-count>0</span>)</button>
+      </div>
+    </header>
+
+    <!-- Hotspots reais sobre a ilustração aulazero.jpg -->
+    <button type="button" class="hs" style="left:25.5%; top:24%" data-hs="0" aria-label="Placa de Tóquio"><span>♪</span></button>
+    <button type="button" class="hs" style="left:42.5%; top:53%" data-hs="1" aria-label="Máquina de bebidas"><span>♪</span></button>
+    <button type="button" class="hs" style="left:86%; top:52%" data-hs="2" aria-label="Trem na plataforma"><span>♪</span></button>
+
+    <div class="scene-bubble" id="sceneBubble" hidden></div>
+  </section>
+
+  <nav class="el-bar" aria-label="Os 4 elementos">
+    <div class="el-tabs" id="elTabs"></div>
+    <span class="scene-hint" id="sceneHint">Toque nos círculos ♪ da cena para ouvir!</span>
+  </nav>
+
+  <main class="dock" id="dock" aria-live="polite"></main>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-card" role="dialog" aria-label="Guia de Bolso Ar">
+    <div class="drawer-head">
+      <strong>🌬️ Ar · Guia de Bolso das 5 Chaves</strong>
+      <button class="btn small" type="button" id="btnArClose">Fechar</button>
+    </div>
+    <p style="margin:0; font-size:13.5px; color:var(--muted)">Em qualquer um dos 12 Mapas, travou? Abra aqui e toque para ouvir:</p>
+    <div id="arList" style="display:grid; gap:8px"></div>
+  </div>
+</div>
+
+<script src="dados/dicionario-caderno.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function fala(t){
+  try{
+    if(!window.speechSynthesis || !t) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ja-JP'; u.rate = 0.88;
+    const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang));
+    if(v) u.voice = v;
+    window.__uttr = u;
+    setTimeout(()=>{ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} }, 40);
+  }catch(e){}
+}
+
+const HOTSPOTS = [
+  { wordId:'tookyoo', say:'とうきょう です', jp:'とうきょう です', ro:'Tōkyō desu', pt:'Placa: “É Tóquio.”' },
+  { wordId:'ocha', say:'おちゃ を ください', jp:'おちゃ を ください', ro:'ocha o kudasai', pt:'Máquina: “Chá, por favor.”' },
+  { wordId:'kippu', say:'きっぷ です', jp:'でんしゃ と きっぷ', ro:'densha to kippu', pt:'Trem entrando na plataforma!' }
+];
+
+const CHAVES = [
+  { id:'desu', n:1, modo:'ser', ico:'🗝️', jp:'です', ro:'desu', tag:'é / sou',
+    base:'とうきょう', baseId:'tookyoo', baseRo:'Tōkyō', basePt:'Tóquio',
+    frase:'とうきょう です', fraseHtml:'とうきょう <b>です</b>', fraseRo:'Tōkyō desu',
+    pt:'É Tóquio.', regra:'Afirma o que algo é, sempre no final da frase.', molde:'[coisa] です' },
+  { id:'janai', n:2, modo:'ser', ico:'🛑', jp:'じゃないです', ro:'janai desu', tag:'não é',
+    base:'とうきょう', baseId:'tookyoo', baseRo:'Tōkyō', basePt:'Tóquio',
+    frase:'とうきょう じゃないです', fraseHtml:'とうきょう <b>じゃないです</b>', fraseRo:'Tōkyō janai desu',
+    pt:'Não é Tóquio.', regra:'Nega com educação (entre amigos, encurta para じゃない).', molde:'[coisa] じゃないです' },
+  { id:'masu', n:3, modo:'acao', ico:'🏃', jp:'のみます', ro:'nomimasu', tag:'ação (ます)',
+    base:'おちゃ を', baseId:'ocha', baseRo:'ocha o', basePt:'chá',
+    frase:'おちゃ を のみます', fraseHtml:'おちゃ を のみ<b>ます</b>', fraseRo:'ocha o nomimasu',
+    pt:'Eu bebo chá.', regra:'Verbos terminados em ます mostram ações educadas.', molde:'[coisa] を [ação]ます' },
+  { id:'masen', n:4, modo:'acao', ico:'🙅', jp:'のみません', ro:'nomimasen', tag:'não (ません)',
+    base:'おちゃ を', baseId:'ocha', baseRo:'ocha o', basePt:'chá',
+    frase:'おちゃ を のみません', fraseHtml:'おちゃ を のみ<b>ません</b>', fraseRo:'ocha o nomimasen',
+    pt:'Eu não bebo chá.', regra:'Negativo de ます: たべません (não como), わかりません (não entendo).', molde:'[coisa] を [ação]ません' },
+  { id:'kudasai', n:5, modo:'acao', ico:'🤲', jp:'ください', ro:'kudasai', tag:'por favor',
+    base:'おちゃ を', baseId:'ocha', baseRo:'ocha o', basePt:'chá',
+    frase:'おちゃ を ください', fraseHtml:'おちゃ を <b>ください</b>', fraseRo:'ocha o kudasai',
+    pt:'Chá, por favor!', regra:'Chave mágica dos balcões: coisa + を ください.', molde:'[coisa] を ください' }
+];
+
+const ENCAIXES = [
+  {
+    pedido:'1/3 · Confirme que isto é o bilhete: “É o bilhete.”',
+    dica:'Comece com きっぷ (bilhete) e feche com です.',
+    alvo:['きっぷ','です'],
+    blocos:[{jp:'きっぷ',ro:'kippu'},{jp:'です',ro:'desu'},{jp:'じゃないです',ro:'janai desu'}],
+    say:'きっぷ です', okMsg:'きっぷ です — certinho! A chave fecha a frase.'
+  },
+  {
+    pedido:'2/3 · Recuse peixe com educação: “Não como peixe.”',
+    dica:'Ordem do molde: さかな (peixe) + を + たべません (não como).',
+    alvo:['さかな','を','たべません'],
+    blocos:[{jp:'さかな',ro:'sakana'},{jp:'を',ro:'o'},{jp:'たべません',ro:'tabemasen'},{jp:'のみます',ro:'nomimasu'}],
+    say:'さかな を たべません', okMsg:'さかな を たべません — você vai usar ません em vários mapas!'
+  },
+  {
+    pedido:'3/3 · Peça um lanche no balcão: “Um onigiri, por favor.”',
+    dica:'Molde de balcão: おにぎり + を + ください.',
+    alvo:['おにぎり','を','ください'],
+    blocos:[{jp:'おにぎり',ro:'onigiri'},{jp:'を',ro:'o'},{jp:'ください',ro:'kudasai'},{jp:'じゃないです',ro:'janai desu'}],
+    say:'おにぎり を ください', okMsg:'Perfeito! É exatamente assim que você vai jogar os 12 Mapas.'
+  }
+];
+
+const STEPS = [
+  { id:0, el:'agua',  ico:'💧', nome:'1. Água · 5 Chaves' },
+  { id:1, el:'fogo',  ico:'🔥', nome:'2. Fogo · Moldes' },
+  { id:2, el:'ar',    ico:'🌬️', nome:'3. Ar · Apoio' },
+  { id:3, el:'terra', ico:'🌱', nome:'4. Terra · Flashcards' }
+];
+
+const S = {
+  step:0, xp:0, done:new Set(), hsVistos:new Set(),
+  chaveIdx:0, chavesVistas:new Set([0]),
+  encIdx:0, montados:[], encOk:false,
+  testouRo:false, testouAr:false,
+  fcIdx:0, fcFlipped:false, salvo:false
+};
+
+function addXp(n){ S.xp += n; $('xp').textContent = `✨ ${S.xp} XP`; }
+
+function renderSceneState(){
+  const n = S.done.size;
+  const sat = [0.22, 0.50, 0.78, 0.94, 1.08][Math.min(n, 4)];
+  $('heroImg').style.filter = `saturate(${sat})`;
+  $('elTabs').innerHTML = STEPS.map(st => `
+    <button type="button" class="el-tab ${S.step===st.id?'now':''} ${S.done.has(st.id)?'done':''}" data-el="${st.el}" data-step="${st.id}">
+      <span>${S.done.has(st.id) ? '✓' : st.ico}</span>${st.nome}
+    </button>`).join('');
+  $('elTabs').querySelectorAll('.el-tab').forEach(b => {
+    b.onclick = () => { S.step = +b.dataset.step; render(); };
+  });
+  const hints = [
+    'Toque nos ♪ da cena ou nas 5 chaves abaixo',
+    'Encaixe os blocos — igual nos 12 Mapas',
+    'Teste o Romaji e as palavras clicáveis',
+    'Vire o Flashcard 3D e salve no Caderno'
+  ];
+  $('sceneHint').textContent = S.salvo ? '✨ Tóquio 100% colorida — pronta para o Mapa 01!' : hints[S.step];
+}
+
+function renderAgua(){
+  const c = CHAVES[S.chaveIdx];
+  const vistas = S.chavesVistas.size;
+  $('dock').innerHTML = `
+    <div class="dock-title">
+      <h2>Em japonês, a peça do final muda o sentido inteiro</h2>
+      <p>Toque nas <strong>5 chaves</strong> para ouvir a frase se transformar — e toque na palavra sublinhada se quiser salvá-la no Caderno.</p>
+    </div>
+
+    <div class="frase-rail">
+      <div class="frase-eq">
+        <button type="button" class="word-pill" data-word-id="${c.baseId}" title="Abrir no dicionário offline">
+          <span class="w-jp unicad-word" lang="ja">${c.base}</span>
+          <small><span class="ro">${c.baseRo} · </span>${c.basePt} · 📖</small>
+        </button>
+        <span class="eq-plus">+</span>
+        <button type="button" class="key-slot pop" id="btnSlotSom">
+          <span class="k-jp" lang="ja">${c.jp}</span>
+          <small><span class="ro">${c.ro} · </span>🔊 ouvir</small>
+        </button>
+      </div>
+      <div class="frase-meaning">
+        <strong>${c.ico} “${c.pt}”</strong>
+        <span>${c.regra}</span>
+      </div>
+    </div>
+
+    <div class="keys-strip">
+      ${CHAVES.map((ch, i) => `
+        <button type="button" class="key-chip ${i===S.chaveIdx?'on':''} ${S.chavesVistas.has(i)?'seen':''}" data-ch="${i}">
+          <span class="kc-ico">${ch.ico}</span>
+          <span><span class="kc-jp" lang="ja">${ch.jp}</span><span class="kc-sub">${ch.tag}</span></span>
+        </button>`).join('')}
+    </div>
+
+    <div class="dock-foot">
+      <span style="font-size:13px; color:var(--muted); font-weight:700">Chaves ouvidas: ${vistas}/5</span>
+      <button type="button" class="btn pri" id="btnIrFogo" ${vistas>=3?'':'disabled'}>Testar os Moldes (🔥 Fogo) →</button>
+    </div>
+  `;
+  $('btnSlotSom').onclick = () => fala(c.frase);
+  $('dock').querySelectorAll('.key-chip').forEach(b => {
+    b.onclick = () => {
+      const i = +b.dataset.ch;
+      S.chaveIdx = i;
+      if(!S.chavesVistas.has(i)){ S.chavesVistas.add(i); addXp(5); }
+      fala(CHAVES[i].frase);
+      render();
+    };
+  });
+  $('btnIrFogo').onclick = () => {
+    if(!S.done.has(0)){ S.done.add(0); addXp(10); }
+    S.step = 1; render();
+  };
+}
+
+function renderFogo(){
+  const e = ENCAIXES[S.encIdx];
+  $('dock').innerHTML = `
+    <div class="dock-title">
+      <h2>Nos 12 Mapas, você encaixa blocos sem pressão</h2>
+      <p>Toque nos blocos na ordem certa. Se errar, a cena te dá uma dica gentil — nunca trava.</p>
+    </div>
+
+    <div class="enc-head">
+      <div>
+        <span class="enc-prompt">${e.pedido}</span>
+        <span class="enc-dica">💡 ${e.dica}</span>
+      </div>
+      <button type="button" class="btn small" id="btnOuvirMod">🔊 Ouvir</button>
+    </div>
+
+    <div class="enc-tray" id="tray">
+      ${S.montados.length === 0
+        ? `<span class="enc-placeholder">Toque nos blocos abaixo para encaixar aqui…</span>`
+        : S.montados.map((bi, pos) => `
+            <button type="button" class="tile placed" data-pos="${pos}">
+              <span lang="ja">${e.blocos[bi].jp}</span>
+              <small class="ro-blk">${e.blocos[bi].ro}</small>
+            </button>`).join('')}
+    </div>
+
+    <div class="enc-bank" id="bank">
+      ${e.blocos.map((bl, bi) => `
+        <button type="button" class="tile" data-bi="${bi}" ${S.montados.includes(bi)||S.encOk?'disabled':''}>
+          <span lang="ja">${bl.jp}</span>
+          <small class="ro-blk">${bl.ro}</small>
+        </button>`).join('')}
+    </div>
+
+    <div class="feedback" id="fb"></div>
+
+    <div class="dock-foot">
+      <div class="dock-foot-g">
+        <button type="button" class="btn small ghost" id="btnLimpar" ${S.montados.length&&!S.encOk?'':'disabled'}>↺ Limpar</button>
+        ${SR ? `<button type="button" class="btn small ghost" id="btnMic">🎤 Falar (opcional)</button>` : ''}
+      </div>
+      <div class="dock-foot-g">
+        ${S.encOk
+          ? `<button type="button" class="btn pri" id="btnProx">${S.encIdx<ENCAIXES.length-1?'Próximo encaixe →':'Conhecer o Apoio (🌬️ Ar) →'}</button>`
+          : `<button type="button" class="btn pri" id="btnCheck" ${S.montados.length===e.alvo.length?'':'disabled'}>Conferir</button>`}
+      </div>
+    </div>
+  `;
+  $('btnOuvirMod').onclick = () => fala(e.say);
+  $('bank').querySelectorAll('.tile').forEach(b => {
+    b.onclick = () => { const bi = +b.dataset.bi; S.montados.push(bi); fala(e.blocos[bi].jp); renderFogo(); };
+  });
+  $('tray').querySelectorAll('.tile').forEach(b => {
+    b.onclick = () => { if(S.encOk) return; S.montados.splice(+b.dataset.pos, 1); renderFogo(); };
+  });
+  $('btnLimpar').onclick = () => { S.montados = []; renderFogo(); };
+  if($('btnCheck')){
+    $('btnCheck').onclick = () => {
+      const seq = S.montados.map(i => e.blocos[i].jp);
+      const ok = seq.length === e.alvo.length && seq.every((v,i) => v === e.alvo[i]);
+      if(ok){
+        S.encOk = true; addXp(10); fala(e.say); renderFogo();
+        $('fb').className = 'feedback ok'; $('fb').textContent = '✓ ' + e.okMsg;
+      } else {
+        $('fb').className = 'feedback erro'; $('fb').textContent = 'Quase! ' + e.dica + ' (toque no bloco acima para tirar).';
+      }
+    };
+  }
+  if($('btnProx')){
+    $('btnProx').onclick = () => {
+      if(S.encIdx < ENCAIXES.length - 1){ S.encIdx++; S.montados = []; S.encOk = false; render(); }
+      else { if(!S.done.has(1)){ S.done.add(1); addXp(15); } S.step = 2; render(); }
+    };
+  }
+  if(SR && $('btnMic')){
+    $('btnMic').onclick = function(){
+      const btn = this, r = new SR(); r.lang = 'ja-JP'; btn.textContent = '🎧 Ouvindo…';
+      r.onresult = ev => { btn.textContent = '🎤 Falar (opcional)'; $('fb').className = 'feedback ok'; $('fb').textContent = `🎤 Você falou: “${ev.results[0][0].transcript}”`; };
+      r.onerror = () => { btn.textContent = '🎤 Falar (opcional)'; };
+      r.start();
+    };
+  }
+}
+
+function renderAr(){
+  const roOn = document.body.classList.contains('ver-ro');
+  $('dock').innerHTML = `
+    <div class="dock-title">
+      <h2>Suas 3 ferramentas de autonomia (100% offline)</h2>
+      <p>Ligue ou desligue o <strong>Romaji</strong> quando quiser, toque em <strong>palavras sublinhadas</strong> para jogar no Caderno e use o <strong>🌬️ Ar</strong> se travar.</p>
+    </div>
+
+    <div class="apoio-strip">
+      <div class="apoio-demo-sign">
+        <strong lang="ja">とうきょう</strong>
+        <span class="ro-blk">Tōkyō</span>
+      </div>
+      <div class="apoio-actions">
+        <button type="button" class="btn small" id="btnTestRo">Romaji: ${roOn?'ON':'OFF'} ${S.testouRo?'✓':''}</button>
+        <button type="button" class="btn small" data-word-id="onigiri">🍙 <span class="unicad-word" lang="ja">おにぎり</span> (tocar)</button>
+        <button type="button" class="btn small" data-word-id="sakana">🐟 <span class="unicad-word" lang="ja">さかな</span> (tocar)</button>
+        <button type="button" class="btn small" id="btnTestAr">🌬️ Abrir Guia de Bolso ${S.testouAr?'✓':''}</button>
+      </div>
+    </div>
+
+    <div class="dock-foot">
+      <button type="button" class="btn small ghost" id="btnBackFogo">← Moldes</button>
+      <button type="button" class="btn pri" id="btnIrTerra">Ver meu Caderno virar Flashcards (🌱 Terra) →</button>
+    </div>
+  `;
+  $('btnTestRo').onclick = () => { toggleRomaji(); if(!S.testouRo){ S.testouRo = true; addXp(5); } render(); };
+  $('btnTestAr').onclick = () => { if(!S.testouAr){ S.testouAr = true; addXp(5); } abrirAr(); };
+  $('btnBackFogo').onclick = () => { S.step = 1; render(); };
+  $('btnIrTerra').onclick = () => { if(!S.done.has(2)){ S.done.add(2); addXp(10); } S.step = 3; render(); };
+}
+
+function renderTerra(){
+  const c = CHAVES[S.fcIdx];
+  $('dock').innerHTML = `
+    <div class="dock-title">
+      <h2>Seu diferencial: tudo no Caderno vira Flashcard pessoal</h2>
+      <p>Toque no cartão ao lado para virar e sentir como você vai revisar antes de cada Mapa — mesmo offline no tablet.</p>
+    </div>
+
+    <div class="fc-layout">
+      <div class="fc-stage">
+        <div class="fc-card ${S.fcFlipped?'flipped':''}" id="fcCard" role="button" tabindex="0" aria-label="Virar flashcard">
+          <div class="fc-face fc-front">
+            <div class="fc-meta"><span>🌱 Flashcard 0${c.n}</span><span>Frente</span></div>
+            <div class="fc-body">
+              <div class="fc-jp" lang="ja">${c.fraseHtml}</div>
+              <div class="ro-blk" style="margin-top:4px">${c.fraseRo}</div>
+            </div>
+            <div class="fc-foot">
+              <button type="button" class="btn small" id="btnFcSom">🔊 Ouvir</button>
+              <span>Toque para virar ↻</span>
+            </div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-meta"><span>Molde ${c.molde}</span><span>${c.ico} ${c.tag}</span></div>
+            <div class="fc-body">
+              <div class="fc-pt">“${c.pt}”</div>
+              <div class="fc-tip">${c.regra}</div>
+            </div>
+            <div class="fc-foot">
+              <span>✓ Salvo offline</span>
+              <span>Virar ↻</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-side">
+        <div class="fc-dots">
+          ${CHAVES.map((ch, i) => `<button type="button" class="fc-dot ${i===S.fcIdx?'on':''}" data-fc="${i}">${ch.ico} ${ch.jp}</button>`).join('')}
+        </div>
+        <input type="text" class="diario-input" id="notaExtra" placeholder="Anotação pessoal na capa do Caderno (opcional)…">
+        ${S.salvo
+          ? `<div class="feedback ok">✓ 5 Flashcards criados no Caderno! Trilha desbloqueada.</div>`
+          : `<button type="button" class="btn sage" id="btnSalvarDeck">📒 Salvar 5 Flashcards no Caderno (+20 XP)</button>`}
+      </div>
+    </div>
+
+    <div class="dock-foot">
+      <button type="button" class="btn small ghost" id="btnBackAr">← Apoio</button>
+      <div class="dock-foot-g">
+        ${S.salvo
+          ? `<a href="trilha-home.html" class="btn small">🗺️ Ver Trilha</a>
+             <a href="mapa-aula.html?m=aeroporto" class="btn pri">✈️ Entrar no Mapa 01 · Aeroporto →</a>`
+          : `<span style="font-size:13px; color:var(--muted)">Salve o deck para desbloquear o Mapa 01</span>`}
+      </div>
+    </div>
+  `;
+
+  $('dock').querySelectorAll('.fc-dot').forEach(b => {
+    b.onclick = () => { S.fcIdx = +b.dataset.fc; S.fcFlipped = false; renderTerra(); fala(CHAVES[S.fcIdx].frase); };
+  });
+  const card = $('fcCard');
+  card.onclick = ev => { if(ev.target.closest('#btnFcSom')) return; S.fcFlipped = !S.fcFlipped; card.classList.toggle('flipped', S.fcFlipped); };
+  card.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); card.click(); } };
+  $('btnFcSom').onclick = ev => { ev.stopPropagation(); fala(c.frase); };
+  $('btnBackAr').onclick = () => { S.step = 2; render(); };
+
+  if($('btnSalvarDeck')){
+    $('btnSalvarDeck').onclick = () => {
+      const extra = ($('notaExtra') ? $('notaExtra').value : '').trim();
+      const textoCaderno = CHAVES.map(ch => `• ${ch.frase} — ${ch.pt} (${ch.molde})`).join('\n') + (extra ? `\n\nNota pessoal: ${extra}` : '');
+      const cards = CHAVES.map(ch => ({
+        id:'az-'+ch.id, mapa:'aulazero', frente:ch.frase, html:ch.fraseHtml,
+        romaji:ch.fraseRo, verso:ch.pt, dica:ch.regra, criadoEm:new Date().toISOString()
+      }));
+      try{
+        localStorage.setItem('testeMapasNovos_azFeita', 'true');
+        localStorage.setItem('testeMapasNovos_azNova', JSON.stringify({ acesas:[1,2,3,4,5], xp:S.xp+20, flashcards:cards.length }));
+        const hist = JSON.parse(localStorage.getItem('testeMapasNovos_notas') || '[]');
+        hist.unshift({ id:'az-'+Date.now(), titulo:'Aula Zero · Deck das 5 Chaves (Flashcards)', mapa:'aulazero', data:new Date().toLocaleDateString('pt-BR'), conteudo:textoCaderno, flashcards:cards });
+        localStorage.setItem('testeMapasNovos_notas', JSON.stringify(hist));
+        const deck = JSON.parse(localStorage.getItem('testeMapasNovos_cartas') || '[]');
+        const ids = new Set(deck.map(x => x.id));
+        localStorage.setItem('testeMapasNovos_cartas', JSON.stringify([...cards.filter(x => !ids.has(x.id)), ...deck]));
+        if(window.UniCaderno) window.UniCaderno.atualizarContadores();
+      }catch(e){}
+      if(!S.done.has(3)){ S.done.add(3); addXp(20); }
+      S.salvo = true; render();
+    };
+  }
+}
+
+function render(){
+  renderSceneState();
+  if(S.step === 0) renderAgua();
+  else if(S.step === 1) renderFogo();
+  else if(S.step === 2) renderAr();
+  else renderTerra();
+}
+
+/* Hotspots reais sobre a ilustração */
+document.querySelectorAll('.hs').forEach(btn => {
+  btn.onclick = () => {
+    const idx = +btn.dataset.hs, h = HOTSPOTS[idx];
+    if(!S.hsVistos.has(idx)){ S.hsVistos.add(idx); addXp(5); }
+    btn.classList.add('visto');
+    fala(h.say);
+    const b = $('sceneBubble');
+    b.hidden = false;
+    b.innerHTML = `
+      <div>
+        <span class="sb-jp" lang="ja">${h.jp}</span>
+        <span class="ro-blk">${h.ro}</span>
+        <span class="sb-pt">${h.pt}</span>
+      </div>
+      <button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button>`;
+  };
+});
+
+function toggleRomaji(){
+  const on = document.body.classList.toggle('ver-ro');
+  try{ localStorage.setItem('utopiaRomaji', on ? '1' : '0'); }catch(e){}
+  $('btnRo').setAttribute('aria-pressed', String(on));
+  $('btnRo').textContent = 'Romaji: ' + (on ? 'ON' : 'OFF');
+}
+function abrirAr(){
+  $('arList').innerHTML = CHAVES.map(c => `
+    <div class="ar-item">
+      <div><strong>0${c.n} · <span lang="ja">${c.jp}</span> <span class="ro">(${c.ro})</span></strong><div style="font-size:13px; color:var(--muted)">${c.regra}</div></div>
+      <button type="button" class="btn small" data-say="${c.frase}">🔊</button>
+    </div>`).join('');
+  $('arList').querySelectorAll('button[data-say]').forEach(b => { b.onclick = () => fala(b.dataset.say); });
+  $('drawer').hidden = false;
+}
+
+let roOn = true;
+try{ roOn = localStorage.getItem('utopiaRomaji') !== '0'; }catch(e){}
+document.body.classList.toggle('ver-ro', roOn);
+$('btnRo').textContent = 'Romaji: ' + (roOn ? 'ON' : 'OFF');
+$('btnRo').setAttribute('aria-pressed', String(roOn));
+$('btnRo').onclick = () => { toggleRomaji(); if(S.step === 2) renderAr(); };
+$('btnAr').onclick = abrirAr;
+$('btnMeuCaderno').onclick = () => { if(window.UniCaderno) window.UniCaderno.abrirMeuCaderno(); };
+$('btnArClose').onclick = () => { $('drawer').hidden = true; if(S.step === 2) render(); };
+$('drawer').onclick = e => { if(e.target === $('drawer')){ $('drawer').hidden = true; if(S.step === 2) render(); } };
+
+render();
+/* teste: sem service worker */
+})();
+</script>
+</body>
+</html>
