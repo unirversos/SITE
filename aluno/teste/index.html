@@ -154,11 +154,67 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
 .visor-box .plan-if{flex:1;height:auto;min-height:0;border:0;border-radius:0}
 .visor-foot{padding:8px 16px;background:#fdf6f4;border-top:1.5px solid #ecdadd}
 .teste-faixa{background:#fbf1de;color:#7a5418;font-size:13px;text-align:center;padding:6px 12px}
+
+/* Carteirinha oficial compacta no topo */
+.cart-wrap{background:#fff;border:1.5px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 28px -20px rgba(58,43,56,.45)}
+.cart-top{background:linear-gradient(90deg,#c23f5e,#d46579);color:#fff;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em}
+.cart-top b{font-family:'Baloo 2',sans-serif;font-size:14px;letter-spacing:.04em}
+.cart-top ruby rt{font-size:8.5px;font-weight:500;opacity:.9}
+.cart-body{padding:16px 18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.cart-photo{width:88px;height:104px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fcecef,#fdf6f4);border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:36px;text-decoration:none}
+.cart-photo svg{width:100%;height:100%;display:block}
+.cart-info{flex:1;min-width:210px;display:grid;gap:6px}
+.cart-nome-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.cart-nome-row h1{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(24px,4.5vw,32px);line-height:1.05}
+.cart-nome-row h1 em{font-style:normal;color:var(--pink)}
+.cart-kata{font-size:13px;font-weight:700;color:var(--sage);background:var(--sage-soft);padding:2px 9px;border-radius:999px}
+.cart-stats{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted);align-items:center}
+.cart-stats b{color:var(--ink)}
+.cart-xp{height:7px;border-radius:999px;background:#f3e6e9;overflow:hidden;max-width:280px}
+.cart-xp i{display:block;height:100%;background:linear-gradient(90deg,#c23f5e,#e08c86);border-radius:999px}
+.cart-foot{padding:10px 18px;background:#fdf6f4;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+
+/* Abas leves da Área do Aluno */
+.u-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.u-tab{font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.u-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.u-pane[hidden]{display:none!important}
+
+/* Plano de desbloqueio de habilidades */
+.hab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.hab-card{background:#fdf6f4;border:1.5px solid var(--line);border-left:5px solid var(--pink);border-radius:16px;padding:14px 15px;display:flex;flex-direction:column;gap:8px;transition:.15s}
+.hab-card.done{background:#e8efe8;border-left-color:var(--sage)}
+.hab-card.locked{background:#f7f2f3;border-left-color:#cab9be;opacity:.76}
+.hab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hab-num{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.hab-st{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.hab-st.open{background:#fcecef;color:var(--pink-deep)}
+.hab-st.done{background:#d4e6d6;color:#2f4c35}
+.hab-st.locked{background:#ebe2e5;color:#705f6c}
+.hab-bar{height:7px;border-radius:999px;background:rgba(58,43,56,.10);overflow:hidden}
+.hab-bar i{display:block;height:100%;background:var(--sage);border-radius:999px}
+.hab-cel{background:#fff7df;border:1.5px solid #efc463;color:#7a5418;border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700}
+
+/* Matriz compacta dos 12 Mapas (💧🔥🌱🌬️) e Medalhas */
+.mz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
+.mz-item{background:#fdf6f4;border:1.5px solid var(--line);border-radius:13px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px;text-decoration:none;color:inherit;font-size:13px;transition:.15s}
+a.mz-item:hover{border-color:var(--pink);transform:translateY(-1px)}
+.mz-item.ok{background:var(--sage-soft);border-color:rgba(81,113,88,.35)}
+.mz-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mz-dots{display:inline-flex;align-items:center;gap:4px;flex:none}
+.mz-dots small{font-size:11px;color:var(--muted);margin-left:2px;font-weight:700}
+.mz-d{width:9px;height:9px;border-radius:50%;background:#dfd3d6;display:inline-block}
+.mz-d.ag.on{background:#467ba4}.mz-d.fg.on{background:#c23f5e}.mz-d.tr.on{background:#4f745b}.mz-d.ar.on{background:#8e681c}
+.med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.med-c{background:#fdf6f4;border:1.5px solid var(--line);border-radius:15px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13px}
+.med-c.ok{background:#fffaf0;border-color:#efc463}
+.med-c.off{opacity:.52;filter:grayscale(.8)}
+.med-ic{font-size:24px;line-height:1;flex:none}
 </style>
 </head>
 <body>
-<div class="teste-faixa">Versão de teste da Área do aluno · cards de lições abertos, visor amplo e bibliotecas por permissão</div>
-<div class="wrap" style="display:flex;flex-direction:column;gap:20px">
+<div class="teste-faixa">Versão de teste · Carteirinha oficial + Plano de Habilidades + Acompanhamento da professora</div>
+<div class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <nav class="nav">
     <a href="/" class="logo">UNI<span>R</span>VERSOS</a>
     <div class="links">
@@ -171,47 +227,96 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
     </div>
   </nav>
 
-  <header class="perfil">
-    <a class="av-g" id="av" href="/idiomas/avatar/" aria-label="Avatar"></a>
-    <div class="perfil-t">
-      <p class="eyebrow" data-i="area">área do aluno</p>
-      <h1><span data-i="ola">Olá, </span><em id="nome"></em>!</h1>
-      <p class="nv" id="nivel"></p>
+  <!-- CARTEIRINHA OFICIAL COMPACTA -->
+  <header class="cart-wrap" aria-label="Carteirinha de aventureiro">
+    <div class="cart-top">
+      <span>PLANETA UTOPIA · <span data-i="area">ÁREA DO ALUNO</span></span>
+      <b><ruby>冒険者証<rt>ぼうけんしゃしょう</rt></ruby></b>
+      <span id="cart-lv-badge">Nível 1</span>
     </div>
-    <div class="perfil-a">
-      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
-      <button type="button" class="sair-topo" id="sair-topo" data-i="sair">sair</button>
+    <div class="cart-body">
+      <a class="cart-photo" id="av" href="/idiomas/avatar/" aria-label="Avatar da Carteirinha"></a>
+      <div class="cart-info">
+        <div class="cart-nome-row">
+          <h1><span data-i="ola">Olá, </span><em id="nome"></em>!</h1>
+          <span class="cart-kata" id="cart-kata" hidden></span>
+        </div>
+        <p class="nv" id="nivel" style="margin:0"></p>
+        <div class="cart-xp" aria-hidden="true"><i id="cart-xp-bar" style="width:10%"></i></div>
+        <div class="cart-stats">
+          <span>✨ <b id="cart-xp-txt">0 XP</b></span>
+          <span>🔥 <b id="cart-streak">1 dia</b></span>
+          <span>🗺️ <b id="cart-mapas">0/12</b> mapas</span>
+          <span>🌱 <b id="cart-habs">0/6</b> habilidades</span>
+        </div>
+      </div>
+      <div class="perfil-a">
+        <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+        <button type="button" class="sair-topo" id="sair-topo" data-i="sair">sair</button>
+      </div>
+    </div>
+    <div class="cart-foot">
+      <span class="mut peq" id="cart-sub">Sua carteirinha acompanha você nos mapas, no Salão e nas aulas.</span>
+      <div class="linha">
+        <a class="mini-b" href="/idiomas/avatar/">🪪 Abrir / editar carteirinha</a>
+      </div>
     </div>
   </header>
 
-  <a class="cx prof-card" id="prof-card" href="/aulas/professora/" hidden>
-    <span><span class="eyebrow">área da professora</span><b>Seus alunos, horários e materiais</b><span class="mut peq">Só você vê este cartão.</span></span>
+  <a class="cx prof-card" id="prof-card" href="/aulas/professora/teste/" hidden>
+    <span><span class="eyebrow">área da professora</span><b>Seus alunos, horários, habilidades e acompanhamento</b><span class="mut peq">Só você vê este cartão.</span></span>
     <span class="prof-go">Abrir →</span>
   </a>
 
+  <!-- FOCO DE HOJE: AULA PARTICULAR, RECADO, TAREFA E LIÇÕES -->
   <div id="area" class="aulas" aria-live="polite"></div>
 
-  <p class="ver-trilha"><button type="button" class="mini-b" id="ver-trilha" aria-controls="continuar" aria-expanded="false">🗺️ Ver minha trilha nos mapas</button></p>
-  <div class="dois">
-    <section class="cx destaque" id="continuar" aria-labelledby="h-cont" hidden>
-      <p class="eyebrow" data-i="continuar">continuar de onde parou</p>
-      <h2 id="h-cont">…</h2>
-      <p class="mut" id="cont-desc"></p>
-      <div class="barra" aria-hidden="true"><i id="cont-barra" style="width:0"></i></div>
-      <p class="mut peq" id="cont-num"></p>
-      <a class="btn primary" id="cont-btn" href="/idiomas/japones/" data-i="btnContinuar">Continuar →</a>
-    </section>
-    <section class="cx" id="caderno" aria-labelledby="h-cad">
-      <p class="eyebrow verde" id="h-cad" data-i="caderno">caderno</p>
-      <div class="cad-lista" id="cad-lista"></div>
-      <div class="linha" style="margin-top:auto"><a class="btn" href="/idiomas/caderno/?nova=1" data-i="cadNova">+ Nova anotação</a><a class="cad-abrir" href="/idiomas/caderno/" data-i="cadAbrir">Abrir caderno →</a></div>
-    </section>
-  </div>
+  <!-- 3 ABAS LEVES (Habilidades & Exercícios | Caderno | Evolução) -->
+  <nav class="u-tabs" role="tablist" aria-label="Seções do aluno">
+    <button type="button" class="u-tab on" data-utab="habs" role="tab" aria-selected="true">🌱 Habilidades &amp; Exercícios</button>
+    <button type="button" class="u-tab" data-utab="caderno" role="tab" aria-selected="false">📒 Caderno</button>
+    <button type="button" class="u-tab" data-utab="evolucao" role="tab" aria-selected="false">📊 Evolução</button>
+  </nav>
 
-  <section class="cx" id="desempenho" aria-labelledby="h-desemp" style="border-left:5px solid var(--sage)">
-    <p class="eyebrow verde" id="h-desemp">salão unirversos · evolução</p>
-    <h2>📊 Tempo &amp; desempenho na jornada</h2>
+  <section class="cx u-pane" id="pane-habs" data-upane="habs" style="border-left:5px solid var(--pink)">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <p class="eyebrow">plano de desbloqueio</p>
+        <h2>🌱 Suas habilidades na jornada</h2>
+      </div>
+      <span class="mut peq" id="hab-resumo">Desbloqueie etapas conforme avança ou com a professora.</span>
+    </div>
+    <div class="hab-cel" id="hab-celebracao" hidden></div>
+    <div class="hab-grid" id="hab-plano"></div>
+    <details class="det" style="margin-top:4px">
+      <summary>🗺️ Ver matriz dos 12 Mapas (💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)</summary>
+      <div class="det-c" id="mz-aluno"></div>
+    </details>
+    <div id="continuar" hidden>
+      <h2 id="h-cont"></h2><p id="cont-desc"></p><div class="barra"><i id="cont-barra"></i></div><p id="cont-num"></p><a id="cont-btn" href="/idiomas/japones/"></a>
+    </div>
+  </section>
+
+  <section class="cx u-pane" id="caderno" data-upane="caderno" aria-labelledby="h-cad" hidden>
+    <p class="eyebrow verde" id="h-cad" data-i="caderno">caderno</p>
+    <div class="cad-lista" id="cad-lista"></div>
+    <div class="linha" style="margin-top:auto"><a class="btn" href="/idiomas/caderno/?nova=1" data-i="cadNova">+ Nova anotação</a><a class="cad-abrir" href="/idiomas/caderno/" data-i="cadAbrir">Abrir caderno →</a></div>
+  </section>
+
+  <section class="cx u-pane" id="desempenho" data-upane="evolucao" aria-labelledby="h-desemp" style="border-left:5px solid var(--sage)" hidden>
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+      <div>
+        <p class="eyebrow verde" id="h-desemp">salão unirversos · evolução</p>
+        <h2>📊 Tempo &amp; desempenho na jornada</h2>
+      </div>
+      <button type="button" class="mini-b" id="btn-sync-prof">☁️ Enviar evolução p/ professora</button>
+    </div>
+    <p class="mut peq" id="st-sync-prof" aria-live="polite"></p>
     <div id="desempenho-salao"></div>
+    <div class="bloco">
+      <p class="eyebrow">🏆 conquistas</p>
+      <div class="med-grid" id="med-grid"></div>
+    </div>
   </section>
 
   <section class="cx" aria-labelledby="h-conta">
@@ -225,12 +330,47 @@ html.previa .wrap>*:not(#area){display:none!important}html.previa body{padding-t
 <script src="/idiomas/dados/trilha-mapas.js?v=2"></script>
 <script src="/paralelos/temas.js?v=1"></script>
 <script src="/caderno-dados.js?v=8"></script>
+<script src="./habilidades-plano.js?v=3"></script>
 <script type="module" src="/aluno/aluno.js?v=5"></script>
-<script>(function(){var b=document.getElementById('ver-trilha'),c=document.getElementById('continuar');if(!b||!c)return;b.onclick=function(){var abre=c.hidden;c.hidden=!abre;b.setAttribute('aria-expanded',abre);b.textContent=abre?'Ocultar a trilha':'🗺️ Ver minha trilha nos mapas';if(abre)c.scrollIntoView({behavior:'smooth',block:'nearest'});};})();</script>
+<script>
+(function(){
+  /* Abas leves */
+  document.querySelectorAll('.u-tab').forEach(function(b){
+    b.onclick = function(){
+      var t = b.dataset.utab;
+      document.querySelectorAll('.u-tab').forEach(function(x){
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.u-pane').forEach(function(p){ p.hidden = p.dataset.upane !== t; });
+    };
+  });
+
+  /* Hidrata dados extras da Carteirinha oficial (katakana, XP, streak, mapas) */
+  function atualizaCarteirinha(){
+    var A = window.UtopiaAvatar, a = A && A.load ? A.load() : null;
+    var H = window.UniHabilidades;
+    if(a && a.profile && a.profile.kata){
+      var k = document.getElementById('cart-kata');
+      if(k){ k.textContent = a.profile.kata; k.hidden = false; }
+    }
+    if(H){
+      var r = H.coletarResumoLocal();
+      var lv = document.getElementById('cart-lv-badge'); if(lv) lv.textContent = 'Nível ' + r.nivel;
+      var xp = document.getElementById('cart-xp-txt'); if(xp) xp.textContent = r.xp + ' XP';
+      var sk = document.getElementById('cart-streak'); if(sk) sk.textContent = r.streak + (r.streak === 1 ? ' dia' : ' dias');
+      var bar = document.getElementById('cart-xp-bar'); if(bar) bar.style.width = Math.min(100, (r.xp % 100) || (r.xp ? 100 : 8)) + '%';
+      var mp = document.getElementById('cart-mapas'); if(mp) mp.textContent = r.mapasFeitos + '/' + r.mapasTotal;
+    }
+  }
+  atualizaCarteirinha();
+  document.addEventListener('uni-progresso', atualizaCarteirinha);
+})();
+</script>
 <script src="/idiomas/dados/cursos-gratis.js?v=1"></script>
-<script type="module" src="/aulas/aluno-teste.js?v=4"></script>
-<script defer src="/caderno-flutuante.js?v=24"></script>
+<script type="module" src="/aulas/aluno-teste.js?v=8"></script>
 <script defer src="./desempenho-salao.js?v=1"></script>
-<script defer src="/caderno-flutuante.js?v=21"></script>
+<script defer src="/caderno-flutuante.js?v=24"></script>
 </body>
 </html>

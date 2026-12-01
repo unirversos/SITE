@@ -101,9 +101,33 @@ legend{padding:0 6px;margin:0}
 .perm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;margin:0}
 .perm-row.on{background:var(--sage-soft);border-color:rgba(81,113,88,.35)}
 .perm-ck{width:22px;height:22px;accent-color:var(--sage);flex:none}
+.hab-prof-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.hab-prof-row.is-done{background:var(--sage-soft);border-color:rgba(81,113,88,.35)}
+.hab-prof-row.is-locked{background:#fbf2f4;border-color:rgba(194,63,94,.28)}
+.hab-seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+.hab-seg button{font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.hab-seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.hab-seg button.on[data-hv="open"]{background:var(--pink);border-color:var(--pink)}
+.hab-seg button.on[data-hv="done"]{background:var(--sage);border-color:var(--sage)}
+.ev-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:680px){.ev-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ev-kpi{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.ev-kpi small{font-size:12px;color:var(--muted);font-weight:700}
+.ev-kpi b{font-family:'Baloo 2',sans-serif;font-size:22px;line-height:1.1;color:var(--ink)}
+.al-filtros{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.al-filtros button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.al-filtros button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.mz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
+.mz-item{background:var(--paper);border:1.5px solid var(--line);border-radius:13px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}
+.mz-item.ok{background:var(--sage-soft);border-color:rgba(81,113,88,.35)}
+.mz-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mz-dots{display:inline-flex;align-items:center;gap:4px;flex:none}
+.mz-dots small{font-size:11px;color:var(--muted);margin-left:2px;font-weight:700}
+.mz-d{width:9px;height:9px;border-radius:50%;background:#dfd3d6;display:inline-block}
+.mz-d.ag.on{background:#467ba4}.mz-d.fg.on{background:#c23f5e}.mz-d.tr.on{background:#4f745b}.mz-d.ar.on{background:#8e681c}
 </style></head>
 <body>
-<div class="teste-faixa">Versão de teste · ficha em 4 abas, permissões de biblioteca e pós-aula em 1 min (salva de verdade no Firestore)</div>
+<div class="teste-faixa">Versão de teste · ficha em abas, plano de habilidades, acompanhamento de exercícios e pós-aula em 1 min</div>
 <div class="wrap">
   <nav class="nav">
     <a href="/" class="logo">UNI<span>R</span>VERSOS</a>
@@ -127,6 +151,7 @@ legend{padding:0 6px;margin:0}
 <script src="/caderno-livro.js?v=21"></script>
 <script src="/idiomas/dados/cursos-gratis.js?v=1"></script>
 <script src="/idiomas/dados/trilha-mapas.js?v=2"></script>
-<script type="module" src="/aulas/professora-teste.js?v=4"></script>
+<script src="/aluno/teste/habilidades-plano.js?v=3"></script>
+<script type="module" src="/aulas/professora-teste.js?v=7"></script>
 </body>
 </html>

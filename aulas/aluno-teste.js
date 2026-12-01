@@ -85,13 +85,87 @@ const BIBS_ALUNO = [
   { id:'karaoke', ico:'🎤', nome:'Karaokê com Furigana', nomeEn:'Karaoke with Furigana', desc:'Treine leitura e escuta com músicas japonesas.', url:'/idiomas/planeta-utopia/salao/karaoke/', padrao:false }
 ];
 function blocoBibliotecas(a){
-  const p = a.permissoes || null;
-  const itens = BIBS_ALUNO.filter(b => p ? !!p[b.id] : b.padrao);
-  if (temAtiv) itens.push({ id:'ativ', ico:'✦', nome:'Sala de Atividades', nomeEn:'Activities Room', desc:'Exercícios exclusivos liberados para você.', url:'/idiomas/atividades/' });
-  if (!itens.length) return '';
-  return `<div class="bloco"><p class="eyebrow verde">✨ ${EN() ? 'Your libraries & tracks' : 'Suas bibliotecas e trilhas'}</p>
-    <div class="bib-grid">${itens.map(b => `<a class="bib-c" href="${esc(b.url)}"><b>${b.ico} ${esc(EN() ? (b.nomeEn || b.nome) : b.nome)}</b><span>${esc(b.desc)}</span></a>`).join('')}</div></div>`;
+  if (!temAtiv) return '';
+  return `<div class="bloco"><p class="eyebrow verde">✦ ${EN() ? 'Exclusive room' : 'Sala exclusiva liberada'}</p>
+    <div class="bib-grid"><a class="bib-c" href="/idiomas/atividades/"><b>✦ ${EN() ? 'Activities Room' : 'Sala de Atividades'}</b><span>${EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.'}</span></a></div></div>`;
 }
+
+/* Plano de desbloqueio de habilidades + envio leve de resumo para a professora */
+let resumoEnviadoAssinatura = '';
+function pintaHabilidades(){
+  const box = $('hab-plano'), H = window.UniHabilidades;
+  if (!box || !H) return;
+  const r = (soLeitura && aula && aula.resumo) ? aula.resumo : H.coletarResumoLocal();
+  const lista = H.avaliarHabilidades(r, aula && aula.habilidades, aula && aula.permissoes);
+  const abertas = lista.filter(h => h.estado !== 'locked').length;
+  const ch = $('cart-habs'); if (ch) ch.textContent = `${abertas}/${lista.length}`;
+  const hr = $('hab-resumo'); if (hr) hr.textContent = `${abertas} de ${lista.length} habilidades liberadas · ${lista.filter(h => h.estado === 'done').length} dominada(s)`;
+  if (!soLeitura && H.detectarNovidades) {
+    const novas = H.detectarNovidades(lista);
+    const cel = $('hab-celebracao');
+    if (cel && novas.length) {
+      const msg = novas.map(n => n.tipo === 'done'
+        ? `🏆 Habilidade dominada: ${n.h.num} · ${n.h.nome}!`
+        : `🎉 Nova habilidade liberada: ${n.h.num} · ${n.h.nome}!`).join(' ');
+      cel.innerHTML = `<span>${esc(msg)}</span><button type="button" class="mini-b" id="cel-x" style="min-height:30px;padding:2px 10px">OK ✓</button>`;
+      cel.hidden = false;
+      $('cel-x').onclick = () => { cel.hidden = true; };
+    }
+  }
+  const ST_TXT = { open: EN() ? 'Unlocked' : '✨ Liberada', done: EN() ? 'Mastered ✓' : '✓ Dominada', locked: EN() ? 'Locked' : '🔒 Próxima etapa' };
+  box.innerHTML = lista.map(h => `
+    <article class="hab-card ${h.estado}">
+      <div class="hab-head">
+        <span class="hab-num">Etapa ${h.num}</span>
+        <span class="hab-st ${h.estado}">${ST_TXT[h.estado]}</span>
+      </div>
+      <strong style="font-size:16px">${h.ico} ${esc(EN() ? (h.nomeEn || h.nome) : h.nome)}</strong>
+      <p class="mut peq" style="margin:0">${esc(h.desc)}</p>
+      <div class="hab-bar" aria-hidden="true"><i style="width:${h.pct}%"></i></div>
+      <div class="linha" style="justify-content:space-between;margin-top:auto">
+        <span class="mut" style="font-size:12px">${esc(h.motivo)}</span>
+        ${h.estado !== 'locked' ? `<a class="mini-b pri" href="${esc(h.url)}" style="min-height:34px;padding:4px 12px">${EN() ? 'Practice →' : 'Praticar →'}</a>` : ''}
+      </div>
+    </article>`).join('');
+
+  /* Matriz compacta dos 12 Mapas e Medalhas */
+  const mz = $('mz-aluno');
+  if (mz && H.renderMatrizHtml) mz.innerHTML = H.renderMatrizHtml(r.mapasBits, true);
+  const mg = $('med-grid');
+  if (mg && H.avaliarMedalhas) {
+    mg.innerHTML = H.avaliarMedalhas(r).map(m => `
+      <div class="med-c ${m.ok ? 'ok' : 'off'}">
+        <span class="med-ic" aria-hidden="true">${m.emo}</span>
+        <div><b>${esc(m.nome)}</b><br><span class="mut" style="font-size:12px">${esc(m.desc)}</span></div>
+      </div>`).join('');
+  }
+}
+
+async function enviaResumo(manual){
+  const H = window.UniHabilidades;
+  if (!H || !aula || !meuEmail || soLeitura) return;
+  const r = H.coletarResumoLocal();
+  const sig = H.assinaturaResumo(r);
+  const remoto = aula.resumo && aula.resumo.sig;
+  if (!manual && (sig === remoto || sig === resumoEnviadoAssinatura)) return;
+  const st = $('st-sync-prof');
+  if (manual && st) st.textContent = 'Enviando evolução para a professora…';
+  try {
+    const payload = Object.assign({}, r, { sig, atualizadoEm: new Date().toISOString() });
+    await grava({ resumo: payload });
+    aula.resumo = payload;
+    resumoEnviadoAssinatura = sig;
+    if (manual && st) st.textContent = 'Evolução enviada para a professora ✓';
+  } catch (e) {
+    console.warn('resumo', e);
+    if (manual && st) st.textContent = (e && e.code === 'permission-denied')
+      ? 'O envio de evolução ainda precisa ser liberado nas regras do Firebase (campo resumo). Avise a professora.'
+      : 'Não consegui enviar agora.';
+  }
+}
+/* versão adaptada: o envio do resumo fica desligado até a regra do Firebase liberar o campo (senão a gravação é recusada) */
+if ($('btn-sync-prof')) $('btn-sync-prof').hidden = true;
+pintaHabilidades();
 function cardMat(m){
   const i = m.cat && CAT.find(x => x.id === m.cat), fez = (aula.feitos || []).includes(m.url);
   const podeVisor = ehPlan(m.url), tp = tipo(m.url), n = tagNovo(novos.itens.has(idItem(m)));
@@ -274,9 +348,9 @@ onAuthStateChanged(auth, async u => {
       if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<section class="cx"><p class="eyebrow">${t('aulaPart')}</p><p class="mut peq">${t('semCadastro', { e: esc(meuEmail) })}</p></section>`; return; }
       const nova = s.data();
       if (!aula) calculaNovos(nova); else marcaMudancas(aula, nova);
-      const primeira = !aula; aula = nova; pinta();
-      /* só manda o avatar uma vez ao abrir (e quando o aluno muda o avatar): mandar a cada atualização fazia dois aparelhos com avatares diferentes regravarem um o do outro sem parar */
-      if (primeira) mandaAvatar();
+      const primeira = !aula; aula = nova; pinta(); pintaHabilidades();
+      /* só manda o avatar e o resumo uma vez ao abrir (se mudou): evita qualquer loop de gravação */
+      if (primeira) { mandaAvatar(); }
       if (!temAtiv) getDoc(doc(db, 'atividades', meuEmail)).then(x => { if (x.exists()) { temAtiv = true; if (aula) pinta(); } }).catch(() => {});
     }, e => { console.warn(e); if (!aula) area.innerHTML = `<section class="cx"><p class="eyebrow">${t('aulaPart')}</p><p class="mut peq">${t(e && e.code === 'permission-denied' ? 'semPermissao' : 'erroAulas')}</p></section>`; });
   } catch (e) { console.warn(e); area.innerHTML = ''; }

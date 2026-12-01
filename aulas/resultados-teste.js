@@ -7,6 +7,13 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase
 const COR = { ok: '#2f8a57', rev: '#c08a1e', and: '#c2507a', falta: '#ece3e0' }; /* validadas para daltonismo e contraste */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const DIA = 864e5;
+/* dias seguidos com pelo menos uma resposta, contando até hoje ou ontem */
+function ofensiva(datas){
+  const dias = new Set(datas.filter(d => d.k === 'resp').map(d => { const x = new Date(d.t); x.setHours(0,0,0,0); return x.getTime(); }));
+  const h = new Date(); h.setHours(0,0,0,0); let t = h.getTime(); if (!dias.has(t)) t -= DIA; let n = 0;
+  while (dias.has(t)) { n++; t -= DIA; }
+  return n;
+}
 
 /* nomes, livro e tipo de cada atividade: lidos da própria lista da Sala de Atividades (uma fonte só) */
 let catalogo = null;
@@ -104,6 +111,7 @@ export async function mostrarExercicios(box, email){
       <div class="rs-t" style="--c:${COR.rev}"><b>${soma('rev')}</b><span>esperando sua correção</span></div>
       <div class="rs-t" style="--c:${COR.ok}"><b>${soma('ok')}</b><span>aprovadas</span></div>
       <div class="rs-t" style="--c:${COR.and}"><b>${soma('and')}</b><span>em andamento</span></div>
+      <div class="rs-t" style="--c:#b8a9a4"><b>🔥 ${ofensiva(datas)}</b><span>dias seguidos</span></div>
       <div class="rs-t" style="--c:#b8a9a4"><b>${ult ? new Date(ult).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '—'}</b><span>última resposta</span></div>
     </div>
     <div class="rs-leg"><span><i style="background:${COR.ok}"></i>Aprovadas</span><span><i style="background:${COR.rev}"></i>Esperando sua correção</span><span><i style="background:${COR.and}"></i>Em andamento</span><span><i style="background:${COR.falta};border:1px solid #d9ccc8"></i>Ainda não começou</span></div>
