@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-login="obrigatorio">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script type="module" src="/idiomas/dados/conta.js?v=6"></script>
+<script src="dados/voz-ja.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#c24460">
-<meta name="robots" content="noindex">
 <title>Trilha de Mapas · Unirversos Idiomas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +29,7 @@ body{
     radial-gradient(circle at 12% 8%, rgba(224,140,134,.11) 0, transparent 42%),
     radial-gradient(circle at 88% 30%, rgba(139,144,196,.09) 0, transparent 40%);
 }
-.wrap{max-width:860px; margin:0 auto; display:grid; gap:20px}
+.wrap{max-width:1100px; margin:0 auto; display:grid; gap:22px}
 .header{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px}
 .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--rose); font-weight:700}
 h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weight:800; line-height:1.15}
@@ -59,7 +61,7 @@ h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weig
 }
 .no-mapa:hover:not(.locked){transform:translate(-50%,-54%) scale(1.06)}
 .no-circulo{
-  position:relative; width:56px; height:56px; border-radius:50%; background:var(--card);
+  position:relative; width:68px; height:68px; border-radius:50%; background:var(--card);
   border:2.5px solid var(--line); overflow:hidden;
   box-shadow:0 6px 16px rgba(74,65,73,.14); transition:all .25s ease;
 }
@@ -82,16 +84,16 @@ h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weig
 @keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .no-nome{
   background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:999px;
-  padding:2px 10px; font-size:11.5px; font-weight:700; color:var(--ink); white-space:nowrap;
+  padding:3px 11px; font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap;
 }
-.pedras{display:flex; gap:4px; background:rgba(255,255,255,.9); padding:2px 6px; border-radius:999px; border:1px solid var(--line)}
-.pedra{width:7px; height:7px; border-radius:50%; background:#E2D8D5}
+.pedras{display:flex; gap:5px; background:rgba(255,255,255,.9); padding:3px 7px; border-radius:999px; border:1px solid var(--line)}
+.pedra{width:8px; height:8px; border-radius:50%; background:#E2D8D5}
 .pedra.agua.on{background:var(--agua)}
 .pedra.fogo.on{background:var(--fogo)}
 .pedra.terra.on{background:var(--terra)}
 .pedra.ar.on{background:var(--ar)}
 .avatar-walker{
-  position:absolute; width:56px; height:56px; transform:translate(-50%,-95%);
+  position:absolute; width:64px; height:64px; transform:translate(-50%,-95%);
   pointer-events:none; z-index:10;
   transition:left 1.1s cubic-bezier(.34,1.35,.64,1), top 1.1s cubic-bezier(.34,1.35,.64,1);
 }
@@ -136,9 +138,10 @@ h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weig
       <h1>Caminho dos 12 Mapas</h1>
     </div>
     <div class="top-actions">
-      <button type="button" class="btn-ro" id="btnRo" aria-pressed="true">Romaji: ON</button>
-      <button type="button" class="btn-ro" id="btnFlashcards">📒 Flashcards (<span data-unicad-count>0</span>)</button>
+      <button type="button" class="btn-ro" id="btnRo" aria-pressed="false">Romaji: OFF</button>
+      <button type="button" class="btn-ro" id="btnFlashcards">📒 Minhas palavras (<span data-unicad-count>0</span>)</button>
       <a href="/idiomas/planeta-utopia/salao/karaoke/" class="btn-ro" style="text-decoration:none; color:inherit">🎤 Karaokê</a>
+      <a href="vozes/" class="btn-ro" style="text-decoration:none; color:inherit">🔊 Melhorar a voz</a>
       <div class="legenda-el">
         <span><i class="dot-el" style="background:var(--agua)"></i>💧 Água</span>
         <span><i class="dot-el" style="background:var(--fogo)"></i>🔥 Fogo</span>
@@ -174,7 +177,8 @@ h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weig
 </div>
 
 <script src="/idiomas/dados/avatar.js?v=20261016g"></script>
-<script src="dados/dicionario-caderno.js"></script>
+<script src="dados/dicionario-caderno.js?v=2"></script>
+<script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 (function(){
 'use strict';
@@ -195,15 +199,14 @@ const PARADAS = [
 ];
 
 function lerProgresso(){
-  let azOk = false, mapas = {}, notas = [];
+  let azOk = false, mapas = {};
   try{
-    azOk = localStorage.getItem('testeMapasNovos_azFeita') === 'true' || localStorage.getItem('testeMapasNovos_azPulada') === 'true';
-    mapas = JSON.parse(localStorage.getItem('testeMapasNovos_progresso') || '{}');
-    notas = JSON.parse(localStorage.getItem('testeMapasNovos_notas') || '[]');
+    azOk = localStorage.getItem('aulaZeroCompleted') === 'true' || localStorage.getItem('aulaZeroPulada') === 'true';
+    mapas = JSON.parse(localStorage.getItem('utopiaMapas1') || '{}');
   }catch(e){}
   return PARADAS.map((p, idx) => {
     const st = mapas[p.slug] || {};
-    const temCaderno = notas.some(n => n.mapa === p.slug);
+    let temCaderno = false; try{ temCaderno = !!localStorage.getItem('uniNotaMapa_' + p.slug); }catch(e){}
     const cenaOk = p.slug === 'aulazero' ? azOk : !!(st.steps && st.steps[3]);
     const elementos = {
       agua: p.slug === 'aulazero' ? azOk : !!(st.steps && st.steps[1]),
@@ -257,7 +260,7 @@ function renderDetalhe(idx){
   const bp = document.getElementById('btnPularAZ');
   if(bp){
     bp.onclick = () => {
-      try{ localStorage.setItem('testeMapasNovos_azPulada', 'true'); }catch(e){}
+      try{ localStorage.setItem('aulaZeroPulada', 'true'); }catch(e){}
       location.reload();
     };
   }
@@ -294,22 +297,23 @@ document.getElementById('nosLayer').querySelectorAll('.no-mapa').forEach(btn => 
 });
 
 let roOn = true;
-try{ roOn = localStorage.getItem('utopiaRomaji') !== '0'; }catch(e){}
+try{ roOn = localStorage.getItem('utopiaRomaji') === '1'; }catch(e){}
 document.body.classList.toggle('ver-ro', roOn);
 const bRo = document.getElementById('btnRo');
 bRo.textContent = 'Romaji: ' + (roOn ? 'ON' : 'OFF');
+bRo.setAttribute('aria-pressed', String(roOn));
 bRo.onclick = function(){
   const on = document.body.classList.toggle('ver-ro');
   try{ localStorage.setItem('utopiaRomaji', on ? '1' : '0'); }catch(e){}
   this.textContent = 'Romaji: ' + (on ? 'ON' : 'OFF');
+  this.setAttribute('aria-pressed', String(on));
 };
 document.getElementById('btnFlashcards').onclick = function(){
-  if(window.UniCaderno) window.UniCaderno.abrirMeuCaderno();
+  if(window.UniPalavras) window.UniPalavras.abrirMeuCaderno();
 };
 
 moverAvatarPara(atualIdx);
 renderDetalhe(atualIdx);
-/* teste: sem service worker */
 })();
 </script>
 </body>

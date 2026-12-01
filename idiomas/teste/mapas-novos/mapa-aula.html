@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-login="obrigatorio">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<script type="module" src="/idiomas/dados/conta.js?v=6"></script>
+<script src="dados/voz-ja.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c24460">
-<meta name="robots" content="noindex">
 <title>Mapa · Unirversos Idiomas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,30 +145,41 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
 .btn.ghost{background:transparent; border-color:transparent; color:var(--muted)}
 
 /* Vocabulário clicável (Água) */
-.vocab-wrap{display:flex; flex-wrap:wrap; gap:8px}
+.vocab-wrap{display:flex; flex-wrap:wrap; gap:10px}
 .vocab-pill{
-  border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:8px 13px;
-  display:inline-flex; align-items:center; gap:8px; text-align:left; transition:.15s;
+  border:1.5px solid var(--line); background:#fff; border-radius:16px; padding:10px 15px;
+  display:inline-flex; align-items:center; gap:10px; text-align:left; transition:.15s;
 }
 .vocab-pill:hover{border-color:var(--pink); background:var(--pink-soft); transform:translateY(-1px)}
-.vocab-pill .vp-jp{font-weight:800; font-size:15.5px; display:block; line-height:1.2}
-.vocab-pill .vp-pt{font-size:12px; color:var(--muted); display:block}
+.vocab-pill .vp-jp{font-weight:800; font-size:17.5px; display:block; line-height:1.25}
+.vocab-pill .vp-pt{font-size:13.5px; color:var(--muted); display:block}
 
 /* Moldes interativos (Fogo) */
 .molde-tabs{display:flex; flex-wrap:wrap; gap:6px}
-.molde-tab{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 13px; font-size:13px; font-weight:700; color:var(--muted)}
+.molde-tab{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; font-size:14px; font-weight:700; color:var(--muted)}
 .molde-tab.on{background:var(--fogo); border-color:var(--fogo); color:#fff}
 .molde-stage{
-  padding:16px 18px; border-radius:20px; background:linear-gradient(125deg, #fff8f9 0%, #fffdf5 100%);
+  padding:18px 20px; border-radius:20px; background:linear-gradient(125deg, #fff8f9 0%, #fffdf5 100%);
   display:grid; gap:12px;
 }
-.molde-frase{font-size:clamp(21px,3.6vw,27px); font-weight:800; display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.molde-frase{font-size:clamp(22px,3.8vw,29px); font-weight:800; display:flex; flex-wrap:wrap; align-items:center; gap:8px}
 .molde-slot-btn{
   border:2px solid var(--gold-line); background:var(--gold-soft); color:var(--pink);
-  border-radius:14px; padding:4px 12px; font-weight:800; font-size:inherit;
+  border-radius:14px; padding:5px 14px; font-weight:800; font-size:inherit;
+  display:inline-flex; align-items:center; gap:6px;
+  box-shadow:0 3px 0 rgba(239,196,99,.55); transition:.15s;
 }
-.molde-pt{font-size:16px; font-weight:800; color:var(--sage)}
-.molde-gram{font-size:13.5px; color:var(--muted); margin:0}
+.molde-slot-btn:hover{transform:translateY(-1px); background:#fff2c6}
+.slot-arrow{
+  display:inline-block; font-size:.72em; color:var(--gold);
+  animation:slotBlink 1.5s ease-in-out infinite;
+}
+@keyframes slotBlink{
+  0%,100%{opacity:1; transform:scale(1) rotate(0deg)}
+  50%{opacity:.35; transform:scale(1.22) rotate(22deg)}
+}
+.molde-pt{font-size:18px; font-weight:800; color:var(--sage)}
+.molde-gram{font-size:15px; color:var(--muted); margin:0}
 
 /* Cena interativa (Diálogo 1ª pessoa) */
 .cena-bar{
@@ -205,9 +218,9 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
   box-shadow:0 6px 14px rgba(56,43,54,.10); overflow:hidden; flex:0 0 auto; display:grid; place-items:center;
 }
 .npc-avatar svg{width:100%; height:100%; display:block}
-.npc-who{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#73568a; display:block}
-.npc-jp{font-size:clamp(19px,3.2vw,23px); font-weight:800; display:block}
-.npc-pt{font-size:13.5px; color:var(--muted); display:block; margin-top:2px}
+.npc-who{font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#73568a; display:block}
+.npc-jp{font-size:clamp(20px,3.4vw,25px); font-weight:800; display:block}
+.npc-pt{font-size:15px; color:var(--muted); display:block; margin-top:2px}
 .npc-actions{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
 .tarefa-pill{
   font-size:13.5px; font-weight:700; color:#73568a; background:#f5f2f9;
@@ -239,21 +252,30 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
 .veg-guide{background:var(--sage-soft); border:1.5px solid rgba(79,116,91,.35); border-radius:18px; padding:14px 16px; display:grid; gap:8px}
 .veg-row{background:#fff; border-radius:12px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px}
 .enc-tray{
-  min-height:60px; padding:10px 14px; border-radius:18px;
+  min-height:64px; padding:12px 15px; border-radius:18px;
   border:2px dashed rgba(115,86,138,.32); background:#faf8fc;
-  display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center; transition:.2s;
+}
+.enc-tray.ok{
+  border:2px solid var(--sage); background:var(--sage-soft);
+  box-shadow:0 6px 18px rgba(79,116,91,.16);
 }
 .enc-bank{display:flex; flex-wrap:wrap; gap:9px}
 .tile{
   border:1.5px solid rgba(56,43,54,.14); background:#fff; border-radius:14px;
-  padding:8px 15px; font-weight:800; font-size:16.5px;
+  padding:9px 16px; font-weight:800; font-size:17.5px;
   box-shadow:0 3px 0 rgba(56,43,54,.12); transition:all .14s;
-  display:inline-flex; flex-direction:column; align-items:center; line-height:1.2;
+  display:inline-flex; flex-direction:column; align-items:center; line-height:1.25;
 }
 .tile:hover:not(:disabled){border-color:var(--pink); transform:translateY(-2px)}
 .tile:disabled{opacity:.28; cursor:default; transform:none; box-shadow:none}
 .tile.placed{background:var(--gold-soft); border-color:var(--gold-line); box-shadow:0 3px 0 #e3ba59}
-.tile small{font-size:11px; font-weight:500; color:var(--muted)}
+.tile.placed.ok{opacity:1; background:#fff; border-color:var(--sage); color:var(--sage); box-shadow:0 3px 0 rgba(79,116,91,.28)}
+.tile small{font-size:12px; font-weight:500; color:var(--muted)}
+.ok-badge{
+  margin-left:auto; background:var(--sage); color:#fff; border-radius:999px;
+  padding:4px 12px; font-size:13px; font-weight:800;
+}
 
 .feedback{font-size:14px; font-weight:700; border-radius:14px}
 .feedback.ok{color:var(--sage); background:var(--sage-soft); padding:10px 14px}
@@ -277,7 +299,8 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
       </div>
       <div class="hud-tools">
         <button class="pill veg" type="button" id="btnVeg" hidden>🥗 Restrições</button>
-        <button class="pill" type="button" id="btnRo" aria-pressed="true">Romaji: ON</button>
+        <button class="pill" type="button" id="btnRo" aria-pressed="false">Romaji: OFF</button>
+        <a class="pill" href="vozes/" style="text-decoration:none;color:inherit">🔊 Voz</a>
         <button class="pill" type="button" id="btnAr">🌬️ Ar</button>
         <button class="pill" type="button" id="btnCaderno">📒 Caderno (<span data-unicad-count>0</span>)</button>
       </div>
@@ -303,7 +326,8 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
   </div>
 </div>
 
-<script src="dados/dicionario-caderno.js"></script>
+<script src="dados/dicionario-caderno.js?v=2"></script>
+<script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 (function(){
 'use strict';
@@ -318,21 +342,65 @@ function fala(t, rate){
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t);
     u.lang = 'ja-JP'; u.rate = rate || 0.88;
-    const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang));
+    const v = window.vozJa ? window.vozJa() : speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang));
     if(v) u.voice = v;
     window.__uttr = u;
     setTimeout(()=>{ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} }, 40);
   }catch(e){}
 }
 
-let autoAudioInit = true;
-try{ autoAudioInit = localStorage.getItem('utopiaAutoAudio') !== '0'; }catch(e){}
+let autoAudioInit = true, showPtInit = true;
+try{
+  autoAudioInit = localStorage.getItem('utopiaAutoAudio') !== '0';
+  showPtInit = localStorage.getItem('utopiaShowPt') !== '0';
+}catch(e){}
 const S = {
   aula:null, tab:0, hsVistos:new Set(), moldeIdx:0, slotVals:[0,0],
   veg:false, turno:0, montados:[], turnoOk:false, salvo:false,
-  chatLog:[], showPt:false, showMolde:false, autoAudio:autoAudioInit, lastAutoKey:''
+  chatLog:[], showPt:showPtInit, showMolde:false, autoAudio:autoAudioInit, lastAutoKey:''
 };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function escHtml(s){
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const KANA_MAP = {
+  きゃ:'kya',きゅ:'kyu',きょ:'kyo',しゃ:'sha',しゅ:'shu',しょ:'sho',ちゃ:'cha',ちゅ:'chu',ちょ:'cho',
+  にゃ:'nya',にゅ:'nyu',にょ:'nyo',ひゃ:'hya',ひゅ:'hyu',ひょ:'hyo',みゃ:'mya',みゅ:'myu',みょ:'myo',
+  りゃ:'rya',りゅ:'ryu',りょ:'ryo',ぎゃ:'gya',ぎゅ:'gyu',ぎょ:'gyo',じゃ:'ja',じゅ:'ju',じょ:'jo',
+  びゃ:'bya',びゅ:'byu',びょ:'byo',ぴゃ:'pya',ぴゅ:'pyu',ぴょ:'pyo',ふぁ:'fa',ふぃ:'fi',ふぇ:'fe',ふぉ:'fo',
+  てぃ:'ti',でぃ:'di',うぃ:'wi',うぇ:'we',ヴぁ:'va',ヴぃ:'vi',ヴぇ:'ve',ヴぉ:'vo',
+  あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',
+  さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',
+  な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',
+  ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',
+  ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',
+  が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',
+  だ:'da',ぢ:'ji',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',
+  ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o',ゃ:'ya',ゅ:'yu',ょ:'yo'
+};
+function kanaToRomaji(str){
+  const s = String(str || '').replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  let out = '';
+  for(let i = 0; i < s.length; i++){
+    const ch = s[i], next2 = s.slice(i, i + 2);
+    if(ch === 'っ' && i + 1 < s.length){
+      const nxt = KANA_MAP[s.slice(i + 1, i + 3)] || KANA_MAP[s[i + 1]] || '';
+      if(nxt) out += nxt[0];
+    } else if(ch === 'ー'){
+      if(out.length) out += out[out.length - 1];
+    } else if(KANA_MAP[next2]){
+      out += KANA_MAP[next2]; i++;
+    } else if(KANA_MAP[ch]){
+      if(ch === 'は' && (s[i - 1] === ' ' || s[i - 1] === '＿') && (s[i + 1] === ' ' || !s[i + 1])) out += 'wa';
+      else out += KANA_MAP[ch];
+    } else {
+      out += ch;
+    }
+  }
+  return out.replace(/。/g, '.').replace(/、/g, ', ').replace(/？/g, '?').trim();
+}
 
 function nomeAluno(){
   try{ return localStorage.getItem('utopiaNome') || 'Viajante'; }catch(e){ return 'Viajante'; }
@@ -377,18 +445,18 @@ function subNome(txt){
 }
 function getSteps(){
   try{
-    const m = JSON.parse(localStorage.getItem('testeMapasNovos_progresso') || '{}');
+    const m = JSON.parse(localStorage.getItem('utopiaMapas1') || '{}');
     return (m[slug] && m[slug].steps) ? m[slug].steps : {};
   }catch(e){ return {}; }
 }
 function marcarProgresso(stepNum, isAr){
   try{
-    const m = JSON.parse(localStorage.getItem('testeMapasNovos_progresso') || '{}');
+    const m = JSON.parse(localStorage.getItem('utopiaMapas1') || '{}');
     if(!m[slug]) m[slug] = { steps:{} };
     if(!m[slug].steps) m[slug].steps = {};
     if(stepNum) m[slug].steps[stepNum] = true;
     if(isAr) m[slug].ar = true;
-    localStorage.setItem('testeMapasNovos_progresso', JSON.stringify(m));
+    localStorage.setItem('utopiaMapas1', JSON.stringify(m));
   }catch(e){}
 }
 
@@ -413,7 +481,7 @@ function renderHotspots(){
       const i = +b.dataset.hs, h = a.cen.hotspots[i];
       S.hsVistos.add(i); b.classList.add('visto'); fala(h.say);
       const bub = $('sceneBubble'); bub.hidden = false;
-      bub.innerHTML = `<div><span class="sb-jp" lang="ja">${h.say}</span><span class="sb-pt">${h.pt}</span></div><button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button><button type="button" class="btn small ghost" id="btnCloseBub" aria-label="Fechar" style="padding:4px 8px">✕</button>`;
+      bub.innerHTML = `<div><span class="sb-jp" lang="ja">${h.say}</span><span class="ro-blk">${h.ro || kanaToRomaji(h.say)}</span><span class="sb-pt">${h.pt}</span></div><button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button><button type="button" class="btn small ghost" id="btnCloseBub" aria-label="Fechar" style="padding:4px 8px">✕</button>`;
       $('btnCloseBub').onclick = () => { bub.hidden = true; };
     };
   });
@@ -469,8 +537,8 @@ function renderAgua(){
   $('dock').querySelectorAll('[data-vegsave]').forEach(b => {
     b.onclick = () => {
       const fr = a.extra.frases[+b.dataset.vegsave];
-      if(fr && window.UniCaderno){
-        window.UniCaderno.salvar({ id:'veg-'+b.dataset.vegsave, mapa:slug, k:fr.k, r:fr.r, pt:fr.pt, tip:fr.nota||'Frase de restrição alimentar.' });
+      if(fr && window.UniPalavras){
+        window.UniPalavras.salvar({ id:'veg-'+b.dataset.vegsave, mapa:slug, k:fr.k, r:fr.r, pt:fr.pt, tip:fr.nota||'Frase de restrição alimentar.' });
         b.textContent = '✓';
       }
     };
@@ -491,7 +559,7 @@ function renderFogo(){
       sayParts.push(subNome(jp));
       roParts.push(subNome(ro || jp));
       chosenPt[p] = subNome(opt[1]);
-      htmlParts.push(`<button type="button" class="molde-slot-btn" data-slot="${p}" title="Toque para trocar a palavra">${subNome(opt[3] || jp)} ↻</button>`);
+      htmlParts.push(`<button type="button" class="molde-slot-btn" data-slot="${p}" title="Toque para trocar a palavra">${subNome(opt[3] || jp)} <span class="slot-arrow" aria-hidden="true">↻</span></button>`);
     } else if(typeof p === 'string'){
       const [jp, ro] = p.split('|');
       sayParts.push(jp); roParts.push(ro || jp); htmlParts.push(`<span lang="ja">${jp}</span>`);
@@ -515,7 +583,10 @@ function renderFogo(){
       <div class="ro-blk">${roParts.join(' ')}</div>
       <div class="molde-pt">“${ptFinal}”</div>
       <p class="molde-gram">💡 ${m.gram} · <em>Uso: ${m.use}</em></p>
-      <div><button type="button" class="btn small" id="btnMoldeSom">🔊 Ouvir frase</button></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+        <button type="button" class="btn small" id="btnMoldeSom">🔊 Ouvir frase</button>
+        ${slug === 'hotel' && S.moldeIdx === 0 ? `<button type="button" class="btn small" id="btnAtalhoNoites">🧰 Contadores de noites (1〜5)</button>` : ''}
+      </div>
     </div>
     <div class="dock-foot">
       <button type="button" class="btn small ghost" id="backAgua">← Explorar</button>
@@ -528,6 +599,7 @@ function renderFogo(){
     </div>`;
 
   $('btnMoldeSom').onclick = () => fala(sayFull);
+  if($('btnAtalhoNoites')) $('btnAtalhoNoites').onclick = () => $('btnAr').click();
   if($('btnProxMolde')) $('btnProxMolde').onclick = () => { S.moldeIdx++; S.slotVals = [0,0]; renderFogo(); };
   $('dock').querySelectorAll('.molde-tab').forEach(b => {
     b.onclick = () => { S.moldeIdx = +b.dataset.mi; S.slotVals = [0,0]; renderFogo(); };
@@ -539,7 +611,7 @@ function renderFogo(){
   $('goCena').onclick = () => {
     const cenas = getListaCenas();
     if(S.turno >= cenas.length - 1 && S.turnoOk){
-      S.turno = 0; S.montados = []; S.turnoOk = false; S.chatLog = []; S.showPt = false; S.showMolde = false; S.lastAutoKey = '';
+      S.turno = 0; S.montados = []; S.turnoOk = false; S.chatLog = []; S.showMolde = false; S.lastAutoKey = '';
     }
     S.tab = 2; renderDock();
   };
@@ -616,7 +688,7 @@ function gerarAlvosVoz(c, req){
 function renderCena(){
   const cenas = getListaCenas(), c = cenas[S.turno];
   const { req, banco } = buildBanco(c);
-  const qHtml = window.UniCaderno ? window.UniCaderno.decorarTexto(c.q, slug) : c.q;
+  const qHtml = window.UniPalavras ? window.UniPalavras.decorarTexto(c.q, slug) : c.q;
   const usaNome = JSON.stringify(c.ans).includes('{NOME}');
   const moldeRef = (typeof c.molde === 'number' && S.aula.moldes[c.molde]) ? S.aula.moldes[c.molde] : null;
   const objetivo = (typeof c.tarefa === 'string' && c.tarefa.trim()) ? c.tarefa : `“${subNome(c.ansPt)}”`;
@@ -659,8 +731,9 @@ function renderCena(){
         <div class="npc-actions">
           <button type="button" class="btn small" id="btnNpcSom">🔊 Ouvir</button>
           <button type="button" class="btn small" id="btnNpcLento" title="Ouvir mais devagar">🐢 0.7x</button>
-          <button type="button" class="btn small ghost" id="btnVerPt">${S.showPt || S.turnoOk ? '🙈 Ocultar' : '👁️ Tradução'}</button>
+          <button type="button" class="btn small ghost" id="btnVerPt">${S.showPt ? '👁️ Tradução: ON' : '🙈 Tradução: OFF'}</button>
           ${moldeRef ? `<button type="button" class="btn small ghost" id="btnVerMolde">💡 Molde</button>` : ''}
+          ${slug === 'hotel' && S.turno === 1 ? `<button type="button" class="btn small ghost" id="btnNoitesCena">🧰 Noites (1〜5)</button>` : ''}
         </div>
       </div>
       ${moldeRef ? `<div class="molde-hint-box" id="moldeHint" ${S.showMolde ? '' : 'hidden'}>
@@ -669,7 +742,7 @@ function renderCena(){
       </div>` : ''}
     </div>
 
-    ${usaNome ? `<div class="nome-bar"><span>🪪 Seu nome nesta cena:</span><input type="text" id="inpNomeAluno" value="${nomeAluno()}" placeholder="Seu nome…"></div>` : ''}
+    ${usaNome ? `<div class="nome-bar"><span>🪪 Seu nome nesta cena:</span><input type="text" id="inpNomeAluno" value="${escHtml(nomeAluno())}" placeholder="Seu nome…"></div>` : ''}
     ${typeof c.tarefa === 'string' ? `<div class="tarefa-pill">🎯 ${c.tarefa}</div>` : ''}
     ${c.dica ? `<div style="font-size:13.5px; color:var(--muted)">💡 ${c.dica}</div>` : ''}
 
@@ -709,19 +782,19 @@ function renderCena(){
     }
     if(!viaVoz) fala(fraseJp);
     if($('npcPt')) $('npcPt').hidden = false;
-    if($('btnVerPt')) $('btnVerPt').textContent = '🙈 Ocultar';
     syncMontagem();
     $('fb').className = 'feedback ok';
     $('fb').textContent = viaVoz
       ? `✓ 🎤 Perfeito! Você falou: “${fraseJp}” (${subNome(c.ansPt)})`
-      : `✓ ${fraseJp} (${subNome(c.ansPt)})`;
+      : `✓ Certinho! ${fraseJp} (${subNome(c.ansPt)})`;
   }
 
   function syncMontagem(){
     const tray = $('tray'), bank = $('bank'), footRight = $('footRight');
+    tray.classList.toggle('ok', S.turnoOk);
     tray.innerHTML = S.montados.length === 0
-      ? `<span style="color:#a89aa5; font-size:14px; font-style:italic">Toque nos blocos abaixo para responder: ${objetivo}</span>`
-      : S.montados.map((bi, pos) => `<button type="button" class="tile placed" data-pos="${pos}" ${S.turnoOk?'disabled':''}><span lang="ja">${banco[bi].jp}</span><small class="ro-blk">${banco[bi].ro}</small></button>`).join('');
+      ? `<span style="color:#a89aa5; font-size:14.5px; font-style:italic">Toque nos blocos abaixo para responder: ${objetivo}</span>`
+      : S.montados.map((bi, pos) => `<button type="button" class="tile placed ${S.turnoOk?'ok':''}" data-pos="${pos}" ${S.turnoOk?'disabled':''}><span lang="ja">${banco[bi].jp}</span><small class="ro-blk">${banco[bi].ro}</small></button>`).join('') + (S.turnoOk ? `<span class="ok-badge">✓ Acertou!</span>` : '');
 
     bank.innerHTML = banco.map((bl, bi) => `<button type="button" class="tile" data-bi="${bi}" ${S.montados.includes(bi)||S.turnoOk?'disabled':''}><span lang="ja">${bl.jp}</span><small class="ro-blk">${bl.ro}</small></button>`).join('');
 
@@ -749,7 +822,7 @@ function renderCena(){
       footRight.innerHTML = `<button type="button" class="btn pri" id="btnProxT">${S.turno < cenas.length - 1 ? 'Próximo turno →' : 'Ir para o Caderno (🌱 Terra) →'}</button>`;
       $('btnProxT').onclick = () => {
         if(S.turno < cenas.length - 1){
-          S.turno++; S.montados = []; S.turnoOk = false; S.showPt = false; S.showMolde = false;
+          S.turno++; S.montados = []; S.turnoOk = false; S.showMolde = false;
           renderCena();
         } else {
           marcarProgresso(null, true);
@@ -786,9 +859,11 @@ function renderCena(){
   $('btnNpcLento').onclick = () => fala(c.say, 0.66);
   $('btnVerPt').onclick = function(){
     S.showPt = !S.showPt;
-    $('npcPt').hidden = !S.showPt;
-    this.textContent = S.showPt ? '🙈 Ocultar' : '👁️ Tradução';
+    try{ localStorage.setItem('utopiaShowPt', S.showPt ? '1' : '0'); }catch(e){}
+    $('npcPt').hidden = !(S.showPt || S.turnoOk);
+    this.textContent = S.showPt ? '👁️ Tradução: ON' : '🙈 Tradução: OFF';
   };
+  if($('btnNoitesCena')) $('btnNoitesCena').onclick = () => $('btnAr').click();
   if($('btnVerMolde')){
     $('btnVerMolde').onclick = () => {
       S.showMolde = !S.showMolde;
@@ -845,8 +920,9 @@ function renderTerra(){
     </div>
     <div class="fio-line">${a.fio.proximo}</div>
     <div style="display:grid; gap:8px">
-      <strong style="font-size:15px">Molde do dia: <span lang="ja" style="color:var(--pink)">${a.cadernoPrompt.molde}</span></strong>
-      <span style="font-size:13.5px; color:var(--muted)">${a.cadernoPrompt.dica}</span>
+      <strong style="font-size:16px">Molde do dia: <span lang="ja" style="color:var(--pink)">${a.cadernoPrompt.molde}</span></strong>
+      <div class="ro-blk" style="font-size:14px">${a.cadernoPrompt.moldeRo || kanaToRomaji(a.cadernoPrompt.molde)}</div>
+      <span style="font-size:14.5px; color:var(--muted)">${a.cadernoPrompt.dica}</span>
       <input type="text" class="diario-input" id="inpCaderno" placeholder="Escreva sua frase em japonês ou romaji…">
     </div>
     <div class="feedback ${S.salvo?'ok':''}" id="fbTerra">${S.salvo ? '✓ Frase salva no seu Caderno e transformada em Flashcard! Esfera 🌱 Terra acesa.' : ''}</div>
@@ -863,8 +939,8 @@ function renderTerra(){
     $('btnSalvarTerra').onclick = () => {
       const val = ($('inpCaderno').value || '').trim() || a.cadernoPrompt.molde;
       marcarProgresso(4);
-      if(window.UniCaderno){
-        window.UniCaderno.salvar({ id: 'mapa-' + slug + '-' + Date.now(), mapa: slug, k: val, pt: `Minha frase · ${a.titulo}`, tip: a.cadernoPrompt.dica });
+      if(window.UniPalavras){
+        window.UniPalavras.salvar({ id: 'mapa-' + slug + '-' + Date.now(), mapa: slug, k: val, pt: `Minha frase · ${a.titulo}`, tip: a.cadernoPrompt.dica });
       }
       S.salvo = true; renderTerra();
     };
@@ -882,15 +958,17 @@ function renderDock(){
 
 /* Toggle Romaji */
 let roOn = true;
-try{ roOn = localStorage.getItem('utopiaRomaji') !== '0'; }catch(e){}
+try{ roOn = localStorage.getItem('utopiaRomaji') === '1'; }catch(e){}
 document.body.classList.toggle('ver-ro', roOn);
 $('btnRo').textContent = 'Romaji: ' + (roOn ? 'ON' : 'OFF');
+$('btnRo').setAttribute('aria-pressed', String(roOn));
 $('btnRo').onclick = function(){
   const on = document.body.classList.toggle('ver-ro');
   try{ localStorage.setItem('utopiaRomaji', on ? '1' : '0'); }catch(e){}
   this.textContent = 'Romaji: ' + (on ? 'ON' : 'OFF');
+  this.setAttribute('aria-pressed', String(on));
 };
-$('btnCaderno').onclick = () => { if(window.UniCaderno) window.UniCaderno.abrirMeuCaderno(); };
+$('btnCaderno').onclick = () => { if(window.UniPalavras) window.UniPalavras.abrirMeuCaderno(); };
 $('btnAr').onclick = () => {
   if(!S.aula) return;
   marcarProgresso(null, true);
@@ -898,7 +976,18 @@ $('btnAr').onclick = () => {
     ['です','é / sou (educado)'],['じゃないです','não é (educado)'],['ます','ação educada'],
     ['ません','não (ação)'],['ください','por favor (balcão)']
   ];
+  const noitesHotel = slug === 'hotel' ? [
+    ['いっぱく','1泊 (ippaku) · 1 noite'],
+    ['にはく','2泊 (nihaku) · 2 noites'],
+    ['さんぱく','3泊 (sanpaku) · 3 noites'],
+    ['よんはく','4泊 (yonhaku) · 4 noites'],
+    ['ごはく','5泊 (gohaku) · 5 noites']
+  ] : [];
   $('arContent').innerHTML = `
+    ${noitesHotel.length ? `
+      <div style="font-size:12px; font-weight:800; color:var(--sage); text-transform:uppercase">🧰 Baú · Contadores de noites (Hotel)</div>
+      ${noitesHotel.map(([k,pt]) => `<div class="ar-item"><div><strong lang="ja">${k}</strong> <span style="font-size:13.5px; color:var(--muted)">· ${pt}</span></div><button type="button" class="btn small" data-arsay="${k} です">🔊</button></div>`).join('')}
+    ` : ''}
     <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase">Moldes deste mapa</div>
     ${S.aula.moldes.map(m => `<div class="ar-item"><div><strong lang="ja">${m.tpl}</strong><div class="ro-blk">${m.tplRo}</div><div style="font-size:12.5px; color:var(--muted)">${m.titulo}</div></div></div>`).join('')}
     <div style="font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; margin-top:6px">As 5 Chaves da Aula Zero</div>
@@ -915,7 +1004,7 @@ sc.src = `dados/aulas/${slug}.js`;
 sc.onload = () => {
   S.aula = (window.AULAS || {})[slug];
   if(!S.aula){ $('dock').innerHTML = '<p>Mapa não encontrado.</p>'; return; }
-  if(window.UniCaderno) window.UniCaderno.indexarAulas();
+  if(window.UniPalavras) window.UniPalavras.indexarAulas();
   document.title = `Mapa ${S.aula.num} · ${S.aula.titulo} · Unirversos`;
   $('hudTitle').textContent = `${S.aula.emoji} ${S.aula.num} · ${S.aula.titulo}`;
   $('heroImg').src = S.aula.cen.img || `Ibagens/${slug}.webp`;
@@ -925,7 +1014,7 @@ sc.onload = () => {
     const bv = $('btnVeg'); bv.hidden = false; bv.textContent = S.aula.extra.btn;
     bv.onclick = () => {
       S.veg = !S.veg; bv.classList.toggle('on', S.veg);
-      S.turno = 0; S.montados = []; S.turnoOk = false; S.chatLog = []; S.showPt = false; S.showMolde = false; S.lastAutoKey = '';
+      S.turno = 0; S.montados = []; S.turnoOk = false; S.chatLog = []; S.showMolde = false; S.lastAutoKey = '';
       if(S.veg && S.tab !== 0 && S.tab !== 2) S.tab = 0;
       renderDock();
     };
@@ -934,7 +1023,6 @@ sc.onload = () => {
   renderDock();
 };
 document.body.appendChild(sc);
-/* teste: sem service worker */
 })();
 </script>
 </body>

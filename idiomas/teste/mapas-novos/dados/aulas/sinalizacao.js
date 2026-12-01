@@ -1,20 +1,20 @@
 (function(){
 const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
 (window.AULAS=window.AULAS||{}).sinalizacao={
-  slug:'sinalizacao', num:'02', titulo:'Sinalização', emoji:'🪧', jp:R('看板','かんばん'), h1:'Lendo as placas',
+  slug:'sinalizacao', num:'02', titulo:'Sinalização', emoji:'🪧', jp:R('看板','かんばん'), h1:'Pode ou não pode?',
   fio:{
     anterior:'Você saiu da imigração com o passaporte carimbado e suas 2 malas.',
-    gancho:'Decifrar as placas do saguão (saída, banheiro, proibido fumar) para chegar à estação de trem.',
-    proximo:'Você atravessou a saída verde (出口) e já avista as catracas dos trens →'
+    gancho:'Achar a estação e confirmar o que pode e o que não pode fazer no terminal e no trem (malas, comida, foto, cigarro e espera).',
+    proximo:'Regras entendidas e saída encontrada — agora você segue direto para as catracas dos trens →'
   },
-  fim:'Você leu as placas do terminal, checou as regras e achou o caminho certo para os trens!',
+  fim:'Você perguntou onde fica a estação e já sabe confirmar o que é permitido ou proibido no Japão!',
   intro:{
-    titulo:'🪧 O saguão cheio de kanji',
-    txt:['Logo na saída do desembarque, placas verdes, vermelhas e amarelas apontam para todos os lados. Uma senhora simpática está ao lado do mapa do terminal para orientar viajantes.'],
+    titulo:'🪧 Pode ou não pode no terminal?',
+    txt:['Ao sair no saguão rumo à estação, placas de regras aparecem por todo lado: proibido fumar, proibido fotografar, regras de bagagem e espera. Uma funcionária simpática está ali para tirar suas dúvidas.'],
     metasTit:'Missão deste mapa:',
-    metas:['perguntar como se lê uma placa (出口)','achar o banheiro usando as placas','confirmar onde é proibido fumar ou fotografar','corrigir uma direção errada usando じゃないです']
+    metas:['pedir licença para fazer uma pergunta','perguntar onde fica a estação','perguntar se pode levar malas, comer, fumar ou fotografar','perguntar se pode esperar ali']
   },
-  npc:{nome:'Senhora no terminal', sel:{hair:'odango',hairColor:'shiro',face:'egao',clothes:'seetaa',clothColor:'murasaki',acc:['megane'],traits:[],skin:1}},
+  npc:{nome:'Funcionária do terminal', sel:{hair:'odango',hairColor:'shiro',face:'egao',clothes:'seetaa',clothColor:'murasaki',acc:['megane'],traits:[],skin:1}},
   cen:{img:'Ibagens/sinalizacao.webp', wall:'#eef1ec', floor:'#d7ddd4',
     back:`<rect x="10" y="10" width="262" height="100" rx="6" fill="#e1e7de"/><g transform="translate(176 20)"><rect width="84" height="34" rx="5" fill="#3c8d5a"/><text x="42" y="22" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-size="13" font-weight="700" fill="#fff">でぐち →</text></g>
       <g transform="translate(184 64)"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#c94a4a" stroke-width="4"/><rect x="5" y="14" width="20" height="5" fill="#7c6a78"/><path d="M5 27 L27 5" stroke="#c94a4a" stroke-width="4"/></g>
@@ -22,58 +22,59 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     board:`<rect y="6" width="106" height="44" rx="8" fill="#26324f"/><text x="53" y="26" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-size="11" font-weight="700" fill="#fff">えき</text><text x="53" y="42" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="9" fill="#cfd6e6">STATION</text>`,
     counter:null, prop:'<g transform="translate(-140 66)"><rect width="400" height="6" fill="#f3c969"/><g fill="#e5b84f">'+[...Array(20)].map((_,k)=>`<rect x="${k*20+4}" y="1" width="10" height="4" rx="1"/>`).join('')+'</g></g>',
     hotspots:[
-      {x:31, y:15, wordId:'deguchi', say:'でぐちです', pt:'Placa verde de saída (出口)'},
+      {x:31, y:15, wordId:'deguchi', say:'でぐち は どこ ですか', pt:'Placa verde de saída (出口)'},
       {x:70, y:38, wordId:'kinen', say:'ここは きんえんです', pt:'Símbolo de proibido fumar (禁煙)'},
-      {x:48, y:67, wordId:'abunai', say:'あぶないですよ', pt:'Triângulo amarelo de alerta'}
+      {x:48, y:67, wordId:'dame', say:'ここは だめです', pt:'Aviso de proibido / atenção'}
     ]
   },
   words:[
+    {id:'shitsumon',h:R('質問','しつもん'),k:'しつもん',r:'shitsumon',pt:'pergunta',en:'question',ic:'🙋',tip:'すみません、しつもん いいですか？ = Com licença, posso fazer uma pergunta?'},
+    {id:'eki',h:R('駅','えき'),k:'えき',r:'eki',pt:'estação',en:'station',ic:'🚉',tip:'えき は どこ ですか = onde fica a estação?'},
     {id:'deguchi',h:R('出口','でぐち'),k:'でぐち',r:'deguchi',pt:'saída',en:'exit',ic:'🚪',tip:'Placas verdes com 出口 levam para fora ou para os trens.'},
-    {id:'iriguchi',h:R('入口','いりぐち'),k:'いりぐち',r:'iriguchi',pt:'entrada',en:'entrance',ic:'🚶',tip:'O kanji 口 (boca) marca qualquer passagem.'},
-    {id:'toire',k:'トイレ',r:'toire',pt:'banheiro',en:'restroom',ic:'🚻',tip:'Mais formal nas placas: おてあらい.'},
-    {id:'kinen',h:R('禁煙','きんえん'),k:'きんえん',r:"kin'en",pt:'proibido fumar',en:'no smoking',ic:'🚭',tip:'Separe na leitura: kin-en.'},
-    {id:'kinshi',h:R('禁止','きんし'),k:'きんし',r:'kinshi',pt:'proibido',en:'prohibited',ic:'🚫',tip:'Aparece no fim de avisos: さつえい きんし (proibido foto).'},
-    {id:'abunai',h:R('危','あぶ')+'ない',k:'あぶない',r:'abunai',pt:'perigoso!',en:'dangerous!',ic:'⚠️',tip:'Sozinho, あぶない！ = "cuidado!".'},
-    {id:'yomimasu',h:R('読','よ')+'みます',k:'よみます',r:'yomimasu',pt:'ler',en:'to read',ic:'📖',tip:'なんと よみますか = como se lê?'},
-    {id:'imi',h:R('意味','いみ'),k:'いみ',r:'imi',pt:'significado',en:'meaning',ic:'💡',tip:'でぐちの いみです = significa saída.'},
-    {id:'achira',k:'あちら',r:'achira',pt:'lá (educado)',en:'over there',ic:'👉',tip:'Jeito gentil de apontar direção.'},
-    {id:'koko',k:'ここ',r:'koko',pt:'aqui',en:'here',ic:'📍',tip:'Trio de lugar: ここ (aqui), そこ (aí), あそこ (lá).'},
-    {id:'eki',h:R('駅','えき'),k:'えき',r:'eki',pt:'estação',en:'station',ic:'🚉',tip:'Siga as placas de 出口 até a estação.'}
+    {id:'iidesuka',k:'いいですか',r:'ii desu ka',pt:'pode? / é permitido?',en:'is it okay?',ic:'✅',tip:'A chave mais prática de viagem: [coisa] は いいですか = pode ___?'},
+    {id:'dame',k:'だめ',r:'dame',pt:'não pode / proibido',en:'not allowed',ic:'🚫',tip:'いいえ、だめです = Não, não pode.'},
+    {id:'nimotsu',h:R('荷物','にもつ'),k:'にもつ',r:'nimotsu',pt:'bagagem / malas',en:'luggage',ic:'🧳',tip:'Reciclada do Mapa 01! にもつ は いいですか = posso levar as malas?'},
+    {id:'shashin',h:R('写真','しゃしん'),k:'しゃしん',r:'shashin',pt:'foto / fotografia',en:'photo',ic:'📷',tip:'しゃしん は いいですか = posso tirar foto?'},
+    {id:'tabemono',h:R('食','た')+'べ'+R('物','もの'),k:'たべもの',r:'tabemono',pt:'comida',en:'food',ic:'🍱',tip:'Em trens locais, comer costuma ser evitado (no Shinkansen pode!).'},
+    {id:'kinen',h:R('禁煙','きんえん'),k:'きんえん',r:"kin'en",pt:'proibido fumar',en:'no smoking',ic:'🚭',tip:'たばこ (cigarro) só nas áreas sinalizadas.'},
+    {id:'kinshi',h:R('禁止','きんし'),k:'きんし',r:'kinshi',pt:'proibido',en:'prohibited',ic:'⛔',tip:'Aparece em placas: さつえい きんし (proibido fotografar).'},
+    {id:'koko',k:'ここ',r:'koko',pt:'aqui',en:'here',ic:'📍',tip:'ここ で まっても いいですか = posso esperar aqui?'}
   ],
   moldes:[
-    {titulo:'"Como se lê ___?"', tpl:'<i>これ / それ / あれ</i> は なんと よみますか', tplRo:'[kore/sore/are] wa nan to yomimasu ka', parts:[0,'は|wa','なんと|nan to',{k:'よみますか',r:'yomimasu ka',h:R('読','よ')+'みますか'}],
-     slots:[[['これ|kore','Como se lê isto?','How do you read this?'],['それ|sore','Como se lê isso?','How do you read that?'],['あれ|are','Como se lê aquilo?','How do you read that one over there?']]],
-     gram:'<b>なんと</b> = "como" (o quê). Ótimo para apontar kanji no alto.', use:'Descobrir o que diz uma placa.'},
+    {titulo:'"Posso fazer uma pergunta?"', tpl:'すみません、<i>coisa</i> いいですか', tplRo:'sumimasen, [coisa] ii desu ka', parts:['すみません、|sumimasen,',0,'いいですか|ii desu ka'],
+     slots:[[['しつもん|shitsumon','Com licença, posso fazer uma pergunta?','Excuse me, may I ask a question?',R('質問','しつもん')],['ちょっと|chotto','Com licença, pode um minutinho?','Excuse me, do you have a moment?']]],
+     gram:'<b>いいですか</b> = "pode? / está tudo bem?". Abre qualquer pedido educado.', use:'Abordar alguém no terminal para tirar uma dúvida.'},
     {titulo:'"Onde fica ___?"', tpl:'<i>lugar</i> は どこ ですか', tplRo:'[lugar] wa doko desu ka', parts:[0,'は|wa','どこ|doko','ですか|desu ka'],
-     slots:[[['トイレ|toire','Onde fica o banheiro?','Where is the restroom?'],['でぐち|deguchi','Onde fica a saída?','Where is the exit?',R('出口','でぐち')],['えき|eki','Onde fica a estação?','Where is the station?',R('駅','えき')]]],
-     gram:'Estrutura universal para achar qualquer lugar — você vai reutilizá-la por toda a viagem!', use:'Achar o banheiro, a saída ou a estação.'},
-    {titulo:'"Aqui é ___?"', tpl:'ここ は <i>regra</i> ですか', tplRo:'koko wa [regra] desu ka', parts:['ここ|koko','は|wa',0,'ですか|desu ka'],
-     slots:[[['きんえん|kin\'en','Aqui é proibido fumar?','Is this a no-smoking area?',R('禁煙','きんえん')],['さつえい きんし|satsuei kinshi','Aqui é proibido fotografar?','Is photography prohibited here?',R('撮影禁止','さつえいきんし')]]],
-     gram:'<b>ここ</b> = aqui · <b>きんし</b> aparece em várias placas de proibição.', use:'Confirmar uma placa de regra.'},
-    {titulo:'"Aqui não é ___."', tpl:'ここ は <i>lugar</i> じゃないです', tplRo:'koko wa [lugar] janai desu', parts:['ここ|koko','は|wa',0,'じゃないです|janai desu'],
-     slots:[[['でぐち|deguchi','Aqui não é a saída.','This is not the exit.',R('出口','でぐち')],['いりぐち|iriguchi','Aqui não é a entrada.','This is not the entrance.',R('入口','いりぐち')],['トイレ|toire','Aqui não é o banheiro.','This is not the restroom.']]],
-     gram:'Chave 02 da Aula Zero em ação! <b>じゃないです</b> corrige um caminho errado com educação.', use:'Confirmar que pegou a porta errada.'}
+     slots:[[['えき|eki','Onde fica a estação?','Where is the station?',R('駅','えき')],['でぐち|deguchi','Onde fica a saída?','Where is the exit?',R('出口','でぐち')],['トイレ|toire','Onde fica o banheiro?','Where is the restroom?']]],
+     gram:'Estrutura universal para achar qualquer lugar — você vai usar a viagem inteira!', use:'Encontrar a estação, saída ou banheiro.'},
+    {titulo:'"Pode ___? (É permitido?)"', tpl:'<i>coisa</i> は いいですか', tplRo:'[coisa] wa ii desu ka', parts:[0,'は|wa','いいですか|ii desu ka'],
+     slots:[[['にもつ|nimotsu','Posso levar as malas?','Is luggage allowed?',R('荷物','にもつ')],['しゃしん|shashin','Posso fotografar?','Are photos allowed?',R('写真','しゃしん')],['たべもの|tabemono','Posso levar comida / comer?','Is food allowed?',R('食','た')+'べ'+R('物','もの')],['たばこ|tabako','Posso fumar?','Is smoking allowed?']]],
+     gram:'<b>[coisa] は いいですか</b> pergunta se algo é permitido. Respostas: <b>はい、いいです</b> (sim, pode) ou <b>いいえ、だめです</b> (não, não pode).', use:'Checar regras no terminal e no trem.'},
+    {titulo:'"Posso esperar aqui?"', tpl:'<i>lugar</i> で まっても いいですか', tplRo:'[lugar] de matte mo ii desu ka', parts:[0,'で|de','まっても|matte mo','いいですか|ii desu ka'],
+     slots:[[['ここ|koko','Posso esperar aqui?','May I wait here?'],['でぐち|deguchi','Posso esperar na saída?','May I wait at the exit?',R('出口','でぐち')]]],
+     gram:'<b>〜ても いいですか</b> = "posso fazer ___?". Você vai reencontrar essa chave no provador de roupas!', use:'Confirmar se pode aguardar no local.'}
   ],
   cenas:[
-    {quem:'Senhora no terminal', q:R('何','なに')+'か お'+R('困','こま')+'りですか？', say:'なにか おこまりですか？', ro:'Nani ka o-komari desu ka?', pt:'Está precisando de ajuda?',
-     ans:['あれ|are','は|wa','なんと|nan to','よみますか|yomimasu ka'], extra:['どこ|doko','ですか|desu ka'], tarefa:1, ansPt:'Como se lê aquilo?', molde:0, dica:'Aponte para a placa verde lá no alto (あれ).',
-     erroNpc:'Ela segue o seu olhar para o teto, mas espera sua pergunta: あれ は なんと よみますか.', distr:['Está procurando a saída?','Está com fome?']},
-    {quem:'Senhora no terminal', q:'「でぐち」と '+R('読','よ')+'みます。'+R('出口','でぐち')+'の '+R('意味','いみ')+'ですよ。', say:'でぐちと よみます。でぐちの いみですよ。', ro:'"Deguchi" to yomimasu. Deguchi no imi desu yo.', pt:'Lê-se "deguchi". Quer dizer saída.',
-     ans:['トイレ|toire','は|wa','どこ|doko','ですか|desu ka'], extra:['ここ|koko','きんし|kinshi'], tarefa:1, ansPt:'Onde fica o banheiro?', molde:1, dica:'Aproveite para perguntar onde fica o banheiro.',
-     erroNpc:'Ela sorri feliz por ajudar. Agora pergunte: トイレ は どこ ですか.', distr:['Lê-se "iriguchi". Quer dizer entrada.','Lê-se "kinshi". Quer dizer proibido.']},
-    {quem:'Senhora no terminal', q:'トイレは あちらです。あっ、その '+R('看板','かんばん')+'は '+R('見','み')+'ましたか？', say:'トイレは あちらです。あっ、その かんばんは みましたか？', ro:'Toire wa achira desu. A, sono kanban wa mimashita ka?', pt:'O banheiro é ali. Ah, você viu aquela placa?',
-     ans:['ここ|koko','は|wa','きんえん|kin\'en','ですか|desu ka'], extra:['じゃないです|janai desu','あぶない|abunai'], tarefa:1, ansPt:'Aqui é proibido fumar?', molde:2, dica:'Confirme o significado do símbolo do cigarro cortado.',
-     erroNpc:'Ela aponta para o símbolo vermelho na parede. Pergunte: ここ は きんえん ですか.', distr:['O banheiro está fechado.','Você perdeu a saída?']},
-    {quem:'Senhora no terminal', q:'はい、ここは '+R('禁煙','きんえん')+'ですよ。この '+R('ドア','どあ')+'は '+R('入口','いりぐち')+'ですね。', say:'はい、ここは きんえんですよ。この ドアは いりぐちですね。', ro:'Hai, koko wa kin\'en desu yo. Kono doa wa iriguchi desu ne.', pt:'Sim, aqui é proibido fumar. E esta porta é a entrada, né.',
-     ans:['ここ|koko','は|wa','でぐち|deguchi','じゃないです|janai desu'], extra:['ですか|desu ka','きんえん|kin\'en'], tarefa:1, ansPt:'Aqui não é a saída.', molde:3, dica:'Confirme usando じゃないです que ali não é a saída.',
-     erroNpc:'Olhe a placa de 入口 (entrada)! Confirme com a Chave 02: ここ は でぐち じゃないです.', distr:['Sim, aqui pode fumar.','Esta porta está quebrada.']},
-    {quem:'Senhora no terminal', q:'そうです！'+R('出口','でぐち')+'は '+R('右','みぎ')+'ですよ。ほかに '+R('探','さが')+'していますか？', say:'そうです！でぐちは みぎですよ。ほかに さがしていますか？', ro:'Sō desu! Deguchi wa migi desu yo. Hoka ni sagashite imasu ka?', pt:'Isso mesmo! A saída é à direita. Está procurando mais algum lugar?',
-     ans:['えき|eki','は|wa','どこ|doko','ですか|desu ka'], extra:['じゃないです|janai desu','きんえん|kin\'en'], tarefa:1, ansPt:'Onde fica a estação?', molde:1, dica:'Pergunte onde fica a estação de trem (えき).',
-     erroNpc:'Agora só falta chegar aos trens! Pergunte: えき は どこ ですか.', distr:['A saída é à esquerda.','A estação já fechou.']}
+    {quem:'Funcionária do terminal', q:'こんにちは！なにか お'+R('手伝','てつだ')+'い しましょうか？', say:'こんにちは！なにか おてつだい しましょうか？', ro:'Konnichiwa! Nani ka o-tetsudai shimashō ka?', pt:'Olá! Posso ajudar em alguma coisa?',
+     ans:['すみません、|sumimasen,','しつもん|shitsumon','いいですか|ii desu ka'], extra:['どこ|doko','だめ|dame'], tarefa:1, ansPt:'Com licença, posso fazer uma pergunta?', molde:0, dica:'Peça licença e pergunte se pode fazer uma pergunta (しつもん).',
+     erroNpc:'Ela sorri pronta para ouvir. Comece educadamente: すみません、しつもん いいですか.', distr:['Olá! Você perdeu a mala?','Olá! Está com fome?']},
+    {quem:'Funcionária do terminal', q:'はい、いいですよ！どうぞ。', say:'はい、いいですよ！どうぞ。', ro:'Hai, ii desu yo! Dōzo.', pt:'Sim, pode sim! Fique à vontade.',
+     ans:['えき|eki','は|wa','どこ|doko','ですか|desu ka'], extra:['いいですか|ii desu ka','ここ|koko'], tarefa:1, ansPt:'Onde fica a estação?', molde:1, dica:'Pergunte onde fica a estação de trem (えき).',
+     erroNpc:'Ela olha para o mapa do terminal esperando o lugar que você procura: えき は どこ ですか.', distr:['Não, não pode.','A estação já fechou.']},
+    {quem:'Funcionária do terminal', q:R('右','みぎ')+'の '+R('出口','でぐち')+'から まっすぐ です。'+R('電車','でんしゃ')+'に '+R('乗','の')+'りますか？', say:'みぎの でぐちから まっすぐ です。でんしゃに のりますか？', ro:'Migi no deguchi kara massugu desu. Densha ni norimasu ka?', pt:'É reto pela saída à direita. Vai pegar o trem?',
+     ans:['にもつ|nimotsu','は|wa','いいですか|ii desu ka'], extra:['どこ|doko','だめ|dame','ですか|desu ka'], tarefa:1, ansPt:'Posso levar as malas (no trem)?', molde:2, dica:'Confirme se pode levar suas malas (にもつ) no trem.',
+     erroNpc:'Ela olha para as suas 2 malas. Pergunte se pode levá-las: にもつ は いいですか.', distr:['A saída é à esquerda.','O trem está atrasado.']},
+    {quem:'Funcionária do terminal', q:'はい、'+R('荷物','にもつ')+'は いいですよ！でも '+R('電車','でんしゃ')+'は '+R('禁煙','きんえん')+'です。', say:'はい、にもつは いいですよ！でも でんしゃは きんえんです。', ro:'Hai, nimotsu wa ii desu yo! Demo densha wa kin\'en desu.', pt:'Sim, malas pode! Mas no trem é proibido fumar.',
+     ans:[['しゃしん|shashin','たべもの|tabemono'],'は|wa','いいですか|ii desu ka'], extra:['だめ|dame','どこ|doko'], tarefa:'Pergunte se pode fotografar (しゃしん) ou levar comida (たべもの).', ansPt:'Posso fotografar / levar comida?', molde:2, dica:'Use しゃしん ou たべもの + は いいですか.',
+     erroNpc:'Aproveite para tirar sua dúvida sobre foto ou comida: しゃしん は いいですか (ou たべもの は いいですか).', distr:['Não, malas não pode no trem.','No trem pode fumar.']},
+    {quem:'Funcionária do terminal', q:'すみません、'+R('撮影禁止','さつえいきんし')+'です。'+R('食','た')+'べ'+R('物','もの')+'も だめ です。', say:'すみません、さつえいきんしです。たべものも だめ です。', ro:'Sumimasen, satsuei kinshi desu. Tabemono mo dame desu.', pt:'Desculpe, é proibido fotografar. Comida também não pode.',
+     ans:['ここ|koko','で|de','まっても|matte mo','いいですか|ii desu ka'], extra:['は|wa','だめ|dame','えき|eki'], tarefa:1, ansPt:'Posso esperar aqui?', molde:3, dica:'Pergunte se pode esperar ali um instante (ここで まっても いいですか).',
+     erroNpc:'Ela aponta o banco perto da saída. Pergunte: ここ で まっても いいですか.', distr:['Sim, pode fotografar e comer à vontade!','A saída está fechada.']}
   ],
   cadernoPrompt:{
-    molde:'＿＿ は なんと よみますか。',
-    dica:'Anote 2 placas que você já sabe ler em japonês (ex.: 出口, 禁煙).'
+    molde:'＿＿ は いいですか。 / ここ で まっても いいですか。',
+    moldeRo:'[coisa] wa ii desu ka. / koko de matte mo ii desu ka.',
+    dica:'Salve essa estrutura coringa para perguntar o que é permitido em qualquer lugar do Japão.'
   }
 };
 })();

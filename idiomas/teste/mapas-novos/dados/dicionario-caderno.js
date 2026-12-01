@@ -1,8 +1,6 @@
 (function(){
 'use strict';
 
-const KEY_FC = 'testeMapasNovos_cartas';
-const KEY_NOTAS = 'testeMapasNovos_notas';
 
 /* Vocabulário base offline (Aula Zero + palavras curinga) */
 const BASE_WORDS = [
@@ -56,58 +54,97 @@ function fala(t){
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t);
     u.lang = 'ja-JP'; u.rate = 0.88;
-    const v = speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang));
+    const v = window.vozJa ? window.vozJa() : speechSynthesis.getVoices().find(x => /^ja/i.test(x.lang));
     if(v) u.voice = v;
     window.__uttr = u;
     setTimeout(()=>{ try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(e){} }, 40);
   }catch(e){}
 }
 
+/* ---------- Caderno oficial (um só) ----------
+   As palavras salvas viram linhas "・palavra (romaji) — significado" numa nota por mapa
+   no Caderno de Unir Versos (window.UniCaderno, de /caderno-dados.js). A nota do mapa é a
+   mesma que as aulas antigas usavam (chave uniNotaMapa_<mapa>), então nada se perde. */
+function cad(){ const C = window.UniCaderno; return (C && typeof C.nova === 'function') ? C : null; }
+function garantirCaderno(fn){
+  if(cad()) return fn();
+  let sc = document.getElementById('uni-cad-dados');
+  if(!sc){ sc = document.createElement('script'); sc.id = 'uni-cad-dados'; sc.src = '/caderno-dados.js?v=8'; document.head.appendChild(sc); }
+  sc.addEventListener('load', () => { if(cad()) fn(); });
+}
+function tituloMapa(slug){
+  const a = (window.AULAS || {})[slug];
+  if(slug === 'aulazero') return 'Aula Zero · palavras';
+  return a ? `Mapa ${a.num} · ${a.titulo}` : ('Mapa · ' + slug);
+}
+function notaDoMapa(slug, criar){
+  const C = cad(); if(!C) return null;
+  const K = 'uniNotaMapa_' + slug; let id = null;
+  try{ id = localStorage.getItem(K); }catch(e){}
+  let n = id && C.obter(id);
+  if(n && n.del) n = null;
+  if(!n && criar){
+    n = C.nova();
+    try{ localStorage.setItem(K, n.id); }catch(e){}
+    const t = tituloMapa(slug);
+    C.atualizar(n.id, { t: t, x: t + '\n\nPalavras:\n' });
+    n = C.obter(n.id);
+  }
+  return n || null;
+}
+function slugsComNota(){
+  const out = [];
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf('uniNotaMapa_') === 0) out.push(k.slice(12)); } }catch(e){}
+  return out;
+}
+const RE_LINHA = /^・(.+?)(?: \((.+?)\))? — (.*)$/;
 function lerDeck(){
-  try{ return JSON.parse(localStorage.getItem(KEY_FC) || '[]'); }catch(e){ return []; }
+  const C = cad(); if(!C) return [];
+  const deck = [];
+  slugsComNota().forEach(slug => {
+    const n = notaDoMapa(slug, false); if(!n) return;
+    String(n.x || '').split('\n').forEach(l => {
+      const m = l.match(RE_LINHA); if(!m) return;
+      const w = dictByKana.get(m[1]);
+      deck.push({ id: w ? w.id : ('w-' + m[1]), mapa: slug, frente: m[1], html: w ? w.h : m[1], romaji: m[2] || '', verso: m[3] || '', dica: w ? w.tip : '' });
+    });
+  });
+  return deck;
 }
-function gravarDeck(lista){
-  try{ localStorage.setItem(KEY_FC, JSON.stringify(lista)); }catch(e){}
-  atualizarContadores();
-}
+function linhaDe(card){ return `・${card.frente}${card.romaji ? ' (' + card.romaji + ')' : ''} — ${card.verso}`; }
 function tem(id){
   return lerDeck().some(x => x.id === id || x.frente === id);
 }
 function salvar(w){
   if(!w) return false;
-  const deck = lerDeck();
-  const cardId = w.id || ('w-' + w.k);
-  if(deck.some(x => x.id === cardId)) return false;
-  const card = {
-    id: cardId,
-    mapa: w.mapa || 'geral',
-    frente: w.k || w.frente,
-    html: w.h || w.k || w.frente,
-    romaji: w.r || w.romaji || '',
-    verso: w.pt || w.verso || '',
-    dica: w.tip || w.dica || '',
-    criadoEm: new Date().toISOString()
-  };
-  deck.unshift(card);
-  gravarDeck(deck);
-
-  try{
-    const notas = JSON.parse(localStorage.getItem(KEY_NOTAS) || '[]');
-    if(!notas.some(n => n.id === 'word-' + cardId)){
-      notas.unshift({
-        id: 'word-' + cardId,
-        titulo: `Palavra · ${card.frente} (${card.verso})`,
-        mapa: card.mapa,
-        data: new Date().toLocaleDateString('pt-BR'),
-        conteudo: `${card.frente}${card.romaji ? ' (' + card.romaji + ')' : ''} — ${card.verso}${card.dica ? '\nDica: ' + card.dica : ''}`
-      });
-      localStorage.setItem(KEY_NOTAS, JSON.stringify(notas));
-    }
-  }catch(e){}
+  const card = { mapa: w.mapa || 'geral', frente: w.k || w.frente, romaji: w.r || w.romaji || '', verso: w.pt || w.verso || '' };
+  if(!card.frente) return false;
+  if(cad() && lerDeck().some(x => x.frente === card.frente && x.mapa === card.mapa)) return false;
+  garantirCaderno(() => {
+    const C = cad(); const n = notaDoMapa(card.mapa, true); if(!n) return;
+    let x = String(n.x || '');
+    if(x.split('\n').some(l => { const m = l.match(RE_LINHA); return m && m[1] === card.frente; })) return;
+    if(x.indexOf('Palavras:') < 0) x = x.replace(/\s*$/, '') + '\n\nPalavras:';
+    C.atualizar(n.id, { x: x.replace(/\s*$/, '') + '\n' + linhaDe(card) + '\n' });
+    try{ C.agora(); }catch(e){}
+    atualizarContadores();
+  });
   return true;
 }
 function remover(id){
-  gravarDeck(lerDeck().filter(x => x.id !== id));
+  const C = cad(); if(!C) return;
+  const card = lerDeck().find(x => x.id === id || x.frente === id); if(!card) return;
+  const n = notaDoMapa(card.mapa, false); if(!n) return;
+  const x = String(n.x || '').split('\n').filter(l => { const m = l.match(RE_LINHA); return !(m && m[1] === card.frente); }).join('\n');
+  C.atualizar(n.id, { x: x });
+  try{ C.agora(); }catch(e){}
+  atualizarContadores();
+}
+function abrirNoCaderno(slug){
+  const n = slug ? notaDoMapa(slug, false) : null;
+  const F = window.UniCadernoFlutuante;
+  if(F){ if(n && F.abrirNota) F.abrirNota(n.id); else F.abrir(); }
+  else location.href = '/idiomas/caderno/';
 }
 function atualizarContadores(){
   const n = lerDeck().length;
@@ -200,7 +237,10 @@ function injetarCSS(){
 
 function fecharModal(){
   const ex = document.getElementById('unicad-overlay');
-  if(ex) ex.remove();
+  if(ex){
+    if(ex.__keyHandler) document.removeEventListener('keydown', ex.__keyHandler);
+    ex.remove();
+  }
 }
 
 function buscar(ref){
@@ -210,11 +250,22 @@ function buscar(ref){
   return dictById.get(ref) || dictByKana.get(ref) || null;
 }
 
+function getListaMapa(w){
+  const aulas = window.AULAS || {};
+  if(w && w.mapa && aulas[w.mapa] && Array.isArray(aulas[w.mapa].words)){
+    return aulas[w.mapa].words.map(x => dictById.get(x.id) || x);
+  }
+  return [];
+}
+
 function abrirPalavra(ref, opts){
   injetarCSS();
   const w = buscar(ref);
   if(!w) return;
   fecharModal();
+  const lista = (opts && Array.isArray(opts.lista) && opts.lista.length) ? opts.lista : getListaMapa(w);
+  const pos = lista.findIndex(x => x.id === w.id || x.k === w.k);
+  const temNav = lista.length > 1 && pos >= 0;
   const salvo = tem(w.id);
   const bg = document.createElement('div');
   bg.id = 'unicad-overlay';
@@ -222,7 +273,7 @@ function abrirPalavra(ref, opts){
   bg.innerHTML = `
     <div class="unicad-modal" role="dialog" aria-label="Dicionário offline">
       <div class="unicad-head">
-        <span class="unicad-tag">📖 Dicionário Offline · ${w.mapa === 'aulazero' ? 'Aula Zero' : w.mapa}</span>
+        <span class="unicad-tag">📖 Dicionário · ${w.mapa === 'aulazero' ? 'Aula Zero' : (((window.AULAS||{})[w.mapa]||{}).titulo || w.mapa)}${temNav ? ` (${pos+1}/${lista.length})` : ''}</span>
         <button type="button" class="unicad-close" id="unicadClose">Fechar</button>
       </div>
       <div>
@@ -237,11 +288,28 @@ function abrirPalavra(ref, opts){
           ${salvo ? '✓ Já está nos seus Flashcards' : '📒 + Salvar no Caderno'}
         </button>
       </div>
+      ${temNav ? `
+        <div style="display:flex; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid rgba(56,43,54,.08)">
+          <button type="button" class="unicad-btn" id="unicadPrev" style="min-height:36px; padding:6px 14px; font-size:13px">← Anterior</button>
+          <button type="button" class="unicad-btn" id="unicadNext" style="min-height:36px; padding:6px 14px; font-size:13px">Próxima →</button>
+        </div>` : ''}
     </div>`;
+  const onKey = e => {
+    if(e.key === 'Escape'){ fecharModal(); return; }
+    if(!temNav) return;
+    if(e.key === 'ArrowLeft'){ abrirPalavra(lista[(pos - 1 + lista.length) % lista.length], { ...opts, lista }); }
+    else if(e.key === 'ArrowRight'){ abrirPalavra(lista[(pos + 1) % lista.length], { ...opts, lista }); }
+  };
+  bg.__keyHandler = onKey;
+  document.addEventListener('keydown', onKey);
   bg.onclick = e => { if(e.target === bg) fecharModal(); };
   document.body.appendChild(bg);
   document.getElementById('unicadClose').onclick = fecharModal;
   document.getElementById('unicadOuvir').onclick = () => fala(w.k);
+  if(temNav){
+    document.getElementById('unicadPrev').onclick = () => abrirPalavra(lista[(pos - 1 + lista.length) % lista.length], { ...opts, lista });
+    document.getElementById('unicadNext').onclick = () => abrirPalavra(lista[(pos + 1) % lista.length], { ...opts, lista });
+  }
   const btnS = document.getElementById('unicadSalvar');
   btnS.onclick = () => {
     if(!tem(w.id)){
@@ -298,8 +366,8 @@ function abrirMeuCaderno(tabInicial){
               <div class="unicad-face unicad-front">
                 <div class="unicad-fmeta"><span>🌱 ${c.mapa || 'caderno'}</span><span>Frente</span></div>
                 <div class="unicad-fmain">
-                  <div class="unicad-fjp" lang="ja">${c.html || c.frente}</div>
-                  ${c.romaji ? `<div class="unicad-ro" style="margin-top:4px">${c.romaji}</div>` : ''}
+                  <div class="unicad-fjp" lang="ja">${c.html && c.html.includes('<ruby>') ? c.html : escHtml(c.frente)}</div>
+                  ${c.romaji ? `<div class="unicad-ro" style="margin-top:4px">${escHtml(c.romaji)}</div>` : ''}
                 </div>
                 <div class="unicad-ffoot">
                   <button type="button" class="unicad-btn" style="padding:4px 11px; min-height:30px; font-size:12px" id="unicadFcOuvir">🔊 Ouvir</button>
@@ -328,12 +396,12 @@ function abrirMeuCaderno(tabInicial){
           ${lista.map(c => `
             <div class="unicad-row">
               <div>
-                <strong lang="ja">${c.html || c.frente}</strong>
-                <span>${c.verso}${c.romaji ? ' · ' + c.romaji : ''}</span>
+                <strong lang="ja">${c.html && c.html.includes('<ruby>') ? c.html : escHtml(c.frente)}</strong>
+                <span>${escHtml(c.verso)}${c.romaji ? ' · ' + escHtml(c.romaji) : ''}</span>
               </div>
               <div style="display:flex; gap:6px; align-items:center">
-                <button type="button" class="unicad-btn" style="padding:4px 10px; min-height:30px; font-size:12px" data-say="${c.frente}">🔊</button>
-                <button type="button" class="unicad-btn del" data-del="${c.id}" title="Remover">✕</button>
+                <button type="button" class="unicad-btn" style="padding:4px 10px; min-height:30px; font-size:12px" data-say="${escHtml(c.frente)}">🔊</button>
+                <button type="button" class="unicad-btn del" data-del="${escHtml(c.id)}" title="Remover">✕</button>
               </div>
             </div>`).join('')}
         </div>`;
@@ -342,8 +410,8 @@ function abrirMeuCaderno(tabInicial){
     bg.innerHTML = `
       <div class="unicad-modal" role="dialog" aria-label="Caderno e Flashcards">
         <div class="unicad-head">
-          <span class="unicad-tag">🌱 Caderno · Flashcards (${total})</span>
-          <button type="button" class="unicad-close" id="unicadClose">Fechar</button>
+          <span class="unicad-tag">🌱 Minhas palavras (${total})</span>
+          <span style="display:flex;gap:6px"><button type="button" class="unicad-close" id="unicadAbrirCad">📒 Abrir no Caderno</button><button type="button" class="unicad-close" id="unicadClose">Fechar</button></span>
         </div>
         ${total > 0 ? `
           <div class="unicad-tabs">
@@ -354,6 +422,7 @@ function abrirMeuCaderno(tabInicial){
       </div>`;
 
     document.getElementById('unicadClose').onclick = fecharModal;
+    document.getElementById('unicadAbrirCad').onclick = () => { fecharModal(); abrirNoCaderno((new URLSearchParams(location.search)).get('m')); };
     bg.querySelectorAll('[data-utab]').forEach(b => {
       b.onclick = () => { state.tab = b.dataset.utab; state.virado = false; renderModal(); };
     });
@@ -445,18 +514,19 @@ function decorarTexto(html, mapaSlug){
     partes[i] = seg;
   }
   out = partes.join('');
-  placeholders.forEach((val, idx) => { out = out.replace(`__UNICAD_${idx}__`, val); });
+  placeholders.forEach((val, idx) => { out = out.split(`__UNICAD_${idx}__`).join(val); });
   return out;
 }
 
-window.UniCaderno = {
+window.UniPalavras = {
+  abrirNoCaderno,
   indexarAulas, registrarPalavra, buscar, abrirPalavra, abrirMeuCaderno,
   salvar, remover, tem, listar: lerDeck, ativarDelegacao, decorarTexto, atualizarContadores
 };
 
 if(document.readyState === 'loading'){
-  document.addEventListener('DOMContentLoaded', () => { indexarAulas(); ativarDelegacao(document); atualizarContadores(); });
+  document.addEventListener('DOMContentLoaded', () => { indexarAulas(); ativarDelegacao(document); atualizarContadores(); garantirCaderno(atualizarContadores); });
 } else {
-  indexarAulas(); ativarDelegacao(document); atualizarContadores();
+  indexarAulas(); ativarDelegacao(document); atualizarContadores(); garantirCaderno(atualizarContadores);
 }
 })();

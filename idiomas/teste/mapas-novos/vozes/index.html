@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Melhorar a voz japonesa · Unirversos</title>
+<script src="../dados/voz-ja.js?v=1"></script>
+<style>
+  :root{ --bg:#FAFBF8; --ink:#3a2b38; --muted:#705f6c; --taupe:#a89080; --sage:#8fa98f; --terra:#c9735a; --rosa:#c23f5e; --nota:#E8EFE8; }
+  *{ box-sizing:border-box }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Zen Maru Gothic", system-ui, sans-serif }
+  main{ max-width:720px; margin:0 auto; padding:28px 18px 60px }
+  a.volta{ color:var(--muted); text-decoration:none; font-size:14px }
+  h1{ font-size:26px; margin:14px 0 6px }
+  h1::after{ content:""; display:block; width:56px; height:4px; border-radius:4px; background:var(--sage); margin-top:8px }
+  p.sub{ color:var(--muted); margin:0 0 22px }
+  .teste{ background:#fff; border-left:6px solid var(--rosa); border-radius:14px; padding:16px; margin-bottom:22px; box-shadow:0 2px 10px rgba(58,43,56,.06) }
+  .teste button{ font:inherit; font-weight:700; border:0; background:var(--rosa); color:#fff; border-radius:99px; padding:10px 18px; cursor:pointer }
+  .teste .qual{ margin-top:10px; font-size:14px; color:var(--muted) }
+  details{ background:#fff; border-left:6px solid var(--taupe); border-radius:14px; padding:14px 16px; margin:0 0 12px; box-shadow:0 2px 10px rgba(58,43,56,.05) }
+  details:nth-of-type(2){ border-left-color:var(--sage) }
+  details:nth-of-type(3){ border-left-color:var(--terra) }
+  summary{ font-weight:700; cursor:pointer; font-size:17px }
+  ol{ margin:10px 0 4px; padding-left:22px }
+  li{ margin:4px 0 }
+  .nota{ background:var(--nota); border-radius:12px; padding:12px 14px; font-size:14px; margin-top:20px }
+  b{ font-weight:700 }
+</style>
+</head>
+<body>
+<main>
+  <a class="volta" href="../trilha-home.html">← Voltar à trilha</a>
+  <h1>Melhorar a voz japonesa</h1>
+  <p class="sub">As aulas falam com a voz que já vem no seu aparelho. Baixando uma voz japonesa melhor (é grátis), a pronúncia fica bem mais natural.</p>
+
+  <div class="teste">
+    <button type="button" id="testar">🔊 Testar a voz agora</button>
+    <div class="qual" id="qual">Toque para ouvir: こんにちは。とうきょうに いきます。</div>
+  </div>
+
+  <details>
+    <summary>📱 iPhone e iPad</summary>
+    <ol>
+      <li>Abra <b>Ajustes</b> e busque por <b>Vozes</b> na barra de busca do topo.</li>
+      <li>O caminho é <b>Acessibilidade › Leitura e Fala › Vozes</b> (no iOS 17 e 18 o nome é <b>Conteúdo Falado</b>).</li>
+      <li>Toque em <b>Japonês</b> e baixe uma voz <b>Aprimorada</b> ou <b>Premium</b> (ícone de nuvem), por exemplo a Kyoko.</li>
+      <li>Volte aqui e toque em <b>Testar a voz</b>.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>🤖 Android (celular e tablet)</summary>
+    <ol>
+      <li>Abra <b>Configurações</b> e busque por <b>conversão de texto em voz</b> (ou <b>texto para fala</b>).</li>
+      <li>Em alguns aparelhos fica em <b>Sistema › Idiomas e entrada</b>; na Samsung, em <b>Gerenciamento geral</b>.</li>
+      <li>Escolha o mecanismo do <b>Google</b>, toque na engrenagem ⚙️ e em <b>Instalar dados de voz</b>.</li>
+      <li>Baixe <b>Japonês (日本語)</b>. Use as aulas no <b>Chrome</b>.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>💻 Computador (Windows e Mac)</summary>
+    <ol>
+      <li><b>Mais fácil:</b> abra as aulas no <b>Chrome</b> ou no <b>Edge</b>. Eles costumam trazer vozes japonesas boas, sem instalar nada (precisam de internet).</li>
+      <li><b>Windows:</b> Configurações › Hora e idioma › Fala › <b>Adicionar vozes</b> › Japonês.</li>
+      <li><b>Mac:</b> Ajustes do Sistema › Acessibilidade › Conteúdo Falado › Voz do sistema › <b>Gerenciar vozes</b> › Japonês (baixe a Kyoko Aprimorada).</li>
+      <li>Depois de instalar, feche e abra o navegador de novo.</li>
+    </ol>
+  </details>
+
+  <div class="nota">Os nomes dos menus mudam um pouco de um aparelho para outro. Se não achar, busque por <b>voz</b> nas configurações. Se o teste não falar nada, o aparelho ainda não tem voz japonesa instalada.</div>
+</main>
+<script>
+(function(){
+  var btn = document.getElementById('testar'), qual = document.getElementById('qual');
+  btn.onclick = function(){
+    if(!window.speechSynthesis){ qual.textContent = 'Este navegador não tem voz. Tente o Chrome, o Edge ou o Safari.'; return; }
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance('こんにちは。とうきょうに いきます。');
+    u.lang = 'ja-JP'; u.rate = 0.9;
+    var v = window.vozJa && window.vozJa();
+    if(v){ u.voice = v; qual.textContent = 'Voz usada: ' + v.name; }
+    else qual.textContent = 'Não achei voz japonesa neste aparelho. Siga os passos abaixo.';
+    speechSynthesis.speak(u);
+  };
+})();
+</script>
+</body>
+</html>
