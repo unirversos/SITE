@@ -99,7 +99,7 @@ export async function mostrarExercicios(box, email){
   let dados = null;
   try { const s = await getDoc(doc(db, 'atividades', email)); dados = s.exists() ? s.data() : null; }
   catch (e) { box.innerHTML = '<p class="mut peq">Não consegui ler os exercícios agora.</p>'; return; }
-  if (!dados) { box.innerHTML = '<p class="mut peq">Este aluno ainda não tem a Sala de Atividades liberada (aba 🔑 Permissões). Quando ele começar a responder, os resultados aparecem aqui.</p>'; return; }
+  if (!dados) { box.innerHTML = '<p class="mut peq">Este aluno ainda não tem a Sala de Atividades liberada (aba 🔑 Acessos: ligue “Gramática &amp; Atividades”). Quando ele começar a responder, os resultados aparecem aqui.</p>'; return; }
   const cat = await lerCatalogo();
   const ids = Object.keys(dados).filter(k => cat[k] && dados[k] && typeof dados[k] === 'object' && Object.keys(dados[k]).length);
   if (!ids.length) { box.innerHTML = '<p class="mut peq">A Sala de Atividades está liberada, mas o aluno ainda não respondeu nenhum exercício.</p>'; return; }

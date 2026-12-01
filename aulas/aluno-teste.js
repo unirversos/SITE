@@ -77,121 +77,23 @@ const planEmbed = u => { const t = tipoAqui(u), id = gid(u);
   if (t === 'slides') return `https://docs.google.com/presentation/d/${id}/preview`;
   return `https://drive.google.com/file/d/${id}/preview`; };
 const auEmbed = u => gid(u || '') ? `https://drive.google.com/file/d/${gid(u)}/preview` : '';
-/* bibliotecas e trilhas liberadas pela professora (campo permissoes em aulas/{email}) */
-const BIBS_ALUNO = [
-  { id:'mapas', ico:'🗺️', nome:'Trilha dos 12 Mapas', nomeEn:'12 Survival Maps', desc:'Roleplay, áudio e vocabulário por cenário.', url:'/idiomas/japones/', padrao:true },
+/* atividades e bibliotecas liberadas pela professora para este aluno (separado dos Mapas/Salão) */
+const ATIVS_AULA = [
   { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre', nomeEn:'Open Library', desc:'Curadoria de Hiragana, Katakana e materiais gratuitos.', url:'/idiomas/biblioteca/', padrao:true },
-  { id:'bibExcl', ico:'✨', nome:'Biblioteca Exclusiva', nomeEn:'Exclusive Library', desc:'PDFs, áudios e guias exclusivos da professora.', url:'/idiomas/teste/biblioteca-exclusiva/', padrao:false },
-  { id:'karaoke', ico:'🎤', nome:'Karaokê com Furigana', nomeEn:'Karaoke with Furigana', desc:'Treine leitura e escuta com músicas japonesas.', url:'/idiomas/planeta-utopia/salao/karaoke/', padrao:false }
+  { id:'bibExcl',  ico:'✨', nome:'Biblioteca Exclusiva', nomeEn:'Exclusive Library', desc:'PDFs, áudios e guias exclusivos da professora.', url:'/idiomas/teste/biblioteca-exclusiva/', padrao:false },
+  { id:'gramN2',   ico:'✦',  nome:'Gramática & Atividades', nomeEn:'Grammar & Activities', desc:'Exercícios de gramática liberados para o seu nível.', url:'/idiomas/atividades/', padrao:false }
 ];
 function blocoBibliotecas(a){
-  const itens = [];
-  const temBibExcl = (a && a.permissoes && a.permissoes.bibExcl) || (a && a.habilidades && (a.habilidades.avancado === 'open' || a.habilidades.avancado === 'done'));
-  if (temBibExcl) itens.push({ ico:'✨', nome: EN() ? 'Exclusive Library' : 'Biblioteca Exclusiva', desc: EN() ? 'Exclusive PDFs, audio and guides from your teacher.' : 'PDFs, áudios e guias exclusivos da professora.', url:'/idiomas/teste/biblioteca-exclusiva/' });
-  if (temAtiv) itens.push({ ico:'✦', nome: EN() ? 'Activities Room' : 'Sala de Atividades', desc: EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.', url:'/idiomas/atividades/' });
+  const p = a && a.permissoes ? a.permissoes : null;
+  const itens = ATIVS_AULA.filter(b => p ? !!p[b.id] : b.padrao);
+  if (temAtiv && !itens.some(x => x.id === 'gramN2')) {
+    itens.push({ id:'ativ', ico:'✦', nome: EN() ? 'Activities Room' : 'Sala de Atividades', desc: EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.', url:'/idiomas/atividades/' });
+  }
   if (!itens.length) return '';
-  return `<div class="bloco"><p class="eyebrow verde">✦ ${EN() ? 'Exclusive rooms unlocked' : 'Salas exclusivas liberadas'}</p>
-    <div class="bib-grid">${itens.map(b => `<a class="bib-c" href="${esc(b.url)}"><b>${b.ico} ${esc(b.nome)}</b><span>${esc(b.desc)}</span></a>`).join('')}</div></div>`;
+  return `<div class="bloco"><p class="eyebrow verde">📚 ${EN() ? 'Unlocked activities & libraries' : 'Atividades e bibliotecas liberadas'}</p>
+    <div class="bib-grid">${itens.map(b => `<a class="bib-c" href="${esc(b.url)}"><b>${b.ico} ${esc(EN() ? (b.nomeEn || b.nome) : b.nome)}</b><span>${esc(b.desc)}</span></a>`).join('')}</div></div>`;
 }
-
-/* Plano de desbloqueio de habilidades + envio leve anti-regressão para a professora */
-let resumoEnviadoAssinatura = '';
-function resumoEfetivo(){
-  const H = window.UniHabilidades;
-  if (!H) return null;
-  const remoto = aula && aula.resumo;
-  if (soLeitura && remoto) return remoto;
-  const local = H.coletarResumoLocal();
-  return H.mesclarResumos ? H.mesclarResumos(local, remoto) : local;
-}
-
-function pintaHabilidades(){
-  const box = $('hab-plano'), H = window.UniHabilidades;
-  if (!box || !H) return;
-  const en = EN();
-  const r = resumoEfetivo();
-  if (window.UniAtualizaCarteirinha && r) window.UniAtualizaCarteirinha(r);
-  const lista = H.avaliarHabilidades(r, aula && aula.habilidades, aula && aula.permissoes, L.lang);
-  const abertas = lista.filter(h => h.estado !== 'locked').length;
-  const dom = lista.filter(h => h.estado === 'done').length;
-  const ch = $('cart-habs'); if (ch) ch.textContent = `${abertas}/${lista.length}`;
-  const hr = $('hab-resumo'); if (hr) hr.textContent = en
-    ? `${abertas} of ${lista.length} skills unlocked · ${dom} mastered`
-    : `${abertas} de ${lista.length} habilidades liberadas · ${dom} dominada(s)`;
-  if (!soLeitura && H.detectarNovidades) {
-    const novas = H.detectarNovidades(lista);
-    const cel = $('hab-celebracao');
-    if (cel && novas.length) {
-      const msg = novas.map(n => {
-        const nm = en ? (n.h.nomeEn || n.h.nome) : n.h.nome;
-        return n.tipo === 'done'
-          ? (en ? `🏆 Skill mastered: ${n.h.num} · ${nm}!` : `🏆 Habilidade dominada: ${n.h.num} · ${nm}!`)
-          : (en ? `🎉 New skill unlocked: ${n.h.num} · ${nm}!` : `🎉 Nova habilidade liberada: ${n.h.num} · ${nm}!`);
-      }).join(' ');
-      cel.innerHTML = `<span>${esc(msg)}</span><button type="button" class="mini-b" id="cel-x" style="min-height:30px;padding:2px 10px">OK ✓</button>`;
-      cel.hidden = false;
-      $('cel-x').onclick = () => { cel.hidden = true; };
-    }
-  }
-  const ST_TXT = { open: en ? 'Unlocked' : '✨ Liberada', done: en ? 'Mastered ✓' : '✓ Dominada', locked: en ? 'Next stage' : '🔒 Próxima etapa' };
-  box.innerHTML = lista.map(h => `
-    <article class="hab-card ${h.estado}">
-      <div class="hab-main">
-        <div class="hab-head">
-          <span class="hab-num">${h.num}</span>
-          <strong style="font-size:15.5px">${h.ico} ${esc(en ? (h.nomeEn || h.nome) : h.nome)}</strong>
-          <span class="hab-st ${h.estado}">${ST_TXT[h.estado]}</span>
-        </div>
-        <p class="mut peq" style="margin:0">${esc(en ? (h.descEn || h.desc) : h.desc)}</p>
-        <div class="linha" style="gap:10px">
-          <div class="hab-bar" style="flex:1" aria-hidden="true"><i style="width:${h.pct}%"></i></div>
-          <span class="mut" style="font-size:12px">${esc(h.motivo)}</span>
-        </div>
-      </div>
-      <div class="linha" style="gap:6px">
-        ${h.estado !== 'locked' && h.url2 ? `<a class="mini-b" href="${esc(h.url2)}" style="min-height:34px;padding:4px 12px">${esc(en ? (h.label2En || h.label2) : h.label2)}</a>` : ''}
-        ${h.estado !== 'locked' ? `<a class="mini-b pri" href="${esc(h.url)}" style="min-height:34px;padding:4px 14px">${en ? 'Practice →' : 'Praticar →'}</a>` : ''}
-      </div>
-    </article>`).join('');
-
-  /* Matriz compacta dos 12 Mapas e Medalhas em selos leves */
-  const mz = $('mz-aluno');
-  if (mz && H.renderMatrizHtml) mz.innerHTML = H.renderMatrizHtml(r.mapasBits, !soLeitura);
-  const mg = $('med-grid');
-  if (mg && H.avaliarMedalhas) {
-    mg.innerHTML = H.avaliarMedalhas(r, L.lang).map(m => `
-      <span class="med-c ${m.ok ? 'ok' : 'off'}" title="${esc(m.desc)}">
-        <span class="med-ic" aria-hidden="true">${m.emo}</span>
-        <b>${esc(m.nome)}</b>
-      </span>`).join('');
-  }
-}
-
-async function enviaResumo(manual){
-  const H = window.UniHabilidades;
-  if (!H || !aula || !meuEmail || soLeitura) return;
-  const merged = resumoEfetivo();
-  const sig = H.assinaturaResumo(merged);
-  const remoto = aula.resumo || null;
-  if (!manual && (sig === resumoEnviadoAssinatura || (H.ehMaisRico && !H.ehMaisRico(merged, remoto)))) return;
-  const st = $('st-sync-prof');
-  if (manual && st) st.textContent = EN() ? 'Sending progress to teacher…' : 'Enviando evolução para a professora…';
-  try {
-    const payload = Object.assign({}, merged, { sig, atualizadoEm: new Date().toISOString() });
-    await grava({ resumo: payload });
-    aula.resumo = payload;
-    resumoEnviadoAssinatura = sig;
-    if (manual && st) st.textContent = EN() ? 'Progress sent to teacher ✓' : 'Evolução enviada para a professora ✓';
-  } catch (e) {
-    console.warn('resumo', e);
-    if (manual && st) st.textContent = (e && e.code === 'permission-denied')
-      ? (EN() ? 'Progress sync still needs to be enabled in Firebase rules (resumo field). Let your teacher know.' : 'O envio de evolução ainda precisa ser liberado nas regras do Firebase (campo resumo). Avise a professora.')
-      : (EN() ? 'Could not send right now.' : 'Não consegui enviar agora.');
-  }
-}
-if ($('btn-sync-prof')) $('btn-sync-prof').onclick = () => enviaResumo(true);
-document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(() => { if (aula) pinta(); pintaHabilidades(); }, 25)));
-pintaHabilidades();
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(() => { if (aula) pinta(); }, 25)));
 function cardMat(m){
   const i = m.cat && CAT.find(x => x.id === m.cat), fez = (aula.feitos || []).includes(m.url);
   const podeVisor = ehPlan(m.url), tp = tipo(m.url), n = tagNovo(novos.itens.has(idItem(m)));
@@ -280,7 +182,14 @@ function pinta(){
   const a = aula, prox = proximas(a, 5), agora = Date.now(), p = prox[0], feita = !!a.tarefa && a.tarefaFeita === a.tarefa;
   /* cartão principal: próxima aula, entrar, gravação, recado e tarefa */
   let c = '';
-  if (!p) c = `<p class="eyebrow">${t('aulaPart')}</p><h2>${t('semAula')}</h2><p class="mut">${t('semAulaDesc')}</p>`;
+  const hojeIso = new Date(agora - 3 * 3600e3).toISOString().slice(0, 10);
+  const emRecesso = a.recesso && a.recesso.volta && hojeIso >= (a.recesso.inicio || '') && hojeIso < a.recesso.volta;
+  if (emRecesso) {
+    const dtVolta = new Date(a.recesso.volta + 'T12:00:00-03:00').toLocaleDateString(L.loc, { weekday: 'long', day: 'numeric', month: 'long' });
+    c = `<p class="eyebrow verde">🏖️ ${EN() ? 'Classes on break' : 'Aulas em recesso'}</p>`
+      + `<h2 class="cap">${EN() ? 'Back on ' : 'Voltamos em '}${esc(dtVolta)}</h2>`
+      + (a.recesso.msg ? `<p class="pre">${comLinks(a.recesso.msg)}</p>` : '');
+  } else if (!p) c = `<p class="eyebrow">${t('aulaPart')}</p><h2>${t('semAula')}</h2><p class="mut">${t('semAulaDesc')}</p>`;
   else {
     const abertaAgora = agora >= p.ini - ANTES && agora < p.fim, agoraMesmo = agora >= p.ini;
     c = `<p class="eyebrow">${t('aulaPart')} · ${agoraMesmo ? t('agora') : t('proxima')}</p><h2 class="cap">${esc(quando(p.ini))}</h2>`
@@ -375,9 +284,10 @@ onAuthStateChanged(auth, async u => {
       if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<p class="mut peq" style="padding:2px 0;border-left:3px solid var(--line);padding-left:10px">${t('semCadastro', { e: esc(meuEmail) })}</p>`; return; }
       const nova = s.data();
       if (!aula) calculaNovos(nova); else marcaMudancas(aula, nova);
-      const primeira = !aula; aula = nova; pinta(); pintaHabilidades();
-      /* só manda o avatar e o resumo uma vez ao abrir (se mudou): evita qualquer loop de gravação */
-      if (primeira) { mandaAvatar(); enviaResumo(false); }
+      const primeira = !aula; aula = nova; pinta();
+      const nvEl = $('cart-nivel-aula');
+      if (nvEl && nova && nova.nivelProf) { nvEl.innerHTML = `<b>${esc(nova.nivelProf)}</b>`; nvEl.hidden = false; }
+      if (primeira) mandaAvatar();
       if (!temAtiv) getDoc(doc(db, 'atividades', meuEmail)).then(x => { if (x.exists()) { temAtiv = true; if (aula) pinta(); } }).catch(() => {});
     }, e => { console.warn(e); if (!aula) area.innerHTML = `<section class="cx"><p class="eyebrow">${t('aulaPart')}</p><p class="mut peq">${t(e && e.code === 'permission-denied' ? 'semPermissao' : 'erroAulas')}</p></section>`; });
   } catch (e) { console.warn(e); area.innerHTML = ''; }

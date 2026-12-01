@@ -231,7 +231,7 @@ a.mz-item:hover{color:var(--pink-deep)}
 </style>
 </head>
 <body>
-<div class="teste-faixa">🅑 Versão Claude · teste · só as aulas particulares</div>
+<div class="teste-faixa">🅑 Versão juntada (Antigravity + Claude) · teste</div>
 <div class="wrap" style="display:flex;flex-direction:column;gap:18px">
   <nav class="nav">
     <a href="/" class="logo">UNI<span>R</span>VERSOS</a>
@@ -246,7 +246,7 @@ a.mz-item:hover{color:var(--pink-deep)}
   </nav>
 
   <!-- TOPO MINIMALISTA COM AVATAR DA CARTEIRINHA -->
-  <header class="cart-wrap" aria-label="Carteirinha de aventureiro">
+  <header class="cart-wrap" aria-label="Perfil do aluno">
     <div class="cart-body">
       <a class="cart-photo" id="av" href="/idiomas/avatar/" aria-label="Avatar da Carteirinha"></a>
       <div class="cart-info">
@@ -255,10 +255,11 @@ a.mz-item:hover{color:var(--pink-deep)}
           <span class="cart-kata" id="cart-kata" hidden></span>
         </div>
         <p class="nv" id="nivel" hidden></p>
+        <div class="cart-stats">
+          <span id="cart-nivel-aula" hidden><b>Iniciante</b></span>
+          <a class="link-sutil" href="/idiomas/avatar/" data-ut="editarCart">🎫 Carteirinha →</a>
+        </div>
       </div>
-    </div>
-    <div class="cart-foot">
-      <a class="link-sutil" href="/idiomas/avatar/" data-ut="editarCart">✏️ Editar avatar →</a>
       <div class="perfil-a">
         <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true">PT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
         <button type="button" class="sair-topo" id="sair-topo" data-i="sair">sair</button>
@@ -267,22 +268,28 @@ a.mz-item:hover{color:var(--pink-deep)}
   </header>
 
   <a class="prof-card" id="prof-card" href="/aulas/professora/teste/" hidden>
-    <span><span class="eyebrow">área da professora</span><b>Seus alunos, horários e materiais</b></span>
+    <span><span class="eyebrow">área da professora</span><b>Seus alunos, horários, níveis e desafios</b></span>
     <span class="prof-go">Abrir →</span>
   </a>
 
-  <!-- FOCO DE HOJE: AULA PARTICULAR, RECADO, TAREFA E LIÇÕES -->
-  <div id="area" class="aulas" aria-live="polite"></div>
+  <!-- 2 ABAS LIMPAS: AULAS PARTICULARES | CADERNO -->
+  <nav class="u-tabs" role="tablist" aria-label="Seções do aluno">
+    <button type="button" class="u-tab on" data-utab="aulas" role="tab" aria-selected="true" data-ut="tabAulas">📚 Minhas Aulas</button>
+    <button type="button" class="u-tab" data-utab="caderno" role="tab" aria-selected="false" data-ut="tabCad">📒 Caderno</button>
+  </nav>
 
-  <p class="mut peq" style="margin:0;text-align:right"><a class="link-sutil" href="/idiomas/japones/">🗺️ Ir para a trilha de japonês →</a></p>
-  <div id="continuar" hidden><h2 id="h-cont"></h2><p id="cont-desc"></p><div class="barra"><i id="cont-barra"></i></div><p id="cont-num"></p><a id="cont-btn" href="/idiomas/japones/"></a></div>
+  <div class="u-pane" id="pane-aulas" data-upane="aulas">
+    <div id="area" class="aulas" aria-live="polite"></div>
+    <div id="continuar" hidden>
+      <h2 id="h-cont"></h2><p id="cont-desc"></p><div class="barra"><i id="cont-barra"></i></div><p id="cont-num"></p><a id="cont-btn" href="/idiomas/japones/"></a>
+    </div>
+  </div>
 
-  <section class="cx" id="caderno" aria-labelledby="h-cad">
+  <section class="cx u-pane" id="caderno" data-upane="caderno" aria-labelledby="h-cad" hidden>
     <p class="eyebrow verde" id="h-cad" data-i="caderno">caderno</p>
     <div class="cad-lista" id="cad-lista"></div>
     <div class="linha" style="margin-top:auto"><a class="btn" href="/idiomas/caderno/?nova=1" data-i="cadNova">+ Nova anotação</a><a class="cad-abrir" href="/idiomas/caderno/" data-i="cadAbrir">Abrir caderno →</a></div>
   </section>
-
 
   <section class="cx" aria-labelledby="h-conta">
     <p class="eyebrow" id="h-conta" data-i="conta">sua conta</p>
@@ -311,44 +318,30 @@ a.mz-item:hover{color:var(--pink-deep)}
     };
   });
 
-  /* Tradução leve PT / EN dos novos rótulos */
   var UI_TX = {
-    pt: { mapas:'mapas', habs:'habilidades', editarCart:'✏️ Editar avatar →', tabHabs:'🌱 Habilidades & Exercícios', tabCad:'📒 Caderno', tabEv:'📊 Evolução', planoEyebrow:'plano de desbloqueio', planoTit:'🌱 Suas habilidades na jornada', mzSum:'🗺️ Ver matriz dos 12 Mapas (💧 Água · 🔥 Fogo · 🌱 Terra · 🌬️ Ar)', evEyebrow:'salão unirversos · evolução', evTit:'📊 Tempo & desempenho na jornada', btnSync:'☁️ Enviar evolução p/ professora', medTit:'🏆 conquistas' },
-    en: { mapas:'maps', habs:'skills', editarCart:'✏️ Edit avatar →', tabHabs:'🌱 Skills & Exercises', tabCad:'📒 Notebook', tabEv:'📊 Progress', planoEyebrow:'skill unlock plan', planoTit:'🌱 Your skills on the journey', mzSum:'🗺️ View 12 Maps matrix (💧 Water · 🔥 Fire · 🌱 Earth · 🌬️ Air)', evEyebrow:'unirversos hall · progress', evTit:'📊 Time & performance on the journey', btnSync:'☁️ Send progress to teacher', medTit:'🏆 badges' }
+    pt: { editarCart:'🎫 Carteirinha →', tabAulas:'📚 Minhas Aulas', tabCad:'📒 Caderno' },
+    en: { editarCart:'🎫 Adventurer Card →', tabAulas:'📚 My Classes', tabCad:'📒 Notebook' }
   };
   function aplicaUiLang(){
     var lang = (window.UniL && window.UniL.lang === 'en') ? 'en' : 'pt';
     var d = UI_TX[lang];
     document.querySelectorAll('[data-ut]').forEach(function(el){ if(d[el.dataset.ut]) el.textContent = d[el.dataset.ut]; });
   }
-
-  /* Hidrata dados extras da Carteirinha oficial (katakana, XP, streak, mapas) */
-  function atualizaCarteirinha(resumoExt){
+  function atualizaCarteirinha(){
     var A = window.UtopiaAvatar, a = A && A.load ? A.load() : null;
-    var H = window.UniHabilidades;
-    var en = window.UniL && window.UniL.lang === 'en';
     if(a && a.profile && a.profile.kata){
       var k = document.getElementById('cart-kata');
       if(k){ k.textContent = a.profile.kata; k.hidden = false; }
     }
-    if(H){
-      var r = resumoExt || H.coletarResumoLocal();
-      var lv = document.getElementById('cart-lv-badge'); if(lv) lv.textContent = (en ? 'Level ' : 'Nível ') + (r.nivel || 1);
-      var xp = document.getElementById('cart-xp-txt'); if(xp) xp.textContent = (r.xp || 0) + ' XP';
-      var sk = document.getElementById('cart-streak'); if(sk) sk.textContent = (r.streak || 1) + (en ? ((r.streak || 1) === 1 ? ' day' : ' days') : ((r.streak || 1) === 1 ? ' dia' : ' dias'));
-      var bar = document.getElementById('cart-xp-bar'); if(bar) bar.style.width = Math.min(100, ((r.xp || 0) % 100) || (r.xp ? 100 : 8)) + '%';
-      var mp = document.getElementById('cart-mapas'); if(mp) mp.textContent = (r.mapasFeitos || 0) + '/' + (r.mapasTotal || 12);
-    }
     aplicaUiLang();
   }
-  window.UniAtualizaCarteirinha = atualizaCarteirinha;
   atualizaCarteirinha();
-  document.addEventListener('uni-progresso', function(){ atualizaCarteirinha(); });
-  document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(function(){ atualizaCarteirinha(); }, 20); }); });
+  document.addEventListener('uni-progresso', atualizaCarteirinha);
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(aplicaUiLang, 20); }); });
 })();
 </script>
 <script src="/idiomas/dados/cursos-gratis.js?v=1"></script>
-<script type="module" src="/aulas/aluno-teste.js?v=14"></script>
+<script type="module" src="/aulas/aluno-teste.js?v=15"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 </body>
 </html>
