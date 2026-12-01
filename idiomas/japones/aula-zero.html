@@ -2,7 +2,6 @@
 <html lang="pt-BR" data-login="obrigatorio">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex">
 <script type="module" src="/idiomas/dados/conta.js?v=6"></script>
 <script src="dados/voz-ja.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -667,10 +666,10 @@ function renderTerra(){
       <button type="button" class="btn small ghost" id="btnBackAr">← Apoio</button>
       <div class="dock-foot-g">
         ${S.salvo
-          ? `<a href="trilha-home.html" class="btn small">🗺️ Ver Trilha</a>
+          ? `<a href="./" class="btn small">🗺️ Ver Trilha</a>
              <a href="mapa-aula.html?m=aeroporto" class="btn pri">✈️ Entrar no Mapa 01 · Aeroporto →</a>`
           : `<button type="button" class="btn small ghost" id="btnSairSemSalvar">Continuar sem salvar →</button>
-             <a href="trilha-home.html" class="btn small ghost">🗺️ Trilha</a>`}
+             <a href="./" class="btn small ghost">🗺️ Trilha</a>`}
       </div>
     </div>
   `;
