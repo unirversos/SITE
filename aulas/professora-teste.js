@@ -4,6 +4,7 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, DIAS, chave, ymd } from "/aulas/aulas-comum.js?v=2";
+import { mostrarExercicios } from "/aulas/resultados-teste.js?v=1";
 
 const $ = id => document.getElementById(id), area = $('area');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -245,6 +246,7 @@ async function ficha(a){
     <div class="f-tabs" role="tablist">
       <button type="button" class="f-tab on" data-ftab="agenda">📅 Agenda &amp; Pós-Aula</button>
       <button type="button" class="f-tab" data-ftab="licoes">📚 Lições &amp; Materiais</button>
+      ${editando ? '<button type="button" class="f-tab" data-ftab="exerc">📊 Exercícios</button>' : ''}
       <button type="button" class="f-tab" data-ftab="perms">🔑 Permissões</button>
       <button type="button" class="f-tab" data-ftab="notas">📒 Caderno &amp; Notas</button>
     </div>
@@ -280,6 +282,8 @@ async function ficha(a){
       <fieldset><legend>Gravações <span class="mut">(link do Drive ou YouTube; só para aulas que o aluno pediu)</span></legend><div id="gs">${(a.gravacoes || []).map(linhaGrav).join('')}</div><button type="button" class="mini" data-add="g">+ gravação</button></fieldset>
     </div>
 
+    ${editando ? '<div class="f-pane" data-fpane="exerc" hidden><div id="rs-box"></div></div>' : ''}
+
     <div class="f-pane" data-fpane="perms" hidden>
       <fieldset><legend>🔑 Bibliotecas e trilhas visíveis para este aluno</legend>
         <div class="perm-list">${PERM_BIBS.map(b => `<label class="perm-row${perms[b.id] ? ' on' : ''}"><span><b>${b.ico} ${b.nome}</b><br><span class="mut peq">${b.desc}</span></span><input type="checkbox" class="perm-ck" data-perm="${b.id}" ${perms[b.id] ? 'checked' : ''}></label>`).join('')}</div>
@@ -300,6 +304,7 @@ async function ficha(a){
       f.querySelectorAll('.f-tab').forEach(x => x.classList.toggle('on', x === b));
       f.querySelectorAll('.f-pane').forEach(p => { p.hidden = p.dataset.fpane !== t; });
       if ($('cad-al')) $('cad-al').hidden = t !== 'notas';
+      if (t === 'exerc' && editando && !$('rs-box').dataset.ok) { $('rs-box').dataset.ok = '1'; mostrarExercicios($('rs-box'), editando); }
     };
   });
   f.querySelectorAll('.perm-ck').forEach(ck => {
