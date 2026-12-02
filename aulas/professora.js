@@ -4,7 +4,7 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, DIAS, chave, ymd } from "/aulas/aulas-comum.js?v=2";
-import { mostrarExercicios } from "/aulas/resultados.js?v=1";
+import { mostrarExercicios } from "/aulas/resultados.js?v=2";
 
 const $ = id => document.getElementById(id), area = $('area');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -192,8 +192,7 @@ function lista(){
   const NIVEIS = ['Iniciante', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'Conversação'];
   const CHIPS_ATIV = [
     { id:'bibLivre', lbl:'📚 Biblioteca Livre', padrao:true },
-    { id:'bibExcl',  lbl:'✨ Biblioteca Exclusiva', padrao:false },
-    { id:'gramN2',   lbl:'✦ Gramática & Atividades', padrao:false }
+    { id:'gramN2',   lbl:'✦ Biblioteca Unirversos', padrao:false }
   ];
   const ativLigada = (a, c) => {
     const p = a.permissoes || null;
@@ -294,7 +293,7 @@ function lista(){
     try {
       await updateDoc(doc(db, 'aulas', id), { nivelProf, missaoViagem, permissoes, atualizado: new Date().toISOString() });
       a.nivelProf = nivelProf; a.missaoViagem = missaoViagem; a.permissoes = permissoes;
-      if (permissoes.gramN2 && !(await liberaAtiv(id))) { if (st) st.textContent = 'Salvo, mas a Sala de Atividades não liberou'; return; }
+      if (permissoes.gramN2 && !(await liberaAtiv(id))) { if (st) st.textContent = 'Salvo, mas a Biblioteca Unirversos não liberou'; return; }
       if (st) { st.textContent = 'Salvo ✓'; setTimeout(() => { if (st.textContent === 'Salvo ✓') st.textContent = ''; }, 2400); }
     } catch (e) {
       console.warn(e);
@@ -491,13 +490,12 @@ async function liberaAtivFicha(email){
 
 const PERM_BIBS = [
   { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre', desc:'Curadoria de Hiragana, Katakana e materiais gratuitos.', padrao:true },
-  { id:'bibExcl',  ico:'✨', nome:'Biblioteca Exclusiva', desc:'PDFs, áudios e guias exclusivos da professora.', padrao:false },
-  { id:'gramN2',   ico:'✦',  nome:'Gramática & Atividades', desc:'Exercícios de gramática liberados para o nível do aluno.', padrao:false }
+  { id:'gramN2',   ico:'✦',  nome:'Biblioteca Unirversos', desc:'Atividades exclusivas da sensei (Sala de atividades), de N5 a N1.', padrao:false }
 ];
 
 async function ficha(a){
   editando = a ? a.id : null; feitosAtual = (a && a.feitos) || []; a = a || { ativo: true, dur: 60, horarios: [], avulsas: [], pular: [], material: [] };
-  const perms = Object.assign({ bibLivre: true, bibExcl: false, gramN2: false }, a.permissoes || {});
+  const perms = Object.assign({ bibLivre: true, gramN2: false }, a.permissoes || {});
   let notas = '';
   if (editando) { try { const n = await getDoc(doc(db, 'aulas_notas', editando)); if (n.exists()) notas = n.data().texto || ''; } catch (e) {} }
   area.innerHTML = `<button type="button" class="voltar" id="voltar">← Todos os alunos</button>
@@ -626,7 +624,7 @@ async function ficha(a){
       if (i >= 0) alunos[i] = novo; else alunos.push(novo); a = novo;
       alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
       editando = email; st.textContent = 'Salvo ✓';
-      if (permissoes.gramN2 && !(await liberaAtivFicha(email))) st.textContent = 'Salvo, mas a Sala de Atividades não liberou';
+      if (permissoes.gramN2 && !(await liberaAtivFicha(email))) st.textContent = 'Salvo, mas a Biblioteca Unirversos não liberou';
       else if (permissoes.gramN2) atividadesDoAluno(email);
     } catch (x) { console.warn(x); st.textContent = 'Não consegui salvar. Confira a internet e tente de novo.'; }
   };

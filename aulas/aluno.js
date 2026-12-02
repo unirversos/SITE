@@ -80,14 +80,13 @@ const auEmbed = u => gid(u || '') ? `https://drive.google.com/file/d/${gid(u)}/p
 /* atividades e bibliotecas liberadas pela professora para este aluno (separado dos Mapas/Salão) */
 const ATIVS_AULA = [
   { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre', nomeEn:'Open Library', desc:'Curadoria de Hiragana, Katakana e materiais gratuitos.', url:'/idiomas/biblioteca/', padrao:true },
-  { id:'bibExcl',  ico:'✨', nome:'Biblioteca Exclusiva', nomeEn:'Exclusive Library', desc:'PDFs, áudios e guias exclusivos da professora.', url:'/idiomas/teste/biblioteca-exclusiva/', padrao:false },
-  { id:'gramN2',   ico:'✦',  nome:'Gramática & Atividades', nomeEn:'Grammar & Activities', desc:'Exercícios de gramática liberados para o seu nível.', url:'/idiomas/atividades/', padrao:false }
+  { id:'gramN2',   ico:'✦',  nome:'Biblioteca Unirversos', nomeEn:'Unirversos Library', desc:'Atividades exclusivas da sensei, de N5 a N1.', url:'/idiomas/atividades/', padrao:false }
 ];
 function blocoBibliotecas(a){
   const p = a && a.permissoes ? a.permissoes : null;
   const itens = ATIVS_AULA.filter(b => p ? !!p[b.id] : b.padrao);
   if (temAtiv && !itens.some(x => x.id === 'gramN2')) {
-    itens.push({ id:'ativ', ico:'✦', nome: EN() ? 'Activities Room' : 'Sala de Atividades', desc: EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.', url:'/idiomas/atividades/' });
+    itens.push(ATIVS_AULA[1]);
   }
   if (!itens.length) return '';
   return `<div class="bloco"><p class="eyebrow verde">📚 ${EN() ? 'Unlocked activities & libraries' : 'Atividades e bibliotecas liberadas'}</p>

@@ -1,4 +1,4 @@
-/* Unirversos · Biblioteca exclusiva — material da professora, só para alunos liberados.
+/* Unirversos · Biblioteca Unirversos — materiais da sensei (Drive), abaixo das atividades. Só para alunos liberados.
    Acesso: quem tem o documento atividades/{e-mail} (a professora libera na ficha) ou é professora.
    A lista de materiais fica no Firestore (biblioteca/exclusiva), não num arquivo do site: o repositório é público. */
 import { auth, db } from "/idiomas/dados/conta.js?v=6";
@@ -10,10 +10,6 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NIVEIS = ['N5 · Começando', 'N4', 'N3', 'N2', 'N1', 'Geral'];
 
-/* atividades interativas do próprio site (só o título é público; o conteúdo pede liberação) */
-const ATIVIDADES = [
-  { t: 'Gramática N2 · 8 semanas', d: '104 estruturas, flashcards e correção da professora', emo: '✦', c: 'var(--gold-s)', url: '/idiomas/teste/galeria/' }
-];
 
 /* tipo de arquivo pelo link */
 const gid = u => (u.match(/\/d\/([\w-]+)/) || [])[1];
@@ -40,13 +36,13 @@ function tile(i, k){
   return `<${tagName} class="t${lock ? ' lock' : ''}" ${tagName === 'button' ? 'type="button" ' : ''}${attrs}>${tag ? `<span class="tag">${tag}</span>` : ''}<span class="ic" style="--c:${cor}" aria-hidden="true">${emo}</span><span class="n">${esc(i.t)}</span>${i.d || i.nota ? `<span class="d">${esc(i.d || i.nota)}</span>` : ''}</${tagName}>`;
 }
 function pinta(){
-  let h = `<section class="sec"><div class="sec-h"><b>✦ Atividades Unirversos</b><span>interativas, com o seu progresso</span></div><div class="g">${ATIVIDADES.map(a => tile(a)).join('')}</div></section>`;
+  let h;
   if (liberado || souProf) {
     const grupos = NIVEIS.map(n => [n, itens.map((x, k) => [x, k]).filter(([x]) => (x.nivel || 'Geral') === n)]).filter(([, l]) => l.length);
-    h += grupos.length ? grupos.map(([n, l]) => `<section class="sec"><div class="sec-h"><b>${esc(n)}</b><span>${l.length} ${l.length > 1 ? 'materiais' : 'material'}</span></div><div class="g">${l.map(([x, k]) => tile(x, k)).join('')}</div></section>`).join('')
-      : `<section class="sec"><div class="sec-h"><b>Materiais</b></div><p class="vazio">${souProf ? 'Ainda não tem material aqui. Adicione no quadro "Adicionar material", logo abaixo.' : 'Em breve a sensei coloca materiais aqui.'}</p></section>`;
-  } else h += `<section class="sec"><div class="sec-h"><b>Materiais da sensei</b><span>PDFs, áudios e planilhas</span></div><p class="vazio">🔒 Os materiais aparecem aqui quando a professora liberar o seu acesso.</p></section>`;
-  $('conteudo').innerHTML = h;
+    h = grupos.length ? grupos.map(([n, l], gi) => `<section class="sec"><div class="sec-h"><b>${esc(n)}</b><span>${l.length} ${l.length > 1 ? 'materiais' : 'material'}</span></div><div class="g">${l.map(([x, k]) => tile(x, k)).join('')}</div></section>`).join('')
+      : `<section class="sec"><div class="sec-h"><b>📂 Materiais da sensei</b><span>PDFs, áudios e planilhas</span></div><p class="vazio">${souProf ? 'Ainda não tem material aqui. Adicione no quadro "Adicionar material", logo abaixo.' : 'Em breve a sensei coloca materiais aqui.'}</p></section>`;
+  } else h = `<section class="sec"><div class="sec-h"><b>📂 Materiais da sensei</b><span>PDFs, áudios e planilhas</span></div><p class="vazio">🔒 Os materiais aparecem aqui quando a professora liberar o seu acesso.</p></section>`;
+  $('conteudo').innerHTML = (liberado || souProf) && itens.length ? `<h2 class="mat-t">📂 Materiais da sensei <span>PDFs, áudios e planilhas</span></h2>${h}` : h;
   $('conteudo').querySelectorAll('[data-abre]').forEach(b => b.onclick = () => abre(Number(b.dataset.abre)));
 }
 
@@ -87,7 +83,7 @@ function edicao(){
     if ($('ed-o').value.trim()) novo.nota = $('ed-o').value.trim();
     await salva(itens.concat(novo), $('ed-st'));
   };
-  $('edicao').querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { const k = Number(b.dataset.tira); if (confirm('Tirar "' + itens[k].t + '" da biblioteca?')) salva(itens.filter((_, i) => i !== k), $('ed-st')); });
+  $('edicao').querySelectorAll('[data-tira]').forEach(b => b.onclick = () => { const k = Number(b.dataset.tira); if (confirm('Tirar "' + itens[k].t + '" dos materiais?')) salva(itens.filter((_, i) => i !== k), $('ed-st')); });
 }
 async function salva(lista, st){
   if (st) st.textContent = 'Salvando…';
@@ -100,8 +96,5 @@ onAuthStateChanged(auth, async u => {
   const eu = (u.email || '').toLowerCase(); souProf = PROFS.includes(eu);
   try { liberado = souProf || (await getDoc(doc(db, 'atividades', eu))).exists(); } catch (e) { liberado = souProf; }
   if (liberado) { try { const s = await getDoc(doc(db, 'biblioteca', 'exclusiva')); itens = (s.exists() && s.data().itens) || []; } catch (e) { console.warn(e); } }
-  $('selo').hidden = false;
-  $('selo').textContent = souProf ? '✦ Você está como professora' : liberado ? '✦ Acesso liberado' : '🔒 Acesso exclusivo para alunos';
-  $('trava').innerHTML = liberado || souProf ? '' : '<div class="trava"><b>Esta biblioteca é dos alunos da Aline.</b>Peça acesso à sua professora. Ainda não é aluno? <a href="/idiomas/#planeta-utopia" style="color:var(--pink-d)">Veja as vagas abertas</a>.</div>';
   pinta(); edicao();
 });
