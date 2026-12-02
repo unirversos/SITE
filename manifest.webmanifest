@@ -1,9 +1,9 @@
 {
   "name": "Unirversos",
   "short_name": "Unirversos",
-  "description": "Idiomas, Travessia e o calendário da viagem ao Japão.",
+  "description": "Idiomas, Travessia e o Japão.",
   "lang": "pt-BR",
-  "start_url": "/travessia/calendario/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fdf6f4",
