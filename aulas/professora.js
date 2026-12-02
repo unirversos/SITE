@@ -4,6 +4,7 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, DIAS, chave, ymd } from "/aulas/aulas-comum.js?v=2";
+import { mostrarExercicios } from "/aulas/resultados.js?v=1";
 
 const $ = id => document.getElementById(id), area = $('area');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -62,19 +63,285 @@ function ligaHoje(){
   timerHoje = setTimeout(() => { const b = area.querySelector('.hoje'); if (b && !editando) { b.outerHTML = blocoHoje(); ligaHoje(); } }, 30e3);
 }
 
+/* gera array de datas YYYY-MM-DD entre inicio (inclusivo) e volta (exclusivo) */
+function datasIntervalo(iniStr, voltaStr){
+  const out = [];
+  if (!iniStr || !voltaStr || iniStr >= voltaStr) return out;
+  const cur = new Date(iniStr + 'T12:00:00Z'), fim = new Date(voltaStr + 'T12:00:00Z');
+  for (let i = 0; i < 180 && cur < fim; i++) {
+    out.push(cur.toISOString().slice(0, 10));
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return out;
+}
+function fmtDataBR(ymdStr){
+  if (!ymdStr) return '';
+  const [y, m, d] = ymdStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* Modal rápido: Recesso / Férias coletivas (desativa aulas num período e programa a volta) */
+function abrirRecesso(){
+  fechaPicker();
+  const ativos = alunos.filter(x => x.ativo !== false);
+  const existente = ativos.find(x => x.recesso && x.recesso.volta)?.recesso || null;
+  const hojeYmd = ymd(new Date());
+  const anoProx = new Date().getFullYear() + 1;
+  const iniDef = (existente && existente.inicio) || '';
+  const voltaDef = (existente && existente.volta) || '';
+  const msgDef = (existente && existente.msg) || 'Estamos em recesso! As aulas particulares voltam na data programada 🌸';
+
+  const d = document.createElement('div'); d.className = 'picker'; d.id = 'picker'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Recesso e férias coletivas');
+  d.innerHTML = `<div class="pk-box">
+    <div class="topo"><h2>🏖️ Recesso / Férias para todos</h2><button type="button" class="x" id="pk-x" aria-label="Fechar">×</button></div>
+    <p class="mut peq">Pausa as aulas particulares de todos os <b>${ativos.length} alunos ativos</b> no período escolhido e já deixa a volta programada automaticamente (sem apagar horários fixos).</p>
+    <div class="dois">
+      <div><label for="rc-ini">Pausar aulas a partir de</label><input type="date" id="rc-ini" value="${esc(iniDef)}"></div>
+      <div><label for="rc-volta">Volta das aulas em</label><input type="date" id="rc-volta" value="${esc(voltaDef)}"></div>
+    </div>
+    <div><label for="rc-msg">Aviso para os alunos durante o recesso</label><textarea id="rc-msg" rows="2">${esc(msgDef)}</textarea></div>
+    <div class="linha">
+      <button type="button" class="btn" id="rc-aplicar">🏖️ Aplicar para todos (${ativos.length})</button>
+      ${existente ? '<button type="button" class="btn claro perigo" id="rc-tirar">✕ Cancelar recesso</button>' : ''}
+      <span class="mut peq" id="rc-st" aria-live="polite"></span>
+    </div>
+  </div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('#pk-x')) fechaPicker(); });
+  document.addEventListener('keydown', escFecha);
+
+  $('rc-aplicar').onclick = async () => {
+    const ini = $('rc-ini').value, volta = $('rc-volta').value, msg = $('rc-msg').value.trim();
+    if (!ini || !volta) { $('rc-st').textContent = 'Escolha as duas datas.'; return; }
+    const dias = datasIntervalo(ini, volta);
+    if (!dias.length) { $('rc-st').textContent = 'A data de volta precisa ser depois do início.'; return; }
+    if (!confirm(`Pausar as aulas de ${ativos.length} alunos de ${fmtDataBR(ini)} até ${fmtDataBR(volta)}?`)) return;
+    $('rc-aplicar').disabled = true; $('rc-st').textContent = 'Aplicando recesso…';
+    let ok = 0;
+    for (const a of ativos) {
+      const antDias = new Set((a.recesso && a.recesso.dias) || []);
+      const basePular = (a.pular || []).filter(x => !antDias.has(x));
+      const novoPular = [...new Set(basePular.concat(dias))].sort();
+      const recesso = { inicio: ini, volta, msg, dias };
+      try {
+        await updateDoc(doc(db, 'aulas', a.id), { pular: novoPular, recesso, atualizado: new Date().toISOString() });
+        a.pular = novoPular; a.recesso = recesso; ok++;
+      } catch (e) { console.warn(a.id, e); }
+    }
+    $('rc-st').textContent = `Recesso aplicado para ${ok} de ${ativos.length} alunos ✓ (volta em ${fmtDataBR(volta)})`;
+    lista();
+  };
+
+  if ($('rc-tirar')) $('rc-tirar').onclick = async () => {
+    $('rc-tirar').disabled = true; $('rc-st').textContent = 'Removendo recesso…';
+    let ok = 0;
+    for (const a of ativos) {
+      if (!a.recesso) continue;
+      const antDias = new Set(a.recesso.dias || []);
+      const novoPular = (a.pular || []).filter(x => !antDias.has(x));
+      try {
+        await updateDoc(doc(db, 'aulas', a.id), { pular: novoPular, recesso: null, atualizado: new Date().toISOString() });
+        a.pular = novoPular; a.recesso = null; ok++;
+      } catch (e) { console.warn(a.id, e); }
+    }
+    $('rc-st').textContent = `Recesso removido de ${ok} aluno(s) ✓`;
+    lista();
+  };
+}
+
+function exportarCsv(){
+  if (!alunos.length) return;
+  const rows = [['Nome','Email','Status','Materiais_Feitos','Materiais_Total','Mapas_12','Salao_Precisao','Salao_Tempo_s','Streak_Dias','Nivel','XP','Atualizado']];
+  alunos.forEach(a => {
+    const r = a.resumo || {};
+    const nMat = (a.material || []).filter(m => m && m.t).length;
+    rows.push([
+      `"${(a.nome || '').replace(/"/g, '""')}"`,
+      a.id,
+      a.ativo === false ? 'Pausado' : 'Ativo',
+      (a.feitos || []).length,
+      nMat,
+      r.mapasFeitos || 0,
+      r.salaoPrecisao || 0,
+      r.salaoTempo || 0,
+      r.streak || 0,
+      r.nivel || 1,
+      r.xp || 0,
+      r.atualizadoEm || a.atualizado || ''
+    ]);
+  });
+  const blob = new Blob(['\uFEFF' + rows.map(x => x.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'unirversos-alunos.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function lista(){
   editando = null;
-  const cards = alunos.map(a => {
-    const p = proximas(a, 1)[0];
-    return `<button type="button" class="aluno" data-id="${esc(a.id)}">
-      <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
-      <span class="info"><b>${esc(a.nome || 'Sem nome')}</b><span class="mut peq">${esc(a.id)}</span></span>
-      <span class="prox">${p && (a.gravar || []).includes(chave(p.ini)) ? '<em class="tag rec">gravar a próxima</em> ' : ''}${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">tarefa feita</em> ' : ''}${a.ativo === false ? '<em class="tag">pausado</em>' : p ? 'próxima: ' + esc(quando(p.ini)) : '<span class="mut">sem aula marcada</span>'}</span></button>`;
-  }).join('');
-  area.innerHTML = blocoHoje() + `<div class="topo"><h2>Seus alunos <span class="mut">(${alunos.length})</span></h2><div class="linha"><a class="btn claro" href="/idiomas/atividades/">✦ Atividades</a><button type="button" class="btn claro" id="todos">📚 Mandar para todos</button><button type="button" class="btn" id="novo">+ Novo aluno</button></div></div>
-    <div class="alunos">${cards || '<p class="mut">Nenhum aluno ainda. Clique em "+ Novo aluno" para começar.</p>'}</div>`;
-  $('novo').onclick = () => ficha(null); $('todos').onclick = mandarTodos;
-  area.querySelectorAll('.aluno').forEach(b => b.onclick = () => ficha(alunos.find(a => a.id === b.dataset.id)));
+  let filtroSt = 'todos', buscaQ = '';
+  const passaFiltro = a => {
+    if (buscaQ && !(a.nome || '').toLowerCase().includes(buscaQ) && !a.id.toLowerCase().includes(buscaQ)) return false;
+    if (filtroSt === 'ativos') return a.ativo !== false;
+    if (filtroSt === 'pausados') return a.ativo === false;
+    if (filtroSt === 'tarefa') return !!(a.tarefa && a.tarefaFeita === a.tarefa);
+    if (filtroSt === 'gravar') { return proximas(a, 5).some(p => (a.gravar || []).includes(chave(p.ini))); }
+    return true;
+  };
+  const NIVEIS = ['Iniciante', 'JLPT N5', 'JLPT N4', 'JLPT N3', 'JLPT N2', 'Conversação'];
+  const CHIPS_ATIV = [
+    { id:'bibLivre', lbl:'📚 Biblioteca Livre', padrao:true },
+    { id:'bibExcl',  lbl:'✨ Biblioteca Exclusiva', padrao:false },
+    { id:'gramN2',   lbl:'✦ Gramática & Atividades', padrao:false }
+  ];
+  const ativLigada = (a, c) => {
+    const p = a.permissoes || null;
+    return p && p[c.id] !== undefined ? !!p[c.id] : c.padrao;
+  };
+  const sugestaoAula = a => {
+    const nMat = (a.material || []).filter(m => m && m.t).length;
+    const nFeitos = (a.feitos || []).length;
+    const rec = a.recesso && a.recesso.volta && ymd(new Date()) < a.recesso.volta;
+    const dicas = [];
+    if (rec) dicas.push(`Em recesso até ${fmtDataBR(a.recesso.volta)}.`);
+    if (a.tarefa && a.tarefaFeita === a.tarefa) dicas.push('Tarefa marcada como feita — corrigir no início da aula.');
+    else if (a.tarefa) dicas.push('Tarefa em aberto — retomar juntos.');
+    if (nMat > 0 && nFeitos < nMat) dicas.push(`Faltam ${nMat - nFeitos} de ${nMat} materiais enviados.`);
+    else if (nMat > 0 && nFeitos === nMat) dicas.push('Todos os materiais concluídos — pronto para avançar!');
+    if (!a.missaoViagem) dicas.push('Ainda sem desafio.');
+    return dicas.slice(0, 2).join(' · ');
+  };
+  const renderCards = () => {
+    const list = alunos.filter(passaFiltro);
+    return list.map(a => {
+      const p = proximas(a, 1)[0];
+      const nMat = (a.material || []).filter(m => m && m.t).length;
+      const nFeitos = (a.feitos || []).length;
+      const sug = sugestaoAula(a);
+      const nvAtual = a.nivelProf || 'Iniciante';
+      const recAtivo = a.recesso && a.recesso.volta && ymd(new Date()) < a.recesso.volta;
+      return `<article class="al-row${a.ativo === false ? ' pausado' : ''}" data-row="${esc(a.id)}">
+        <div class="al-top">
+          <div class="al-id">
+            <span class="av">${avatar(a) || esc((a.nome || a.id).charAt(0).toUpperCase())}</span>
+            <div>
+              <b>${esc(a.nome || 'Sem nome')}</b>
+              ${recAtivo ? ` <em class="tag">🏖️ volta ${esc(fmtDataBR(a.recesso.volta))}</em>` : ''}
+              ${a.tarefa && a.tarefaFeita === a.tarefa ? ' <em class="tag">✓ tarefa feita</em>' : ''}
+              ${p && (a.gravar || []).includes(chave(p.ini)) ? ' <em class="tag rec">gravar</em>' : ''}
+              ${a.ativo === false ? ' <em class="tag">pausado</em>' : ''}
+              <div class="mut peq">${esc(a.id)}${nMat ? ` · 📚 ${nFeitos}/${nMat}` : ''}${p ? ' · ' + esc(quando(p.ini)) : ''}</div>
+            </div>
+          </div>
+          <div class="al-ctrl">
+            <select class="al-nivel" data-nv="${esc(a.id)}" aria-label="Nível de ${esc(a.nome || a.id)}">
+              ${NIVEIS.map(n => `<option value="${esc(n)}"${nvAtual === n ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+            </select>
+            <button type="button" class="mini" data-exp="${esc(a.id)}" title="Mostrar ou ocultar atividades e sugestão">Atividades ▾</button>
+            <button type="button" class="mini" data-abrir-ficha="${esc(a.id)}">Ficha →</button>
+          </div>
+        </div>
+
+        <div class="al-ativs" aria-label="Atividades de ${esc(a.nome || a.id)}">
+          <span class="mut peq" style="margin-right:2px">Acessos:</span>
+          ${CHIPS_ATIV.map(c => {
+            const on = ativLigada(a, c);
+            return `<button type="button" class="al-chip ${on ? 'on' : 'off'}" data-al="${esc(a.id)}" data-chip="${c.id}" aria-pressed="${on}">${c.lbl}</button>`;
+          }).join('')}
+        </div>
+
+        ${sug ? `<div class="al-sug"><b>💡 Sugestão:</b> ${esc(sug)}</div>` : ''}
+
+        <div class="al-missao">
+          <span class="peq" style="font-weight:700">🏁 Desafio!</span>
+          <input type="text" data-mis="${esc(a.id)}" value="${esc(a.missaoViagem || '')}" placeholder="Ex.: pedir comida sozinha no restaurante">
+          <button type="button" class="mini" data-save-row="${esc(a.id)}">Salvar</button>
+          <span class="al-st" data-st="${esc(a.id)}" aria-live="polite"></span>
+        </div>
+      </article>`;
+    }).join('') || '<p class="mut">Nenhum aluno encontrado neste filtro.</p>';
+  };
+  area.innerHTML = blocoHoje() + `<div class="topo"><h2>Seus alunos <span class="mut">(${alunos.length})</span></h2><div class="linha"><button type="button" class="btn claro" id="btn-recesso">🏖️ Recesso / Férias</button><button type="button" class="btn claro" id="todos">📚 Mandar para todos</button><button type="button" class="btn claro" id="btn-csv">📊 CSV</button><button type="button" class="btn" id="novo">+ Novo aluno</button></div></div>
+    <div class="linha" style="justify-content:space-between">
+      <div class="al-filtros" id="al-filtros">
+        <button type="button" class="on" data-fl="todos">Todos (${alunos.length})</button>
+        <button type="button" data-fl="ativos">Ativos</button>
+        <button type="button" data-fl="tarefa">✓ Tarefa feita</button>
+        <button type="button" data-fl="gravar">🔴 Pediu gravação</button>
+        <button type="button" data-fl="pausados">Pausados</button>
+        <button type="button" id="btn-compacto" title="Alternar modo compacto">☰ Compacto</button>
+      </div>
+      ${alunos.length > 2 ? '<input type="search" id="busca-al" class="busca-al" placeholder="🔍 Buscar aluno por nome ou e-mail…">' : ''}
+    </div>
+    <div class="alunos" id="lista-al">${renderCards()}</div>`;
+
+  async function liberaAtiv(email){
+    try { const x = await getDoc(doc(db, 'atividades', email)); if (!x.exists()) await setDoc(doc(db, 'atividades', email), { liberado: new Date().toISOString(), n2gram: {} }, { merge: true }); return true; }
+    catch (e) { console.warn(e); return false; }
+  }
+  async function salvarRapido(id){
+    const a = alunos.find(x => x.id === id); if (!a) return;
+    const row = area.querySelector(`[data-row="${CSS.escape(id)}"]`); if (!row) return;
+    const nivelProf = (row.querySelector('[data-nv]') || {}).value || 'Iniciante';
+    const missaoViagem = ((row.querySelector('[data-mis]') || {}).value || '').trim();
+    const permissoes = Object.assign({}, a.permissoes || {});
+    row.querySelectorAll('[data-chip]').forEach(ch => {
+      permissoes[ch.dataset.chip] = ch.classList.contains('on');
+    });
+    const st = row.querySelector('[data-st]');
+    if (st) st.textContent = 'Salvando…';
+    try {
+      await updateDoc(doc(db, 'aulas', id), { nivelProf, missaoViagem, permissoes, atualizado: new Date().toISOString() });
+      a.nivelProf = nivelProf; a.missaoViagem = missaoViagem; a.permissoes = permissoes;
+      if (permissoes.gramN2 && !(await liberaAtiv(id))) { if (st) st.textContent = 'Salvo, mas a Sala de Atividades não liberou'; return; }
+      if (st) { st.textContent = 'Salvo ✓'; setTimeout(() => { if (st.textContent === 'Salvo ✓') st.textContent = ''; }, 2400); }
+    } catch (e) {
+      console.warn(e);
+      if (st) st.textContent = 'Erro ao salvar';
+    }
+  }
+
+  const atualizaLista = () => {
+    $('lista-al').innerHTML = renderCards();
+    area.querySelectorAll('[data-abrir-ficha]').forEach(b => b.onclick = () => ficha(alunos.find(a => a.id === b.dataset.abrirFicha)));
+    area.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {
+      const row = b.closest('.al-row');
+      if (row) row.classList.toggle('aberta');
+    });
+    area.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
+      const on = b.classList.toggle('on');
+      b.classList.toggle('off', !on);
+      b.setAttribute('aria-pressed', String(on));
+      salvarRapido(b.dataset.al);
+    });
+    area.querySelectorAll('[data-nv]').forEach(s => s.onchange = () => salvarRapido(s.dataset.nv));
+    area.querySelectorAll('[data-save-row]').forEach(b => b.onclick = () => salvarRapido(b.dataset.saveRow));
+    area.querySelectorAll('[data-mis]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); salvarRapido(inp.dataset.mis); } });
+  };
+  let compacto = false;
+  try { compacto = localStorage.getItem('uniProfCompacto') === '1'; } catch (e) {}
+  const aplicaCompacto = () => {
+    $('lista-al').classList.toggle('compacto', compacto);
+    const bc = $('btn-compacto');
+    if (bc) { bc.classList.toggle('on', compacto); bc.textContent = compacto ? '☰ Compacto ✓' : '☰ Compacto'; }
+  };
+  if ($('btn-compacto')) $('btn-compacto').onclick = () => {
+    compacto = !compacto;
+    try { localStorage.setItem('uniProfCompacto', compacto ? '1' : '0'); } catch (e) {}
+    aplicaCompacto();
+  };
+  $('novo').onclick = () => ficha(null); $('todos').onclick = mandarTodos; $('btn-csv').onclick = exportarCsv; $('btn-recesso').onclick = abrirRecesso;
+  if ($('busca-al')) $('busca-al').oninput = e => { buscaQ = e.target.value.trim().toLowerCase(); atualizaLista(); };
+  $('al-filtros').querySelectorAll('[data-fl]').forEach(b => {
+    b.onclick = () => {
+      filtroSt = b.dataset.fl;
+      $('al-filtros').querySelectorAll('[data-fl]').forEach(x => x.classList.toggle('on', x === b));
+      atualizaLista();
+    };
+  });
+  atualizaLista();
+  aplicaCompacto();
   ligaHoje();
 }
 
@@ -217,44 +484,104 @@ function previa(email){
   $('prev-cx').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+async function liberaAtivFicha(email){
+  try { const x = await getDoc(doc(db, 'atividades', email)); if (!x.exists()) await setDoc(doc(db, 'atividades', email), { liberado: new Date().toISOString(), n2gram: {} }, { merge: true }); return true; }
+  catch (e) { console.warn(e); return false; }
+}
+
+const PERM_BIBS = [
+  { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre', desc:'Curadoria de Hiragana, Katakana e materiais gratuitos.', padrao:true },
+  { id:'bibExcl',  ico:'✨', nome:'Biblioteca Exclusiva', desc:'PDFs, áudios e guias exclusivos da professora.', padrao:false },
+  { id:'gramN2',   ico:'✦',  nome:'Gramática & Atividades', desc:'Exercícios de gramática liberados para o nível do aluno.', padrao:false }
+];
+
 async function ficha(a){
   editando = a ? a.id : null; feitosAtual = (a && a.feitos) || []; a = a || { ativo: true, dur: 60, horarios: [], avulsas: [], pular: [], material: [] };
+  const perms = Object.assign({ bibLivre: true, bibExcl: false, gramN2: false }, a.permissoes || {});
   let notas = '';
   if (editando) { try { const n = await getDoc(doc(db, 'aulas_notas', editando)); if (n.exists()) notas = n.data().texto || ''; } catch (e) {} }
   area.innerHTML = `<button type="button" class="voltar" id="voltar">← Todos os alunos</button>
   <form class="cx ficha" id="f">
     <div class="topo"><h2>${editando ? esc(a.nome || editando) : 'Novo aluno'}</h2>${editando ? '<button type="button" class="mini" id="prev-ab">👁 Ver como o aluno vê</button>' : ''}</div>
-    <div class="dois">
-      <div><label for="f-nome">Nome</label><input id="f-nome" type="text" required value="${esc(a.nome)}"></div>
-      <div><label for="f-email">E-mail que o aluno usa para entrar</label><input id="f-email" type="email" required value="${esc(editando || '')}" ${editando ? 'readonly' : 'list="f-pessoas" placeholder="Digite ou escolha da lista"'} autocomplete="off"><datalist id="f-pessoas"></datalist>${editando ? '' : '<p class="mut peq" id="f-pdica"></p>'}</div>
+
+    <div class="f-tabs" role="tablist">
+      <button type="button" class="f-tab on" data-ftab="agenda">📅 Agenda &amp; Pós-Aula</button>
+      <button type="button" class="f-tab" data-ftab="licoes">📚 Lições &amp; Materiais</button>
+      <button type="button" class="f-tab" data-ftab="perms">🔑 Acessos &amp; Atividades</button>
+      ${editando ? '<button type="button" class="f-tab" data-ftab="evolucao">📊 Exercícios</button>' : ''}
+      <button type="button" class="f-tab" data-ftab="notas">📒 Caderno &amp; Notas</button>
     </div>
-    <div class="dois">
-      <div><label for="f-meet">Link do Google Meet deste aluno</label><input id="f-meet" type="url" placeholder="https://meet.google.com/…" value="${esc(a.meet)}"></div>
-      <div><label for="f-dur">Duração da aula (minutos)</label><input id="f-dur" type="number" min="15" max="240" step="5" value="${esc(a.dur || 60)}"></div>
+
+    <div class="f-pane" data-fpane="agenda">
+      <div class="dois">
+        <div><label for="f-nome">Nome</label><input id="f-nome" type="text" required value="${esc(a.nome)}"></div>
+        <div><label for="f-email">E-mail que o aluno usa para entrar</label><input id="f-email" type="email" required value="${esc(editando || '')}" ${editando ? 'readonly' : 'list="f-pessoas" placeholder="Digite ou escolha da lista"'} autocomplete="off"><datalist id="f-pessoas"></datalist>${editando ? '' : '<p class="mut peq" id="f-pdica"></p>'}</div>
+      </div>
+      <div class="dois">
+        <div><label for="f-meet">Link do Google Meet deste aluno</label><input id="f-meet" type="url" placeholder="https://meet.google.com/…" value="${esc(a.meet)}"></div>
+        <div><label for="f-dur">Duração da aula (minutos)</label><input id="f-dur" type="number" min="15" max="240" step="5" value="${esc(a.dur || 60)}"></div>
+      </div>
+      <label class="ck"><input id="f-ativo" type="checkbox" ${a.ativo === false ? '' : 'checked'}> Aulas ativas <span class="mut">(desmarque para pausar sem apagar — não conta licença ativa)</span></label>
+
+      <div class="pos-aula">
+        <label for="f-pos">⚡ Fechar aula em 1 minuto <span class="mut">(atualiza o recado e registra nas suas notas privadas)</span></label>
+        <div class="linha"><input id="f-pos" type="text" style="flex:1; min-width:200px; background:#fff" placeholder="Ex.: Revisamos いいですか, próximo passo é o Mapa 02…"><button type="button" class="mini" id="btn-pos">Aplicar resumo</button></div>
+      </div>
+
+      <div><label for="f-recado">Recado para o aluno</label><textarea id="f-recado" rows="2">${esc(a.recado)}</textarea></div>
+      <div><label for="f-tarefa">Tarefa ${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">✓ o aluno marcou como feita</em>' : ''}</label><textarea id="f-tarefa" rows="3">${esc(a.tarefa)}</textarea><p class="mut peq">Se você trocar o texto da tarefa, a marcação de feita volta a ficar em branco para o aluno.</p></div>
+
+      <fieldset><legend>Horário fixo toda semana <span class="mut">(horário de Brasília)</span></legend><div id="hs">${(a.horarios || []).map(linhaHorario).join('')}</div><button type="button" class="mini" data-add="h">+ horário fixo</button></fieldset>
+      <fieldset><legend>Aulas avulsas ou remarcadas</legend><div id="vs">${(a.avulsas || []).map(linhaAvulsa).join('')}</div><button type="button" class="mini" data-add="v">+ aula avulsa</button></fieldset>
+      <fieldset><legend>Dias sem aula <span class="mut">(feriado, viagem, falta)</span></legend><div id="ps">${(a.pular || []).map(linhaPular).join('')}</div><button type="button" class="mini" data-add="p">+ dia sem aula</button></fieldset>
     </div>
-    <label class="ck"><input id="f-ativo" type="checkbox" ${a.ativo === false ? '' : 'checked'}> Aulas ativas <span class="mut">(desmarque para pausar sem apagar)</span></label>
 
-    <fieldset><legend>Horário fixo toda semana <span class="mut">(horário de Brasília)</span></legend><div id="hs">${(a.horarios || []).map(linhaHorario).join('')}</div><button type="button" class="mini" data-add="h">+ horário fixo</button></fieldset>
-    <fieldset><legend>Aulas avulsas ou remarcadas</legend><div id="vs">${(a.avulsas || []).map(linhaAvulsa).join('')}</div><button type="button" class="mini" data-add="v">+ aula avulsa</button></fieldset>
-    <fieldset><legend>Dias sem aula <span class="mut">(feriado, viagem, falta)</span></legend><div id="ps">${(a.pular || []).map(linhaPular).join('')}</div><button type="button" class="mini" data-add="p">+ dia sem aula</button></fieldset>
+    <div class="f-pane" data-fpane="licoes" hidden>
+      <fieldset><legend>Materiais e lições <span class="mut">(aparecem como cards abertos na Área do aluno)</span></legend><div id="ms">${(a.material || []).map(linhaMat).join('')}</div><div class="linha"><button type="button" class="mini" id="pk-abre">📚 escolher da biblioteca</button><button type="button" class="mini" data-add="m">+ material</button></div></fieldset>
+      ${linksDoAluno(a)}
+      ${pedidos(a)}
+      <fieldset><legend>Gravações <span class="mut">(link do Drive ou YouTube; só para aulas que o aluno pediu)</span></legend><div id="gs">${(a.gravacoes || []).map(linhaGrav).join('')}</div><button type="button" class="mini" data-add="g">+ gravação</button></fieldset>
+    </div>
 
-    <div><label for="f-recado">Recado para o aluno</label><textarea id="f-recado" rows="2">${esc(a.recado)}</textarea></div>
-    <div><label for="f-tarefa">Tarefa ${a.tarefa && a.tarefaFeita === a.tarefa ? '<em class="tag">o aluno marcou como feita</em>' : ''}</label><textarea id="f-tarefa" rows="3">${esc(a.tarefa)}</textarea><p class="mut peq">Se você trocar o texto da tarefa, a marcação de feita volta a ficar em branco para o aluno.</p></div>
-    <fieldset><legend>Materiais</legend><div id="ms">${(a.material || []).map(linhaMat).join('')}</div><div class="linha"><button type="button" class="mini" id="pk-abre">📚 escolher da biblioteca</button><button type="button" class="mini" data-add="m">+ material</button></div></fieldset>
-    ${linksDoAluno(a)}
-    ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
+    <div class="f-pane" data-fpane="perms" hidden>
+      <fieldset><legend>🔑 Acessos e bibliotecas liberadas para este aluno</legend>
+        <div class="perm-list">${PERM_BIBS.map(b => `<label class="perm-row${perms[b.id] ? ' on' : ''}"><span><b>${b.ico} ${b.nome}</b><br><span class="mut peq">${b.desc}</span></span><input type="checkbox" class="perm-ck" data-perm="${b.id}" ${perms[b.id] ? 'checked' : ''}></label>`).join('')}</div>
+      </fieldset>
+      ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas (Gramática N2)</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
+    </div>
 
-    ${pedidos(a)}
-    <fieldset><legend>Gravações <span class="mut">(link do Drive ou YouTube; só para aulas que o aluno pediu)</span></legend><div id="gs">${(a.gravacoes || []).map(linhaGrav).join('')}</div><button type="button" class="mini" data-add="g">+ gravação</button></fieldset>
+    ${editando ? '<div class="f-pane" data-fpane="evolucao" hidden><div id="rs-box"></div></div>' : ''}
 
-    <div class="privado"><label for="f-notas">Suas anotações <span class="mut">(só você vê)</span></label><textarea id="f-notas" rows="4">${esc(notas)}</textarea></div>
+    <div class="f-pane" data-fpane="notas" hidden>
+      <div class="privado"><label for="f-notas">Suas anotações <span class="mut">(só você vê)</span></label><textarea id="f-notas" rows="5">${esc(notas)}</textarea></div>
+    </div>
 
-    <div class="linha"><button type="submit" class="btn">Salvar</button>${editando ? '<button type="button" class="btn claro perigo" id="apagar">Apagar aluno</button>' : ''}<span class="mut peq" id="st" aria-live="polite"></span></div>
+    <div class="linha"><button type="submit" class="btn">Salvar tudo</button>${editando ? '<button type="button" class="btn claro perigo" id="apagar">Apagar aluno</button>' : ''}<span class="mut peq" id="st" aria-live="polite"></span></div>
   </form>`;
   const f = $('f');
+  f.querySelectorAll('.f-tab').forEach(b => {
+    b.onclick = () => {
+      const t = b.dataset.ftab;
+      f.querySelectorAll('.f-tab').forEach(x => x.classList.toggle('on', x === b));
+      f.querySelectorAll('.f-pane').forEach(p => { p.hidden = p.dataset.fpane !== t; });
+      if ($('cad-al')) $('cad-al').hidden = t !== 'notas';
+      if (t === 'evolucao' && editando && $('rs-box') && !$('rs-box').dataset.ok) { $('rs-box').dataset.ok = '1'; mostrarExercicios($('rs-box'), editando); }
+    };
+  });
+  f.querySelectorAll('.perm-ck').forEach(ck => {
+    ck.onchange = () => ck.closest('.perm-row').classList.toggle('on', ck.checked);
+  });
+  if ($('btn-pos')) $('btn-pos').onclick = () => {
+    const v = $('f-pos').value.trim(); if (!v) return;
+    $('f-recado').value = v;
+    const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    $('f-notas').value = `[${hoje}] ${v}\n` + $('f-notas').value;
+    $('f-pos').value = '';
+    $('st').textContent = 'Resumo aplicado — clique em Salvar tudo ✓';
+  };
   $('voltar').onclick = () => lista();
   if (editando) $('prev-ab').onclick = () => previa(editando);
-  if (editando) { area.insertAdjacentHTML('beforeend', '<section class="cx" id="cad-al"></section>'); cadernoDoAluno(editando); atividadesDoAluno(editando); }
+  if (editando) { area.insertAdjacentHTML('beforeend', '<section class="cx" id="cad-al" hidden></section>'); cadernoDoAluno(editando); atividadesDoAluno(editando); }
   if (!editando) lePerfis().then(ps => {
     const ja = new Set(alunos.map(x => x.id)), livres = ps.filter(p => !ja.has(p.email));
     $('f-pessoas').innerHTML = livres.map(p => `<option value="${esc(p.email)}">${esc(p.nome || '')}</option>`).join('');
@@ -279,24 +606,28 @@ async function ficha(a){
     e.preventDefault();
     const email = $('f-email').value.trim().toLowerCase(), st = $('st');
     if (!editando && alunos.some(x => x.id === email)) { st.textContent = 'Esse e-mail já está cadastrado.'; return; }
+    const permissoes = Object.assign({}, a.permissoes || {});
+    f.querySelectorAll('.perm-ck').forEach(ck => { permissoes[ck.dataset.perm] = ck.checked; });
     const dados = {
-      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked,
+      nome: $('f-nome').value.trim(), email, meet: $('f-meet').value.trim().replace(/^(https:\/\/meet\.google\.com\/)meet\//i, '$1'), dur: Number($('f-dur').value) || 60, ativo: $('f-ativo').checked, permissoes,
       horarios: [...f.querySelectorAll('[data-tipo="h"]')].map(r => ({ dia: Number(r.querySelector('select').value), hora: r.querySelector('input').value })).filter(h => h.hora),
       avulsas: [...f.querySelectorAll('[data-tipo="v"] input')].map(i => i.value).filter(Boolean).sort(),
       pular: [...f.querySelectorAll('[data-tipo="p"] input')].map(i => i.value).filter(Boolean).sort(),
       material: [...f.querySelectorAll('[data-tipo="m"]')].map(leMat).filter(m => m.t),
       recado: $('f-recado').value.trim(), tarefa: $('f-tarefa').value.trim(), gravacoes: [...f.querySelectorAll('[data-tipo="g"]')].map(r => { const [t, u] = r.querySelectorAll('input'); const url = u.value.trim(); return { t: t.value.trim() || url, url }; }).filter(m => m.t),
-      gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
+      gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], resumo: a.resumo || null, recesso: a.recesso || null, nivelProf: a.nivelProf || 'Iniciante · Viagem', missaoViagem: a.missaoViagem || '', tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
     };
     st.textContent = 'Salvando…';
     try {
-      if (editando) { try { const at = await getDoc(doc(db, 'aulas', email)); if (at.exists()) { const v = at.data(); ['gravar', 'avatar', 'feitos', 'links'].forEach(k => { if (v[k] !== undefined) dados[k] = v[k]; }); } } catch (e) {} }
+      if (editando) { try { const at = await getDoc(doc(db, 'aulas', email)); if (at.exists()) { const v = at.data(); ['gravar', 'avatar', 'feitos', 'links', 'resumo'].forEach(k => { if (v[k] !== undefined) dados[k] = v[k]; }); } } catch (e) {} }
       await setDoc(doc(db, 'aulas', email), dados);
       await setDoc(doc(db, 'aulas_notas', email), { texto: $('f-notas').value });
       const i = alunos.findIndex(x => x.id === email); const novo = { id: email, ...dados };
       if (i >= 0) alunos[i] = novo; else alunos.push(novo); a = novo;
       alunos.sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
       editando = email; st.textContent = 'Salvo ✓';
+      if (permissoes.gramN2 && !(await liberaAtivFicha(email))) st.textContent = 'Salvo, mas a Sala de Atividades não liberou';
+      else if (permissoes.gramN2) atividadesDoAluno(email);
     } catch (x) { console.warn(x); st.textContent = 'Não consegui salvar. Confira a internet e tente de novo.'; }
   };
 }

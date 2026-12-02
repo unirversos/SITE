@@ -24,7 +24,7 @@ const comLinks = s => esc(s).replace(/https:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, u =>
 const PROFS = ['unirversos.idiomas@gmail.com'];
 const PREVIA = (new URLSearchParams(location.search).get('ver') || '').trim().toLowerCase();
 let soLeitura = false;
-const grava = d => soLeitura ? Promise.resolve() : grava(d);
+const grava = d => soLeitura ? Promise.resolve() : updateDoc(doc(db, 'aulas', meuEmail), d);
 let parar = null, aula = null, timer = null, meuEmail = '', aberto = false, novos = { recado: false, tarefa: false, itens: new Set() };
 
 /* formato do material + seta "↗" quando abre fora do site */
@@ -77,36 +77,68 @@ const planEmbed = u => { const t = tipoAqui(u), id = gid(u);
   if (t === 'slides') return `https://docs.google.com/presentation/d/${id}/preview`;
   return `https://drive.google.com/file/d/${id}/preview`; };
 const auEmbed = u => gid(u || '') ? `https://drive.google.com/file/d/${gid(u)}/preview` : '';
+/* atividades e bibliotecas liberadas pela professora para este aluno (separado dos Mapas/Salão) */
+const ATIVS_AULA = [
+  { id:'bibLivre', ico:'📚', nome:'Biblioteca Livre', nomeEn:'Open Library', desc:'Curadoria de Hiragana, Katakana e materiais gratuitos.', url:'/idiomas/biblioteca/', padrao:true },
+  { id:'bibExcl',  ico:'✨', nome:'Biblioteca Exclusiva', nomeEn:'Exclusive Library', desc:'PDFs, áudios e guias exclusivos da professora.', url:'/idiomas/teste/biblioteca-exclusiva/', padrao:false },
+  { id:'gramN2',   ico:'✦',  nome:'Gramática & Atividades', nomeEn:'Grammar & Activities', desc:'Exercícios de gramática liberados para o seu nível.', url:'/idiomas/atividades/', padrao:false }
+];
+function blocoBibliotecas(a){
+  const p = a && a.permissoes ? a.permissoes : null;
+  const itens = ATIVS_AULA.filter(b => p ? !!p[b.id] : b.padrao);
+  if (temAtiv && !itens.some(x => x.id === 'gramN2')) {
+    itens.push({ id:'ativ', ico:'✦', nome: EN() ? 'Activities Room' : 'Sala de Atividades', desc: EN() ? 'Exclusive exercises unlocked for you.' : 'Exercícios exclusivos liberados pela professora.', url:'/idiomas/atividades/' });
+  }
+  if (!itens.length) return '';
+  return `<div class="bloco"><p class="eyebrow verde">📚 ${EN() ? 'Unlocked activities & libraries' : 'Atividades e bibliotecas liberadas'}</p>
+    <div class="bib-grid">${itens.map(b => `<a class="bib-c" href="${esc(b.url)}"><b>${b.ico} ${esc(EN() ? (b.nomeEn || b.nome) : b.nome)}</b><span>${esc(b.desc)}</span></a>`).join('')}</div></div>`;
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(() => { if (aula) pinta(); }, 25)));
+function cardMat(m){
+  const i = m.cat && CAT.find(x => x.id === m.cat), fez = (aula.feitos || []).includes(m.url);
+  const podeVisor = ehPlan(m.url), tp = tipo(m.url), n = tagNovo(novos.itens.has(idItem(m)));
+  const acao = !linkOk(m.url) ? '' : podeVisor
+    ? `<button type="button" class="mini-b pri" data-plan="${esc(m.url)}">${ICO_AQUI[tipoAqui(m.url)]} ${EN() ? 'Open here' : 'Abrir aqui'}${m.au ? ' 🎧' : ''}</button>`
+    : `<a class="mini-b pri" href="${esc(m.url)}"${fora(m.url) ? ' target="_blank" rel="noopener"' : ''}>${EN() ? 'Open' : 'Abrir'} ${fora(m.url) ? '↗' : '→'}</a>`;
+  return `<div class="lic-card${fez ? ' feita' : ''}">
+    <div class="lic-main">${icoCat(i, m)}<div class="mat-c"><strong>${esc(m.t)}${tp ? ` <span class="fmt">${tp}</span>` : ''}${n}</strong>${i && i.pg ? ` <span class="pg">${esc(i.pg)}</span>` : ''}${m.nota ? `<span class="mat-n">${comLinks(m.nota)}</span>` : ''}</div></div>
+    <div class="linha">${linkOk(m.url) ? `<button type="button" class="fiz${fez ? ' on' : ''}" data-fiz="${esc(m.url)}" aria-pressed="${fez}">${fez ? TX.feito() : TX.fiz()}</button>` : ''}${acao}</div>
+  </div>`;
+}
 function blocoPlan(a){
   const ps = (a.material || []).filter(m => m && ehPlan(m.url));
   if (planAberta && !ps.some(m => m.url === planAberta)) { planAberta = ''; planCheia = false; }
   setTimeout(montaPlan, 0);
-  if (!ps.length) return '';
-  return `<div class="bloco plan"><p class="eyebrow verde">📂 ${EN() ? 'Open here' : 'Abrir aqui'}</p>
-    <div class="linha">${ps.map(m => `<button type="button" class="fiz${m.url === planAberta ? ' on' : ''}" data-plan="${esc(m.url)}" aria-pressed="${m.url === planAberta}">${ICO_AQUI[tipoAqui(m.url)]} ${esc(m.t)}${m.au ? ' 🎧' : ''}</button>`).join('')}</div></div>`;
+  const lista = (a.material || []).filter(m => m && m.t);
+  if (!lista.length) return '';
+  return `<div class="bloco"><p class="eyebrow">📚 ${EN() ? 'Your lessons & materials' : 'Suas lições e materiais'}</p>
+    <div class="lic-grid">${lista.map(cardMat).join('')}</div><p class="mut peq" id="st-m" aria-live="polite"></p></div>`;
 }
-/* fica fora do #area: o redesenho a cada 30 s não recarrega o que o aluno está lendo ou editando */
+/* visor amplo em modal (92% da tela): fora do #area para o timer de 30s não recarregar o conteúdo */
 function montaPlan(){
   let box = $('plan-area');
-  if (!box) { box = document.createElement('section'); box.id = 'plan-area'; box.className = 'cx plan-cx'; area.after(box); }
+  if (!box) { box = document.createElement('section'); box.id = 'plan-area'; box.className = 'visor-bg'; document.body.appendChild(box); }
   const atual = planAberta && (aula && (aula.material || []).find(m => m.url === planAberta));
-  box.hidden = !atual; box.classList.toggle('cheia', !!(atual && planCheia));
+  box.hidden = !atual;
   if (!atual) { box.innerHTML = ''; box.dataset.u = ''; return; }
   const t = tipoAqui(atual.url), nomeApp = { plan: 'Google Sheets', doc: 'Google Docs', slides: 'Google Slides', drive: 'Google Drive' }[t];
-  const bar = `<div class="plan-bar"><b>${ICO_AQUI[t]} ${esc(atual.t)}</b><span class="esp"></span><button type="button" class="mini-b" id="plan-cheia">${planCheia ? (EN() ? '↙ Exit full screen' : '↙ Sair da tela cheia') : (EN() ? '⤢ Full screen' : '⤢ Tela cheia')}</button><a class="mini-b" href="${esc(atual.url)}" target="_blank" rel="noopener">${EN() ? 'Open in' : 'Abrir no'} ${nomeApp} ↗</a><button type="button" class="mini-b" id="plan-fecha">${EN() ? 'Close' : 'Fechar'}</button></div>`;
+  const bar = `<div class="plan-bar"><b>${ICO_AQUI[t]} ${esc(atual.t)}</b><span class="esp"></span><a class="mini-b" href="${esc(atual.url)}" target="_blank" rel="noopener">${EN() ? 'Open in' : 'Abrir no'} ${nomeApp} ↗</a><button type="button" class="mini-b pri" id="plan-fecha">✕ ${EN() ? 'Close' : 'Fechar'}</button></div>`;
   const chave = atual.url + '|' + (atual.au || '');
   if (box.dataset.u !== chave) {
     const au = auEmbed(atual.au);
-    box.innerHTML = bar + (au ? `<div class="au-bar"><span>🎧 ${EN() ? 'Audio' : 'Áudio'}</span><iframe class="au-if" src="${esc(au)}" title="${EN() ? 'Audio' : 'Áudio'}: ${esc(atual.t)}" allow="autoplay"></iframe></div>` : '') +
+    box.innerHTML = `<div class="visor-box" role="dialog" aria-label="${esc(atual.t)}">${bar}` +
+      (au ? `<div class="au-bar"><span>🎧 ${EN() ? 'Audio' : 'Áudio'}</span><iframe class="au-if" src="${esc(au)}" title="${EN() ? 'Audio' : 'Áudio'}: ${esc(atual.t)}" allow="autoplay"></iframe></div>` : '') +
       `<iframe class="plan-if" src="${esc(planEmbed(atual.url))}" title="${esc(atual.t)}" allow="clipboard-read; clipboard-write; autoplay; fullscreen"></iframe>` +
-      (atual.nota ? `<p class="mat-n">${comLinks(atual.nota)}</p>` : '') +
-      `<p class="mut peq">${EN() ? 'If it asks you to sign in, use the e-mail the file was shared with, or open it in Google. Dictionary and Notebook are on the right.' : 'Se pedir login, entre com o e-mail com que o arquivo foi compartilhado, ou abra no Google. Dicionário e Caderno ficam na lateral direita.'}</p>`;
-    box.dataset.u = chave; if (!planCheia) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else box.querySelector('.plan-bar').outerHTML = bar;
+      `<div class="visor-foot">${atual.nota ? `<p class="mat-n">${comLinks(atual.nota)}</p>` : ''}<p class="mut peq">${EN() ? 'If Google asks you to sign in, use the e-mail the file was shared with, or click Open in Google.' : 'Se pedir login, entre com o e-mail com que o arquivo foi compartilhado, ou clique em Abrir no Google.'}</p></div></div>`;
+    box.dataset.u = chave;
+  } else {
+    const oldBar = box.querySelector('.plan-bar');
+    if (oldBar) oldBar.outerHTML = bar;
+  }
+  box.onclick = e => { if (e.target === box) { planAberta = ''; planCheia = false; pinta(); } };
   $('plan-fecha').onclick = () => { planAberta = ''; planCheia = false; pinta(); };
-  $('plan-cheia').onclick = () => { planCheia = !planCheia; montaPlan(); };
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && planCheia) { planCheia = false; montaPlan(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && planAberta) { planAberta = ''; planCheia = false; pinta(); } });
 const erroPerm = (e, el) => { console.warn(e); if (el) el.textContent = e && e.code === 'permission-denied' ? TX.libera() : t('erroSalvar'); };
 
 /* o que mudou desde a última visita (recado, tarefa, materiais, gravações) ganha a etiqueta "novo" */
@@ -146,21 +178,18 @@ const icoGrav = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" str
 const btnGravar = (v, a) => { const on = (a.gravar || []).includes(chave(v.ini));
   return `<button type="button" class="gravar${on ? ' on' : ''}" data-gravar="${chave(v.ini)}" aria-pressed="${on}">${icoGrav}${on ? t('gravPedida') : t('pedirGrav')}</button>`; };
 
-/* "Receber os links no meu WhatsApp": abre o WhatsApp sem número, o aluno escolhe a própria conversa e toca em enviar */
-function zapHref(a, p){
-  const mats = (a.material || []).filter(m => m && m.t && linkOk(m.url)).map(m => '• ' + m.t + ': ' + m.url);
-  const linhas = [t('zapTit'), t('zapProx', { q: quando(p.ini) })];
-  if (linkOk(a.meet)) linhas.push('', t('zapMeet'), a.meet);
-  if (mats.length) linhas.push('', t('zapMat'), ...mats);
-  linhas.push('', t('zapArea'), 'https://unirversos.com/aluno/');
-  return 'https://wa.me/?text=' + encodeURIComponent(linhas.join('\n'));
-}
-
 function pinta(){
   const a = aula, prox = proximas(a, 5), agora = Date.now(), p = prox[0], feita = !!a.tarefa && a.tarefaFeita === a.tarefa;
   /* cartão principal: próxima aula, entrar, gravação, recado e tarefa */
   let c = '';
-  if (!p) c = `<p class="eyebrow">${t('aulaPart')}</p><h2>${t('semAula')}</h2><p class="mut">${t('semAulaDesc')}</p>`;
+  const hojeIso = new Date(agora - 3 * 3600e3).toISOString().slice(0, 10);
+  const emRecesso = a.recesso && a.recesso.volta && hojeIso >= (a.recesso.inicio || '') && hojeIso < a.recesso.volta;
+  if (emRecesso) {
+    const dtVolta = new Date(a.recesso.volta + 'T12:00:00-03:00').toLocaleDateString(L.loc, { weekday: 'long', day: 'numeric', month: 'long' });
+    c = `<p class="eyebrow verde">🏖️ ${EN() ? 'Classes on break' : 'Aulas em recesso'}</p>`
+      + `<h2 class="cap">${EN() ? 'Back on ' : 'Voltamos em '}${esc(dtVolta)}</h2>`
+      + (a.recesso.msg ? `<p class="pre">${comLinks(a.recesso.msg)}</p>` : '');
+  } else if (!p) c = `<p class="eyebrow">${t('aulaPart')}</p><h2>${t('semAula')}</h2><p class="mut">${t('semAulaDesc')}</p>`;
   else {
     const abertaAgora = agora >= p.ini - ANTES && agora < p.fim, agoraMesmo = agora >= p.ini;
     c = `<p class="eyebrow">${t('aulaPart')} · ${agoraMesmo ? t('agora') : t('proxima')}</p><h2 class="cap">${esc(quando(p.ini))}</h2>`
@@ -170,15 +199,14 @@ function pinta(){
         : `<p class="mut">${t('faltam', { f: falta(p.ini - agora) })}</p><span class="btn grande off" aria-disabled="true">${t('entrar')}</span>`);
     if (agora < p.ini) c += `<div class="linha">${btnGravar(p, a)}<span class="mut peq">${t('gravDica')}</span></div>`;
   }
-  if (p) c += `<a class="remarcar" id="zap-links" href="${esc(zapHref(a, p))}" target="_blank" rel="noopener" style="align-self:flex-start">💬 ${t('zapBtn')}</a>`;
+  if (a.missaoViagem) c += `<div class="bloco" style="border-left:4px solid var(--pink);padding:8px 14px;background:#fff8f9;border-radius:8px;border-top:0"><p class="eyebrow">🏁 ${EN() ? 'Challenge!' : 'Desafio!'}${a.nivelProf ? ` · <span style="color:var(--sage)">${esc(a.nivelProf)}</span>` : ''}</p><p class="pre" style="font-weight:700">${comLinks(a.missaoViagem)}</p></div>`;
   if (a.recado) c += `<div class="bloco"><p class="eyebrow verde">${t('recado')}${tagNovo(novos.recado)}</p><p class="pre">${comLinks(a.recado)}</p></div>`;
   if (a.tarefa) c += `<div class="bloco"><p class="eyebrow">${t('tarefa')}${tagNovo(novos.tarefa)}</p><label class="tarefa${feita ? ' feita' : ''}"><input type="checkbox" id="feita"${feita ? ' checked' : ''}><span class="pre">${comLinks(a.tarefa)}</span></label><p class="mut peq" id="st-t" aria-live="polite">${feita ? t('feita') : ''}</p></div>`;
   c += blocoPlan(a);
-  if (temAtiv) c += `<div class="bloco"><p class="eyebrow">✦ ${EN() ? 'Your activities' : 'Suas atividades'}</p><a class="mini-b" href="/idiomas/atividades/" style="align-self:flex-start">${EN() ? 'Open the activities room' : 'Abrir a sala de atividades'} →</a></div>`;
+  c += blocoBibliotecas(a);
   if (p) c += `<button type="button" class="remarcar" id="anotar" style="align-self:flex-start">${t('anotar')}</button>`;
 
-  /* detalhes: materiais, gravações, próximas aulas e remarcação */
-  const mats = (a.material || []).filter(m => m && m.t).map(itemMat).join('');
+  /* detalhes secundários: enviar link, gravações, horários fixos e remarcação */
   const gravs = (a.gravacoes || []).filter(m => m && m.t).map(m => `<li>${linkMat(m)}</li>`).join('');
   const sem = t('semana'), fixos = (a.horarios || []).map(h => t('toda', { d: sem[h.dia], h: esc(h.hora) })).join(' · ');
   const seg = prox.slice(1, 2).map(v => `<li class="li-aula"><span><span class="cap">${esc(quando(v.ini))}</span>${v.avulsa ? ` <em class="tag">${t('avulsa')}</em>` : ''}</span>${btnGravar(v, a)}</li>`).join('');
@@ -189,8 +217,7 @@ function pinta(){
     const href = REMARCAR ? 'https://wa.me/' + REMARCAR + '?text=' + encodeURIComponent(txt) : 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(t('remarcar')) + '&body=' + encodeURIComponent(txt);
     remarcar = `<a class="remarcar" href="${esc(href)}" target="_blank" rel="noopener">${t('remarcar')}</a>`;
   }
-  const d = `<details class="det"${aberto ? ' open' : ''}><summary>${t('detalhes')}${tagNovo(novos.itens.size > 0)}</summary><div class="det-c">
-      <div><p class="eyebrow">${t('materiais')}</p>${mats ? `<ul class="lst mats">${mats}</ul>` : `<p class="mut">${t('semMat')}</p>`}<p class="mut peq" id="st-m" aria-live="polite"></p></div>
+  const d = `<details class="det"${aberto ? ' open' : ''}><summary>${EN() ? 'More options (recordings, schedule & send link)' : 'Mais opções (gravações, horários e enviar link)'}</summary><div class="det-c">
       <div class="manda"><p class="eyebrow verde">${TX.mandar()}</p><form id="f-link" class="linha"><label class="sr" for="l-url">Link</label><input id="l-url" type="url" placeholder="https://…" required><label class="sr" for="l-t">${TX.tit()}</label><input id="l-t" type="text" placeholder="${TX.tit()}"><button class="btn" type="submit">${TX.env()}</button></form><p class="mut peq" id="st-l" aria-live="polite"></p>
         ${(a.links || []).length ? `<p class="mut peq">${TX.seus()}:</p><ul class="lst">${a.links.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t || x.url)} ↗</a></li>`).join('')}</ul>` : ''}</div>
       ${gravs ? `<div><p class="eyebrow">${t('gravacoes')}</p><ul class="lst">${gravs}</ul></div>` : ''}
@@ -254,11 +281,12 @@ onAuthStateChanged(auth, async u => {
     /* escuta o cadastro em tempo real: quando a professora salva, a área do aluno se atualiza sozinha (sem recarregar) */
     if (parar) parar();
     parar = onSnapshot(doc(db, 'aulas', meuEmail), s => {
-      if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<section class="cx"><p class="eyebrow">${t('aulaPart')}</p><p class="mut peq">${t('semCadastro', { e: esc(meuEmail) })}</p></section>`; return; }
+      if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<p class="mut peq" style="padding:2px 0;border-left:3px solid var(--line);padding-left:10px">${t('semCadastro', { e: esc(meuEmail) })}</p>`; return; }
       const nova = s.data();
       if (!aula) calculaNovos(nova); else marcaMudancas(aula, nova);
       const primeira = !aula; aula = nova; pinta();
-      /* só manda o avatar uma vez ao abrir (e quando o aluno muda o avatar): mandar a cada atualização fazia dois aparelhos com avatares diferentes regravarem um o do outro sem parar */
+      const nvEl = $('cart-nivel-aula');
+      if (nvEl && nova && nova.nivelProf) { nvEl.innerHTML = `<b>${esc(nova.nivelProf)}</b>`; nvEl.hidden = false; }
       if (primeira) mandaAvatar();
       if (!temAtiv) getDoc(doc(db, 'atividades', meuEmail)).then(x => { if (x.exists()) { temAtiv = true; if (aula) pinta(); } }).catch(() => {});
     }, e => { console.warn(e); if (!aula) area.innerHTML = `<section class="cx"><p class="eyebrow">${t('aulaPart')}</p><p class="mut peq">${t(e && e.code === 'permission-denied' ? 'semPermissao' : 'erroAulas')}</p></section>`; });
