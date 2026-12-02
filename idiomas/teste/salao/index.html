@@ -510,6 +510,11 @@
         🍵 <span lang="ja"><ruby>喫茶<rt>きっさ</rt></ruby></span> <small class="trad">Café</small>
       </button>
 
+      <button type="button" class="spot" data-loja="licoes" style="left:53.5%;top:58%">
+        <span class="dot-pulse" aria-hidden="true"></span>
+        ✨ <span lang="ja"><ruby>掲示板<rt>けいじばん</rt></ruby></span> <small class="trad">Lições</small>
+      </button>
+
       <!-- Objetos clicáveis do beco (tudo mostra o nome em japonês!) -->
       <button type="button" class="secret-spot" data-secret="lanterna" style="left:6.5%;top:14%" aria-label="提灯">🏮</button>
       <button type="button" class="secret-spot" data-secret="ceu" style="left:50%;top:10%" aria-label="空">🌇</button>
@@ -616,6 +621,7 @@
     <div class="beco-dock">
       <span class="dock-dica">👣 Arraste no celular para passear pelo beco · Toque nos objetos ou nas colegas!</span>
       <div class="dock-atalhos">
+        <a class="dock-pill" href="./licoes/" style="border-color:var(--lantern);background:var(--lantern-soft);color:#fce6b8">✨ Lições &amp; Opostos</a>
         <a class="dock-pill" href="./mala/">🧳 Mala Express</a>
         <a class="dock-pill" href="./dupla/">👥 Jogos em Dupla</a>
         <a class="dock-pill" href="/aluno/teste/#desempenho">📊 Meu Gráfico</a>
@@ -661,7 +667,9 @@
   const btnStreak = document.getElementById('btnStreak');
   function syncStreak() {
     const s = UniSalao.getStreak();
-    btnStreak.textContent = s.claimedToday ? `🔥 ${s.count}d` : '🔥 +25 XP';
+    btnStreak.innerHTML = s.claimedToday
+      ? `🔥 ${s.count}<ruby>日<rt>にち</rt></ruby><span class="ro" style="font-size:11px;opacity:.85"> nichi</span><span class="trad" style="font-size:11.5px;opacity:.85"> (Ofensiva)</span>`
+      : `🔥 <ruby>連続<rt>れんぞく</rt></ruby> +25 XP<span class="ro" style="font-size:11px;opacity:.85"> renzoku</span><span class="trad" style="font-size:11.5px;opacity:.85"> (Ofensiva)</span>`;
     btnStreak.classList.toggle('on', s.claimedToday);
   }
   btnStreak.addEventListener('click', () => {
@@ -723,6 +731,15 @@
       plain: 'きっさ！コーヒーを のみながら ゆっくり やすみましょう。',
       desc: 'Café Yokocho · Sente à mesa, peça cafés/doces e converse com o Master.',
       href: './cafe/'
+    },
+    licoes: {
+      x: 53.5, y: 84,
+      titHtml: '✨ <ruby>掲示板<rt>けいじばん</rt></ruby> · Lições',
+      ro: 'keijiban · issho ni renshuu shimashou!',
+      jpHtml: '<ruby>反対語<rt>はんたいご</rt></ruby>や <ruby>動詞<rt>どうし</rt></ruby>を <ruby>楽<rt>たの</rt></ruby>しく <ruby>練習<rt>れんしゅう</rt></ruby>しましょう！',
+      plain: 'けいじばん！はんたいごや どうしを たのしく れんしゅうしましょう！',
+      desc: 'Lições do Beco · Adjetivos e Opostos, Verbos em Par e Dias da Semana em rodadas rápidas com XP.',
+      href: './licoes/'
     }
   };
 

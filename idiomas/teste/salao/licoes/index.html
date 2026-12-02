@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lições do Beco · Adjetivos, Verbos &amp; Dias · Salão Unirversos (Teste)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../salao.css?v=6">
+<style>
+  /* ===== CENA COMPACTA DE LIÇÕES DO BECO ===== */
+  .licao-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .licao-tabs .btn.on { background: var(--sakura); border-color: var(--sakura); color: #fff; }
+
+  .cena-topo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(62, 69, 97, 0.72), rgba(54, 42, 46, 0.78));
+    border: 1.5px solid rgba(236, 192, 114, 0.35);
+    border-radius: 22px;
+    padding: 14px 16px;
+  }
+  @media (max-width: 600px) { .cena-topo { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+
+  .av-palco {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--washi);
+    border: 3px solid var(--lantern);
+    box-shadow: 0 8px 20px rgba(15, 10, 14, 0.4);
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    flex: none;
+  }
+  .av-palco svg { width: 100%; height: 100%; display: block; }
+  .av-palco.pulando { animation: avPulo 0.45s ease; }
+  @keyframes avPulo { 0%,100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-9px) scale(1.06); } }
+
+  .balao-cena {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #59433b;
+    border-left: 5px solid var(--sakura);
+    border-radius: 18px;
+    padding: 10px 14px;
+    font-size: 14.5px;
+    box-shadow: var(--shadow-sm);
+  }
+  .balao-cena strong { color: #9e4b3e; }
+
+  /* Filtros & modos */
+  .fil-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .fil-rot { font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); margin-right: 4px; }
+  .chip {
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(251, 243, 230, 0.06);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: 0.14s ease;
+  }
+  .chip:hover { border-color: var(--lantern); }
+  .chip.on { background: var(--lantern); border-color: var(--lantern); color: #362722; }
+
+  .modo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 700px) { .modo-grid { grid-template-columns: 1fr; } }
+  .modo-card {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #d6c2ae;
+    border-left: 5px solid var(--c, var(--sakura));
+    border-radius: 18px;
+    padding: 14px;
+    text-align: left;
+    display: grid;
+    gap: 4px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .modo-card:hover { transform: translateY(-2px); border-color: var(--sakura); }
+  .modo-card h3 { color: var(--washi-ink); font-size: 17px; }
+  .modo-card p { margin: 0; font-size: 13px; color: #6b5852; }
+
+  /* HUD da rodada */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hud-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stat-pill {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(251, 243, 230, 0.09);
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .stat-pill.combo { border-color: rgba(236, 192, 114, 0.5); color: var(--lantern); }
+  .prog-bar { height: 8px; border-radius: 999px; background: rgba(251, 243, 230, 0.12); overflow: hidden; }
+  .prog-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--sakura), var(--lantern)); transition: width 0.25s ease; }
+
+  /* Carta principal da pergunta (Papel Washi) */
+  .carta-washi {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #59433b;
+    border-radius: 22px;
+    padding: 20px;
+    display: grid;
+    gap: 10px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .carta-washi rt { color: #9e4b3e; }
+  .carta-tag {
+    justify-self: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 11px;
+    border-radius: 999px;
+    background: #f4e2c7;
+    color: #7c4d1a;
+  }
+  .carta-jp {
+    font-family: var(--f-display);
+    font-size: clamp(28px, 6vw, 44px);
+    font-weight: 800;
+    line-height: 1.25;
+    color: #3a2b28;
+  }
+  .carta-frase {
+    font-size: clamp(18px, 3.2vw, 23px);
+    font-weight: 700;
+    line-height: 1.6;
+    color: #3a2b28;
+  }
+  .lacuna {
+    display: inline-block;
+    min-width: 3.4em;
+    padding: 0 10px;
+    margin: 0 3px;
+    border-radius: 10px;
+    border: 2px dashed var(--sakura);
+    background: #fff5ef;
+    color: var(--sakura);
+    font-weight: 800;
+  }
+  .carta-ro { font-size: 14px; font-weight: 700; color: #9e4b3e; }
+  .carta-pt { font-size: 14.5px; color: #6b5852; }
+  .carta-washi .btn { background: #fff; color: #42322e; border-color: #d6c2ae; }
+
+  /* Opções de resposta */
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) { .ops-grid { grid-template-columns: 1fr; } }
+  .op-btn {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #d6c2ae;
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 3px;
+    text-align: center;
+    transition: transform 0.13s ease, border-color 0.13s ease, background 0.13s ease;
+  }
+  .op-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--sakura); background: #fffaf2; }
+  .op-btn:disabled { cursor: default; }
+  .op-btn .op-jp { font-family: var(--f-display); font-size: 22px; font-weight: 800; }
+  .op-btn rt { color: #9e4b3e; }
+  .op-btn .op-sub { font-size: 12.5px; color: #7a625a; font-weight: 700; }
+  .op-btn.ok { background: #e4f3e7; border-color: #4d8a59; color: #224629; }
+  .op-btn.err { background: #fce7e4; border-color: #c74a3c; color: #6e221b; opacity: 0.85; }
+
+  /* Feedback pós-resposta */
+  .fb-box {
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .fb-box.ok { background: rgba(133, 176, 141, 0.2); border: 1.5px solid rgba(133, 176, 141, 0.55); }
+  .fb-box.err { background: rgba(217, 107, 92, 0.18); border: 1.5px solid rgba(217, 107, 92, 0.55); }
+
+  /* Modo Explorar: par lado a lado */
+  .par-dupla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 660px) { .par-dupla { grid-template-columns: 1fr; } }
+  .par-lado {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #d6c2ae;
+    border-top: 5px solid var(--c, var(--sakura));
+    border-radius: 20px;
+    padding: 16px;
+    display: grid;
+    gap: 8px;
+    text-align: left;
+  }
+  .par-lado rt { color: #9e4b3e; }
+  .par-lado .btn { background: #fff; color: #42322e; border-color: #d6c2ae; }
+  .par-ex {
+    background: #fff9f0;
+    border: 1px dashed #decbb6;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+
+  /* Cards dos 7 dias */
+  .dias-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .dia-card {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #d6c2ae;
+    border-top: 5px solid var(--lantern);
+    border-radius: 18px;
+    padding: 14px 12px;
+    min-height: 132px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 5px;
+    text-align: center;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .dia-card:hover { transform: translateY(-2px); border-color: var(--sakura); }
+  .dia-card .fr { font-family: var(--f-display); font-size: 28px; font-weight: 800; }
+  .dia-card small { font-size: 12px; color: #7a625a; }
+
+  /* Revisão de erros no fim */
+  .err-list { display: grid; gap: 8px; }
+  .err-item {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 1.5px solid #d6c2ae;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .err-item .btn { background: #fff; color: #42322e; border-color: #d6c2ae; }
+
+  .gate-box {
+    background: var(--washi);
+    color: var(--washi-ink);
+    border: 2px solid #59433b;
+    border-left: 6px solid var(--lantern);
+    border-radius: 20px;
+    padding: 18px;
+    display: grid;
+    gap: 8px;
+  }
+  .gate-box p { margin: 0; color: #5b4842; }
+</style>
+<script type="module" src="/idiomas/dados/conta.js?v=6"></script>
+</head>
+<body>
+<div class="wrap">
+  <!-- Topbar padrão do Salão -->
+  <nav class="topbar" aria-label="Lições do Beco">
+    <div class="brand-row">
+      <a class="btn sm" href="../">← Beco</a>
+      <span class="badge-teste">✨ Lições do Beco · Teste</span>
+    </div>
+    <div class="top-tools">
+      <button type="button" class="btn sm lantern" id="btnStreak">🔥 Ofensiva</button>
+      <span class="xp-pill" title="XP acumulado no Salão">✦ <span data-xp-val>0</span> XP</span>
+      <button type="button" class="btn sm" data-clima-btn>🏮 Noite</button>
+      <button type="button" class="btn sm" data-mute-btn aria-pressed="true">🔊 Som: ON</button>
+    </div>
+  </nav>
+
+  <!-- Barra de acessibilidade global do Salão -->
+  <div data-acess-bar></div>
+
+  <!-- Cena com Avatar + Balão -->
+  <section class="cena-topo" aria-label="Boas-vindas às Lições do Beco">
+    <div class="av-palco" id="avPalco">🧳</div>
+    <div class="balao-cena" id="balaoCena">
+      <strong>✨ Lições da Biblioteca no ritmo do Salão!</strong><br>
+      Escolha uma lição abaixo para treinar em rodadas rápidas, ouvir a pronúncia e ganhar <b>XP</b> para a Lojinha e o Café.
+    </div>
+  </section>
+
+  <!-- Seletor de Lição -->
+  <div class="licao-tabs" id="licaoTabs" role="tablist" aria-label="Lições disponíveis">
+    <button type="button" class="btn on" data-lic="adjetivos" role="tab" aria-selected="true">☯️ Adjetivos e Opostos</button>
+    <button type="button" class="btn" data-lic="verbos" role="tab" aria-selected="false">🏃 Verbos em Par</button>
+    <button type="button" class="btn" data-lic="dias" role="tab" aria-selected="false">🪐 Dias da Semana</button>
+  </div>
+
+  <!-- Aviso de login / permissão (quando necessário) -->
+  <div id="gateBox" class="gate-box" hidden></div>
+
+  <!-- TELA 1: MENU DA LIÇÃO (filtros + escolha do modo) -->
+  <section class="card b-sakura" id="telaMenu" hidden>
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <p class="eyebrow" id="menuEyebrow">✦ 形容詞と反対語</p>
+        <h1 id="menuTitulo">Adjetivos e Opostos</h1>
+        <p class="sub" id="menuSub"></p>
+      </div>
+      <a class="btn sm sky" id="linkBiblioteca" href="/idiomas/atividades/adjetivos/">✍️ Escrever frases na Biblioteca →</a>
+    </div>
+
+    <div id="filtrosWrap" style="display:grid;gap:8px">
+      <div class="fil-row"><span class="fil-rot">Nível</span><div class="fil-row" id="filNivel"></div></div>
+      <div class="fil-row"><span class="fil-rot" id="fil2Rot">Tipo</span><div class="fil-row" id="fil2"></div></div>
+      <p class="sub" id="filConta" style="font-size:13px"></p>
+    </div>
+
+    <div class="modo-grid" id="modoGrid"></div>
+  </section>
+
+  <!-- TELA 2: JOGO RÁPIDO (Oposto / Frase / Quiz dos Dias) -->
+  <section class="card b-lantern" id="telaJogo" hidden>
+    <div class="hud">
+      <div class="hud-pills">
+        <span class="stat-pill" id="hudProg">1 / 8</span>
+        <span class="stat-pill">Pontos: <b id="hudPts">0</b></span>
+        <span class="stat-pill combo">Combo: <b id="hudCombo">x1</b></span>
+      </div>
+      <button type="button" class="btn sm" id="btnSairJogo">← Trocar modo</button>
+    </div>
+    <div class="prog-bar"><i id="progFill" style="width:0%"></i></div>
+
+    <div class="carta-washi" id="cartaPalco"></div>
+    <div class="ops-grid" id="opsGrid"></div>
+    <div class="fb-box" id="fbBox" hidden></div>
+  </section>
+
+  <!-- TELA 3: EXPLORAR / VIRAR CARDS -->
+  <section class="card b-sage" id="telaExplorar" hidden>
+    <div class="hud">
+      <div>
+        <p class="eyebrow" id="expEy">✦ Explorar</p>
+        <h2 id="expTit">Par 1 de 10</h2>
+      </div>
+      <div class="row">
+        <button type="button" class="btn sm" id="btnExpEmbaralhar">🔀 Embaralhar</button>
+        <button type="button" class="btn sm" id="btnSairExp">← Trocar modo</button>
+      </div>
+    </div>
+    <div id="expCorpo"></div>
+    <div class="row" style="justify-content:space-between" id="expNav">
+      <button type="button" class="btn" id="btnExpAnt">← Anterior</button>
+      <button type="button" class="btn pri" id="btnExpProx">Próximo →</button>
+    </div>
+  </section>
+
+  <!-- TELA 4: RESUMO DA RODADA -->
+  <section class="card b-lantern" id="telaFim" hidden>
+    <div>
+      <p class="eyebrow">✦ おつかれさま！</p>
+      <h2 id="fimTit">Rodada concluída!</h2>
+      <p class="sub" id="fimSub"></p>
+    </div>
+    <div id="errosWrap" hidden>
+      <h3 style="margin-bottom:8px">Para revisar (salve no Caderno se quiser!)</h3>
+      <div class="err-list" id="errosLista"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn pri" id="btnJogarNovo">🔄 Nova rodada</button>
+      <button type="button" class="btn" id="btnVoltarMenu">Trocar modo</button>
+      <a class="btn lantern" href="../lojinha/">👘 Lojinha</a>
+      <a class="btn sky" href="/aluno/teste/#desempenho">📊 Meu gráfico</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>UNI<span style="color:var(--sakura)">R</span>VERSOS · Lições do Beco (Área de Teste)</span>
+    <span><a href="../">← Voltar ao Beco</a> · <a href="/idiomas/atividades/">Biblioteca completa</a></span>
+  </footer>
+</div>
+
+<script src="/idiomas/dados/avatar.js?v=20261016b"></script>
+<script src="/idiomas/dados/velocidade-voz.js?v=1"></script>
+<script src="/idiomas/dados/audio-mapa.js?v=jogos1"></script>
+<script src="../sfx.js?v=6"></script>
+<script type="module">
+import { auth, db } from "/idiomas/dados/conta.js?v=6";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const KANJI_RE = /[\u4e00-\u9faf\u3400-\u4dbf々ヶ]/;
+const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+
+/* ---------- Configuração das 3 lições (só metadados; o conteúdo vem do Firestore biblioteca/{id}) ---------- */
+const LICOES = {
+  adjetivos: {
+    id: 'adjetivos',
+    tipo: 'pares',
+    eyebrow: '✦ 形容詞と反対語 · Pares de Opostos',
+    titulo: '☯️ Adjetivos e Opostos',
+    sub: 'Treine opostos em rodadas leves, complete frases reais ou explore os pares com áudio.',
+    urlBib: '/idiomas/atividades/adjetivos/',
+    ladoT: 'Adjetivo',
+    ladoI: 'Oposto',
+    campo2: 'g',
+    rot2: 'Tipo',
+    modos: [
+      { id: 'oposto', cor: 'var(--sakura)', ic: '⚡', tit: 'Achar o Oposto', desc: 'Veja um adjetivo e toque no oposto certo entre 4 cartas. Rodada rápida de 8!' },
+      { id: 'frase',  cor: 'var(--lantern)', ic: '💬', tit: 'Qual combina na frase?', desc: 'Leia a frase com lacuna e escolha qual dos dois opostos encaixa.' },
+      { id: 'explorar', cor: 'var(--sage)', ic: '🎴', tit: 'Explorar os Pares', desc: 'Veja o adjetivo e o oposto lado a lado, ouça o áudio e salve no Caderno.' }
+    ]
+  },
+  verbos: {
+    id: 'verbos',
+    tipo: 'pares',
+    eyebrow: '✦ 他動詞と自動詞 · Ação vs Aconteceu Sozinho',
+    titulo: '🏃 Verbos em Par',
+    sub: 'Compare quem age (他動詞 · を) e o que acontece sozinho (自動詞 · が) em cenas rápidas.',
+    urlBib: '/idiomas/atividades/verbos/',
+    ladoT: 'Transitivo · 他動詞 (を)',
+    ladoI: 'Intransitivo · 自動詞 (が)',
+    campo2: 'tema',
+    rot2: 'Tema',
+    modos: [
+      { id: 'oposto', cor: 'var(--sakura)', ic: '⚡', tit: 'Achar o Par', desc: 'Dado um verbo, encontre o par correspondente (transitivo ↔ intransitivo).' },
+      { id: 'frase',  cor: 'var(--lantern)', ic: '💬', tit: 'Quem fez ou sozinho?', desc: 'Leia a frase real com lacuna e escolha o verbo certo do par.' },
+      { id: 'explorar', cor: 'var(--sage)', ic: '🎴', tit: 'Explorar os Pares', desc: 'Compare os dois verbos lado a lado com exemplo, áudio e Caderno.' }
+    ]
+  },
+  dias: {
+    id: 'dias',
+    tipo: 'dias',
+    eyebrow: '✦ 曜日 · 七曜 · Os 7 Luminares',
+    titulo: '🪐 Dias da Semana',
+    sub: 'Vire os cards dos 7 dias e astros ou jogue o desafio rápido no clima do Salão.',
+    urlBib: '/idiomas/atividades/dias-da-semana/',
+    modos: [
+      { id: 'quiz', cor: 'var(--sakura)', ic: '🎯', tit: 'Desafio dos 7 Luminares', desc: 'Responda as perguntas da lição com combo, áudio e XP do Salão.' },
+      { id: 'cards', cor: 'var(--sage)', ic: '🎴', tit: 'Cards para Virar', desc: 'Toque nos cards dos 7 dias e expressões de tempo para memorizar e ouvir.' }
+    ]
+  }
+};
+
+/* ---------- Utilitários de Ruby / Frase com Lacuna ---------- */
+function wordHtml(v) {
+  if (!v) return '';
+  const j = String(v.j || '');
+  const ka = String(v.ka || '');
+  if (ka && KANJI_RE.test(j) && ka !== j) return `<ruby>${esc(j)}<rt>${esc(ka)}</rt></ruby>`;
+  return esc(j);
+}
+
+function tokenHtml(tk, texto) {
+  if (!Array.isArray(tk) || !tk.length) return esc(texto || '');
+  return tk.map(t => {
+    const s = String(t[0] || ''), r = String(t[1] || '');
+    if (r && KANJI_RE.test(s) && r !== s) return `<ruby>${esc(s)}<rt>${esc(r)}</rt></ruby>`;
+    return esc(s);
+  }).join('');
+}
+
+function fraseComLacuna(v) {
+  const alvo = String(v.j || '');
+  const raiz = alvo.length >= 2 ? alvo.slice(0, -1) : alvo;
+  const blank = '<span class="lacuna">　　</span>';
+
+  /* 1) Se tiver tokens (xt), procura pela forma de dicionário ou texto */
+  if (Array.isArray(v.xt) && v.xt.length) {
+    let achou = false;
+    const html = v.xt.map(t => {
+      const s = String(t[0] || ''), r = String(t[1] || ''), l = String(t[2] || '');
+      if (!achou && (l === alvo || s === alvo || (raiz.length >= 2 && (l.startsWith(raiz) || s.startsWith(raiz))))) {
+        achou = true;
+        return blank;
+      }
+      if (r && KANJI_RE.test(s) && r !== s) return `<ruby>${esc(s)}<rt>${esc(r)}</rt></ruby>`;
+      return esc(s);
+    }).join('');
+    if (achou) return { html, comLacuna: true };
+  }
+
+  /* 2) Fallback por texto simples */
+  const x = String(v.x || '');
+  if (alvo && x.includes(alvo)) {
+    return { html: esc(x).replace(esc(alvo), blank), comLacuna: true };
+  }
+  if (raiz.length >= 2 && x.includes(raiz)) {
+    const idx = x.indexOf(raiz);
+    const antes = esc(x.slice(0, idx));
+    const resto = x.slice(idx + raiz.length).replace(/^[\u3040-\u309f]{1,4}/, '');
+    return { html: antes + blank + esc(resto), comLacuna: true };
+  }
+  return { html: tokenHtml(v.xt, x), comLacuna: false };
+}
+
+function falaPalavra(v) {
+  UniSalao.speak(v.ka || v.j || '');
+}
+
+/* ---------- Avatar & Ofensiva ---------- */
+const avPalco = $('avPalco');
+const balaoCena = $('balaoCena');
+function atualizaAvatar() {
+  avPalco.innerHTML = UniSalao.avatarHTML({ viewBox: '36 36 168 168' });
+}
+atualizaAvatar();
+
+function falaAvatar(html, pular) {
+  balaoCena.innerHTML = html;
+  if (pular) {
+    avPalco.classList.remove('pulando');
+    void avPalco.offsetWidth;
+    avPalco.classList.add('pulando');
+  }
+}
+
+const btnStreak = $('btnStreak');
+function syncStreak() {
+  const s = UniSalao.getStreak();
+  btnStreak.innerHTML = s.claimedToday
+    ? `🔥 ${s.count}<ruby>日<rt>にち</rt></ruby><span class="ro" style="font-size:11px;opacity:.85"> nichi</span><span class="trad" style="font-size:11.5px;opacity:.85"> (Ofensiva)</span>`
+    : `🔥 <ruby>連続<rt>れんぞく</rt></ruby> +25 XP<span class="ro" style="font-size:11px;opacity:.85"> renzoku</span><span class="trad" style="font-size:11.5px;opacity:.85"> (Ofensiva)</span>`;
+  btnStreak.classList.toggle('on', s.claimedToday);
+}
+btnStreak.addEventListener('click', () => {
+  const r = UniSalao.claimDailyStreak();
+  if (!r.ok) UniSalao.toast('Ofensiva de hoje já resgatada! Volte amanhã 🔥');
+  syncStreak();
+});
+syncStreak();
+
+/* ---------- Estado e Cache do Firestore (nunca gravamos conteúdo no repo) ---------- */
+const cacheBib = {};
+let userAtual = null;
+let licAtual = (new URLSearchParams(location.search).get('l') || 'adjetivos');
+if (!LICOES[licAtual]) licAtual = 'adjetivos';
+let filNv = '';
+let fil2 = '';
+
+/* Estado de rodada */
+let modoAtual = '';
+let fila = [];
+let idx = 0;
+let pts = 0;
+let combo = 0;
+let acertos = 0;
+let erros = [];
+let resolvido = false;
+let tInicio = 0;
+
+/* Estado do modo Explorar */
+let expLista = [];
+let expIdx = 0;
+let viradosDias = {};
+
+function mostraTela(qual) {
+  ['telaMenu', 'telaJogo', 'telaExplorar', 'telaFim'].forEach(id => {
+    $(id).hidden = (id !== qual);
+  });
+}
+
+function mostraGate(titulo, texto, comBtn) {
+  ['telaMenu', 'telaJogo', 'telaExplorar', 'telaFim'].forEach(id => { $(id).hidden = true; });
+  $('gateBox').hidden = false;
+  $('gateBox').innerHTML = `
+    <h2 style="color:#42322e">${titulo}</h2>
+    <p>${texto}</p>
+    ${comBtn ? `<div class="row" style="margin-top:4px"><a class="btn pri" href="/idiomas/atividades/">Abrir Biblioteca Unirversos</a><a class="btn" href="../" style="background:#fff;color:#42322e;border-color:#d6c2ae">← Voltar ao Beco</a></div>` : ''}
+  `;
+}
+
+async function carregaLicao(id) {
+  if (cacheBib[id]) return cacheBib[id];
+  try {
+    const snap = await getDoc(doc(db, 'biblioteca', id));
+    if (!snap.exists()) return { ok: false, motivo: 'vazio' };
+    const d = snap.data();
+    const itens = JSON.parse(d.itens || '[]');
+    cacheBib[id] = { ok: true, titulo: d.titulo || LICOES[id].titulo, sub: d.sub || LICOES[id].sub, itens };
+    return cacheBib[id];
+  } catch (e) {
+    return { ok: false, motivo: 'permissao' };
+  }
+}
+
+/* ---------- Filtros dos Pares ---------- */
+function paresFiltrados() {
+  const dados = cacheBib[licAtual];
+  if (!dados || !Array.isArray(dados.itens)) return [];
+  const cfg = LICOES[licAtual];
+  return dados.itens.filter(p => {
+    if (filNv && p.nv !== filNv) return false;
+    if (fil2 && p.t[cfg.campo2] !== fil2 && p.i[cfg.campo2] !== fil2) return false;
+    return true;
+  });
+}
+
+function pintaFiltros() {
+  const cfg = LICOES[licAtual];
+  const dados = cacheBib[licAtual];
+  if (cfg.tipo !== 'pares') {
+    $('filtrosWrap').hidden = true;
+    return;
+  }
+  $('filtrosWrap').hidden = false;
+  $('fil2Rot').textContent = cfg.rot2;
+  const itens = dados.itens || [];
+  const niveis = [...new Set(itens.map(p => p.nv).filter(Boolean))].sort();
+  const vals2 = [...new Set(itens.flatMap(p => [p.t && p.t[cfg.campo2], p.i && p.i[cfg.campo2]]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'pt'));
+
+  $('filNivel').innerHTML = ['', ...niveis].map(v =>
+    `<button type="button" class="chip${filNv === v ? ' on' : ''}" data-fnv="${esc(v)}">${esc(v || 'Todos')}</button>`
+  ).join('');
+  $('fil2').innerHTML = ['', ...vals2].map(v =>
+    `<button type="button" class="chip${fil2 === v ? ' on' : ''}" data-f2="${esc(v)}">${esc(v || 'Todos')}</button>`
+  ).join('');
+
+  const n = paresFiltrados().length;
+  $('filConta').textContent = `${n} ${n === 1 ? 'par disponível' : 'pares disponíveis'} com esse filtro (cada rodada sorteia até 8).`;
+}
+
+$('filNivel').addEventListener('click', e => {
+  const b = e.target.closest('[data-fnv]');
+  if (!b) return;
+  filNv = b.dataset.fnv;
+  UniSalao.sfx.click();
+  pintaFiltros();
+});
+$('fil2').addEventListener('click', e => {
+  const b = e.target.closest('[data-f2]');
+  if (!b) return;
+  fil2 = b.dataset.f2;
+  UniSalao.sfx.click();
+  pintaFiltros();
+});
+
+/* ---------- Abrir uma Lição ---------- */
+async function abreLicao(id) {
+  licAtual = id;
+  filNv = '';
+  fil2 = '';
+  document.querySelectorAll('#licaoTabs [data-lic]').forEach(b => {
+    const on = b.dataset.lic === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+
+  if (!userAtual) {
+    mostraGate(
+      '🔒 Entre com a sua conta da Unirversos',
+      'As lições vêm direto da sua Biblioteca (protegidas por login). Toque no botão de conta no canto da tela para entrar.',
+      false
+    );
+    return;
+  }
+
+  $('gateBox').hidden = true;
+  falaAvatar('<strong>Carregando lição da Biblioteca…</strong>');
+  const res = await carregaLicao(id);
+  if (!res.ok) {
+    mostraGate(
+      res.motivo === 'permissao' ? '✦ Material exclusivo para alunas liberadas' : '✦ Lição ainda não carregada',
+      res.motivo === 'permissao'
+        ? 'Peça para a Aline Sensei liberar esta atividade na sua ficha. Enquanto isso, você pode aproveitar o Karaokê, Sushi, Konbini e Café no Beco!'
+        : 'O conteúdo desta lição ainda não está disponível no Firebase.',
+      true
+    );
+    return;
+  }
+
+  const cfg = LICOES[id];
+  $('menuEyebrow').textContent = cfg.eyebrow;
+  $('menuTitulo').textContent = cfg.titulo;
+  $('menuSub').textContent = cfg.sub;
+  $('linkBiblioteca').href = cfg.urlBib;
+
+  pintaFiltros();
+  $('modoGrid').innerHTML = cfg.modos.map(m => `
+    <button type="button" class="modo-card" data-modo="${m.id}" style="--c:${m.cor}">
+      <div style="font-size:24px;line-height:1">${m.ic}</div>
+      <h3>${esc(m.tit)}</h3>
+      <p>${esc(m.desc)}</p>
+    </button>
+  `).join('');
+
+  falaAvatar(`<strong>${esc(cfg.titulo)}</strong> pronta! Escolha um modo abaixo — cada acerto dá XP para a Lojinha!`, true);
+  mostraTela('telaMenu');
+}
+
+$('licaoTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-lic]');
+  if (!b) return;
+  UniSalao.sfx.click();
+  abreLicao(b.dataset.lic);
+});
+
+$('modoGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-modo]');
+  if (!b) return;
+  UniSalao.sfx.click();
+  iniciaModo(b.dataset.modo);
+});
+
+/* ---------- Iniciar Modos ---------- */
+function iniciaModo(modo) {
+  modoAtual = modo;
+  const cfg = LICOES[licAtual];
+  const dados = cacheBib[licAtual];
+
+  if (cfg.tipo === 'pares') {
+    const lista = paresFiltrados();
+    if (!lista.length) {
+      UniSalao.toast('Nenhum par com esse filtro — mude para "Todos".');
+      return;
+    }
+    if (modo === 'explorar') {
+      expLista = shuffle(lista);
+      expIdx = 0;
+      pintaExplorarPar();
+      mostraTela('telaExplorar');
+      return;
+    }
+    /* Monta rodada de até 8 perguntas */
+    const todos = dados.itens || [];
+    const sorteados = shuffle(lista).slice(0, Math.min(8, lista.length));
+    fila = sorteados.map(par => {
+      const ladoPerg = Math.random() < 0.5 ? 't' : 'i';
+      const ladoResp = ladoPerg === 't' ? 'i' : 't';
+      const perg = par[ladoPerg];
+      const resp = par[ladoResp];
+
+      if (modo === 'oposto') {
+        const poolDistr = shuffle(todos.filter(x => x.n !== par.n)).slice(0, 3).map(x => x[ladoResp]);
+        const ops = shuffle([resp, ...poolDistr]).map(v => ({ v, ok: v.j === resp.j && v.sig === resp.sig }));
+        return { tipo: 'oposto', par, perg, resp, ladoPerg, ladoResp, ops };
+      } else {
+        /* Modo frase: escolhe entre os dois lados do par */
+        const alvo = Math.random() < 0.5 ? par.t : par.i;
+        const outro = alvo === par.t ? par.i : par.t;
+        const lac = fraseComLacuna(alvo);
+        const ops = shuffle([
+          { v: alvo, ok: true, rot: alvo === par.t ? cfg.ladoT : cfg.ladoI },
+          { v: outro, ok: false, rot: outro === par.t ? cfg.ladoT : cfg.ladoI }
+        ]);
+        return { tipo: 'frase', par, alvo, outro, lac, ops };
+      }
+    });
+  } else if (cfg.tipo === 'dias') {
+    const C = dados.itens;
+    if (modo === 'cards') {
+      viradosDias = {};
+      pintaCardsDias(C);
+      mostraTela('telaExplorar');
+      return;
+    }
+    fila = (C.jogo || []).map(q => ({
+      tipo: 'dias',
+      q,
+      ops: shuffle(q.ops.map((txt, oi) => ({ txt, ok: oi === q.r })))
+    }));
+  }
+
+  idx = 0; pts = 0; combo = 0; acertos = 0; erros = []; resolvido = false; tInicio = performance.now();
+  pintaPergunta();
+  mostraTela('telaJogo');
+}
+
+/* ---------- Renderização da Pergunta (Jogo Rápido) ---------- */
+function pintaPergunta() {
+  const item = fila[idx];
+  const cfg = LICOES[licAtual];
+  resolvido = false;
+  $('fbBox').hidden = true;
+  $('hudProg').textContent = `${idx + 1} / ${fila.length}`;
+  $('hudPts').textContent = String(pts);
+  $('hudCombo').textContent = 'x' + Math.max(1, combo);
+  $('progFill').style.width = ((idx / fila.length) * 100) + '%';
+
+  if (item.tipo === 'oposto') {
+    const rotPerg = item.ladoPerg === 't' ? cfg.ladoT : cfg.ladoI;
+    const rotAlvo = item.ladoResp === 't' ? cfg.ladoT : cfg.ladoI;
+    $('cartaPalco').innerHTML = `
+      <span class="carta-tag">${esc(item.par.nv || '')} · Qual é o ${esc(rotAlvo)}?</span>
+      <div class="carta-jp" lang="ja">${wordHtml(item.perg)}</div>
+      <div class="carta-ro ro-block">${esc(item.perg.ro || '')}</div>
+      <div class="carta-pt trad-block">${esc(item.perg.sig || '')}</div>
+      <div class="row" style="justify-content:center">
+        <button type="button" class="btn sm" id="btnOuvirPerg">🔊 Ouvir</button>
+        <span style="font-size:12px;color:#7a625a;font-weight:700">${esc(rotPerg)}${item.perg.g ? ' · ' + esc(item.perg.g) : ''}</span>
+      </div>
+    `;
+    $('btnOuvirPerg').onclick = () => falaPalavra(item.perg);
+    falaPalavra(item.perg);
+
+    $('opsGrid').innerHTML = item.ops.map((o, i) => `
+      <button type="button" class="op-btn" data-oi="${i}">
+        <span class="op-jp" lang="ja">${wordHtml(o.v)}</span>
+        <span class="op-sub ro-block">${esc(o.v.ro || '')}</span>
+        <span class="op-sub trad-block">${esc(o.v.sig || '')}</span>
+      </button>
+    `).join('');
+  } else if (item.tipo === 'frase') {
+    $('cartaPalco').innerHTML = `
+      <span class="carta-tag">${esc(item.par.nv || '')} · ${item.lac.comLacuna ? 'Complete a frase' : 'Qual combina com a frase?'}</span>
+      <div class="carta-frase" lang="ja">${item.lac.html}</div>
+      <div class="carta-pt" style="font-weight:700">${esc(item.alvo.tr || '')}</div>
+      <div class="row" style="justify-content:center">
+        <button type="button" class="btn sm" id="btnOuvirFrase">🔊 Ouvir frase completa</button>
+      </div>
+    `;
+    $('btnOuvirFrase').onclick = () => UniSalao.speak(item.alvo.x || '');
+
+    $('opsGrid').innerHTML = item.ops.map((o, i) => `
+      <button type="button" class="op-btn" data-oi="${i}">
+        <span class="op-sub">${esc(o.rot)}</span>
+        <span class="op-jp" lang="ja">${wordHtml(o.v)}</span>
+        <span class="op-sub ro-block">${esc(o.v.ro || '')}</span>
+        <span class="op-sub trad-block">${esc(o.v.sig || '')}</span>
+      </button>
+    `).join('');
+  } else if (item.tipo === 'dias') {
+    const q = item.q;
+    $('cartaPalco').innerHTML = `
+      <span class="carta-tag">${esc(q.cat || 'Desafio')} · ${esc(q.ast || '')}</span>
+      ${q.k ? `<div class="carta-jp" lang="ja">${esc(q.k)}</div>` : ''}
+      <div class="carta-frase">${esc(q.q || '')}</div>
+    `;
+    $('opsGrid').innerHTML = item.ops.map((o, i) => `
+      <button type="button" class="op-btn" data-oi="${i}">
+        <span class="op-jp" lang="ja">${esc(o.txt)}</span>
+      </button>
+    `).join('');
+  }
+}
+
+$('opsGrid').addEventListener('click', e => {
+  if (resolvido) return;
+  const btn = e.target.closest('[data-oi]');
+  if (!btn) return;
+  resolvido = true;
+
+  const item = fila[idx];
+  const escolha = +btn.dataset.oi;
+  const acertou = !!item.ops[escolha].ok;
+
+  document.querySelectorAll('#opsGrid .op-btn').forEach((el, i) => {
+    el.disabled = true;
+    if (item.ops[i].ok) el.classList.add('ok');
+    else if (i === escolha) el.classList.add('err');
+  });
+
+  let resumoTxt = '', cadTexto = '';
+  if (item.tipo === 'oposto') {
+    resumoTxt = `${item.perg.j} (${item.perg.sig}) ↔ ${item.resp.j} (${item.resp.sig})`;
+    cadTexto = `${item.perg.j} (${item.perg.ka || item.perg.ro}) = ${item.perg.sig} ↔ ${item.resp.j} (${item.resp.ka || item.resp.ro}) = ${item.resp.sig}`;
+    falaPalavra(item.resp);
+  } else if (item.tipo === 'frase') {
+    resumoTxt = `${item.alvo.j} (${item.alvo.sig}) · ${item.alvo.x}`;
+    cadTexto = `${item.alvo.j} (${item.alvo.sig}) — ${item.alvo.x} (${item.alvo.tr})`;
+    UniSalao.speak(item.alvo.x || '');
+  } else {
+    const certa = item.ops.find(o => o.ok);
+    resumoTxt = `${certa ? certa.txt : ''} · ${item.q.dica || ''}`;
+    cadTexto = `${item.q.k || ''} ${item.q.q} → ${certa ? certa.txt : ''}`;
+  }
+
+  if (acertou) {
+    acertos++;
+    combo++;
+    const ganho = 8 + Math.min(10, (combo - 1) * 2);
+    pts += ganho;
+    UniSalao.addXP(ganho);
+    UniSalao.sfx.combo(combo);
+    falaAvatar(`<strong>✨ Acertou! +${ganho} XP</strong> ${combo >= 3 ? `🔥 Combo x${combo}!` : ''}`, true);
+  } else {
+    combo = 0;
+    UniSalao.sfx.err();
+    erros.push({ resumoTxt, cadTexto });
+    falaAvatar('<strong>Quase!</strong> Veja o par certinho abaixo — errar ajuda o cérebro a fixar.');
+  }
+
+  $('hudPts').textContent = String(pts);
+  $('hudCombo').textContent = 'x' + Math.max(1, combo);
+
+  const fb = $('fbBox');
+  fb.className = 'fb-box ' + (acertou ? 'ok' : 'err');
+  fb.innerHTML = `
+    <div>
+      <strong>${acertou ? '✓ Muito bem!' : '✗ Resposta certa:'}</strong>
+      <div style="font-size:13.5px;margin-top:2px" lang="ja">${esc(resumoTxt)}</div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn sm" id="btnFbCad">📒 Caderno</button>
+      <button type="button" class="btn pri" id="btnProxPerg">${idx + 1 < fila.length ? 'Próxima →' : 'Ver resultado →'}</button>
+    </div>
+  `;
+  fb.hidden = false;
+  $('btnFbCad').onclick = () => UniSalao.saveToCaderno(cadTexto, LICOES[licAtual].titulo + ' · Salão');
+  $('btnProxPerg').onclick = () => {
+    idx++;
+    if (idx < fila.length) pintaPergunta();
+    else encerraRodada();
+  };
+});
+
+function encerraRodada() {
+  $('progFill').style.width = '100%';
+  const dur = Math.max(1, Math.round((performance.now() - tInicio) / 1000));
+  const prec = Math.round((acertos / Math.max(1, fila.length)) * 100);
+  UniSalao.sfx.fanfare();
+  UniSalao.recordSession({
+    jogo: 'licao-' + licAtual,
+    nomeJogo: LICOES[licAtual].titulo,
+    duracaoSeg: dur,
+    acertos,
+    erros: erros.length,
+    precisao: prec,
+    pts
+  });
+  syncStreak();
+
+  $('fimTit').textContent = prec === 100 ? '🌟 Rodada perfeita!' : `✓ ${acertos} de ${fila.length} certas!`;
+  $('fimSub').textContent = `Você ganhou +${pts} XP em ${dur}s (${prec}% de precisão). Já pode gastar na Lojinha ou no Café!`;
+  falaAvatar(`<strong>おつかれさま！</strong> ${acertos}/${fila.length} certas e +${pts} XP no bolso!`, true);
+
+  if (erros.length) {
+    $('errosWrap').hidden = false;
+    $('errosLista').innerHTML = erros.map((e, i) => `
+      <div class="err-item">
+        <span lang="ja">${esc(e.resumoTxt)}</span>
+        <button type="button" class="btn sm" data-ecad="${i}">📒 Salvar</button>
+      </div>
+    `).join('');
+  } else {
+    $('errosWrap').hidden = true;
+  }
+  mostraTela('telaFim');
+}
+
+$('errosLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-ecad]');
+  if (!b) return;
+  const er = erros[+b.dataset.ecad];
+  if (er) UniSalao.saveToCaderno(er.cadTexto, LICOES[licAtual].titulo + ' · Salão');
+});
+
+/* ---------- Modo Explorar (Pares lado a lado) ---------- */
+function renderLadoCard(v, rot, cor) {
+  return `
+    <div class="par-lado" style="--c:${cor}">
+      <div class="row" style="justify-content:space-between">
+        <span class="carta-tag" style="margin:0">${esc(rot)}${v.g ? ' · ' + esc(v.g) : ''}</span>
+        <div class="row">
+          <button type="button" class="btn sm" data-ouvir="${esc(v.ka || v.j)}">🔊</button>
+          <button type="button" class="btn sm" data-cad="${esc(`${v.j} (${v.ka || v.ro}) — ${v.sig}`)}">📒</button>
+        </div>
+      </div>
+      <div style="font-family:var(--f-display);font-size:30px;font-weight:800;line-height:1.2" lang="ja">${wordHtml(v)}</div>
+      <div class="ro-block" style="font-size:13px;color:#9e4b3e;font-weight:700">${esc(v.ro || '')}</div>
+      <div style="font-weight:700;font-size:15px">${esc(v.sig || '')}${v.nu ? ` <span style="font-weight:400;color:#6b5852">· ${esc(v.nu)}</span>` : ''}</div>
+      ${v.x ? `
+        <div class="par-ex">
+          <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap">
+            <div lang="ja" style="font-weight:700">${tokenHtml(v.xt, v.x)}</div>
+            <button type="button" class="btn sm" data-ouvir="${esc(v.x)}">🔊</button>
+          </div>
+          <div class="trad-block" style="font-size:13px;color:#6b5852;margin-top:4px">${esc(v.tr || '')}</div>
+        </div>` : ''}
+    </div>
+  `;
+}
+
+function pintaExplorarPar() {
+  const cfg = LICOES[licAtual];
+  const p = expLista[expIdx];
+  $('expEy').textContent = `${cfg.eyebrow} · ${p.nv || ''}`;
+  $('expTit').textContent = `Par ${expIdx + 1} de ${expLista.length}`;
+  $('expNav').hidden = false;
+  $('btnExpEmbaralhar').hidden = false;
+  $('expCorpo').innerHTML = `
+    <div class="par-dupla">
+      ${renderLadoCard(p.t, cfg.ladoT, 'var(--sakura)')}
+      ${renderLadoCard(p.i, cfg.ladoI, 'var(--sage)')}
+    </div>
+  `;
+}
+
+function pintaCardsDias(C) {
+  const lista = C.cards || [];
+  $('expEy').textContent = '✦ 曜日 · Cards para memorizar';
+  $('expTit').textContent = 'Toque no card para virar e ouvir';
+  $('expNav').hidden = true;
+  $('btnExpEmbaralhar').hidden = true;
+  $('expCorpo').innerHTML = `
+    <div class="dias-grid">
+      ${lista.map((c, i) => {
+        const v = !!viradosDias[i];
+        return `<button type="button" class="dia-card" data-dcard="${i}">
+          <small>${esc(c.t || '')}</small>
+          ${v
+            ? `<div style="font-size:13px;font-weight:700">${(c.v || []).map(esc).join(' · ')}</div><small>${esc(c.a || '')} ${esc(c.b || '')}</small>`
+            : `<span class="fr" lang="ja">${esc(c.f || '')}</span><small>toque para virar ↻</small>`}
+        </button>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+$('expCorpo').addEventListener('click', e => {
+  const o = e.target.closest('[data-ouvir]');
+  if (o) { UniSalao.speak(o.dataset.ouvir); return; }
+  const c = e.target.closest('[data-cad]');
+  if (c) { UniSalao.saveToCaderno(c.dataset.cad, LICOES[licAtual].titulo + ' · Salão'); return; }
+  const dc = e.target.closest('[data-dcard]');
+  if (dc) {
+    const i = +dc.dataset.dcard;
+    viradosDias[i] = !viradosDias[i];
+    const C = cacheBib.dias && cacheBib.dias.itens;
+    if (C) {
+      if (viradosDias[i] && C.cards[i]) UniSalao.speak(C.cards[i].f || '');
+      UniSalao.sfx.click();
+      pintaCardsDias(C);
+    }
+  }
+});
+
+$('btnExpAnt').onclick = () => { expIdx = (expIdx - 1 + expLista.length) % expLista.length; UniSalao.sfx.click(); pintaExplorarPar(); };
+$('btnExpProx').onclick = () => { expIdx = (expIdx + 1) % expLista.length; UniSalao.sfx.click(); pintaExplorarPar(); };
+$('btnExpEmbaralhar').onclick = () => { expLista = shuffle(expLista); expIdx = 0; UniSalao.sfx.click(); pintaExplorarPar(); };
+
+$('btnSairJogo').onclick = () => { UniSalao.sfx.click(); mostraTela('telaMenu'); };
+$('btnSairExp').onclick = () => { UniSalao.sfx.click(); mostraTela('telaMenu'); };
+$('btnVoltarMenu').onclick = () => { UniSalao.sfx.click(); mostraTela('telaMenu'); };
+$('btnJogarNovo').onclick = () => { UniSalao.sfx.click(); iniciaModo(modoAtual); };
+
+/* ---------- Auth do Firebase (reutiliza conta.js do site) ---------- */
+onAuthStateChanged(auth, u => {
+  userAtual = u || null;
+  abreLicao(licAtual);
+});
+</script>
+</body>
+</html>
