@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script type="module" src="/idiomas/dados/conta.js?v=6"></script>
-<script src="dados/voz-ja.js?v=1"></script>
+<script src="dados/voz-ja.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c24460">
 <title>Mapa · Unirversos Idiomas</title>
@@ -284,13 +284,17 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
 .dock-foot{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-top:4px}
 .dock-foot-g{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 </style>
-<link rel="stylesheet" href="dados/proporcao.css?v=1">
+<link rel="stylesheet" href="dados/proporcao.css?v=2">
 </head>
 <body class="ver-ro">
 
 <div class="novel-shell" id="app">
   <section class="hero-scene">
-    <img class="hero-img" id="heroImg" alt="">
+    <div class="cena-box">
+      <img class="hero-img" id="heroImg" alt="">
+      <div id="hsLayer"></div>
+      <div class="scene-bubble" id="sceneBubble" hidden></div>
+    </div>
     <header class="hud-top">
       <div class="hud-brand">
         <a href="./">← Trilha</a>
@@ -305,8 +309,6 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
         <button class="pill" type="button" id="btnCaderno">📒 Caderno (<span data-unicad-count>0</span>)</button>
       </div>
     </header>
-    <div id="hsLayer"></div>
-    <div class="scene-bubble" id="sceneBubble" hidden></div>
   </section>
 
   <nav class="el-bar">
@@ -326,7 +328,8 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
   </div>
 </div>
 
-<script src="dados/dicionario-caderno.js?v=2"></script>
+<script src="dados/ouvido-ja.js?v=1"></script>
+<script src="dados/dicionario-caderno.js?v=3"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 (function(){
@@ -685,6 +688,14 @@ function gerarAlvosVoz(c, req){
   return set;
 }
 
+/* falas com o nome: o reconhecimento escreve o nome em katakana (サウロ), então aceita qualquer nome no lugar certo */
+function nomeFalado(c, lido){
+  const p = c.ans.map(x => (Array.isArray(x) ? x[0] : x).split('|')[0]), i = p.indexOf('{NOME}');
+  if(i < 0 || !window.ouvidoJa) return false;
+  const a = ouvidoJa(p.slice(0, i).join('')), b = ouvidoJa(p.slice(i + 1).join(''));
+  return lido.startsWith(a) && lido.endsWith(b) && lido.length > a.length + b.length;
+}
+
 function renderCena(){
   const cenas = getListaCenas(), c = cenas[S.turno];
   const { req, banco } = buildBanco(c);
@@ -888,7 +899,10 @@ function renderCena(){
         btn.textContent = '🎤 Falar resposta';
         const falado = (ev.results[0][0].transcript || '').trim();
         const alvos = gerarAlvosVoz(c, req);
-        if(alvos.has(normJa(falado))){
+        /* o reconhecimento escreve em kanji e algarismos (新宿に行きたいです, 2人です): compara pela leitura */
+        const lido = window.ouvidoJa ? ouvidoJa(falado) : normJa(falado);
+        const bate = alvos.has(normJa(falado)) || [...alvos].some(a => (window.ouvidoJa ? ouvidoJa(a) : a) === lido) || nomeFalado(c, lido);
+        if(bate){
           registrarAcerto(falado, true);
         } else {
           $('fb').className = 'feedback aviso';
@@ -937,7 +951,12 @@ function renderTerra(){
     </div>`;
   if($('btnSalvarTerra')){
     $('btnSalvarTerra').onclick = () => {
-      const val = ($('inpCaderno').value || '').trim() || a.cadernoPrompt.molde;
+      const val = ($('inpCaderno').value || '').trim();
+      if(!val || /[＿_]/.test(val)){
+        $('fbTerra').className = 'feedback aviso';
+        $('fbTerra').textContent = '✍️ Escreva a sua frase primeiro (pode ser em romaji): é ela que vai para o Caderno.';
+        $('inpCaderno').focus(); return;
+      }
       marcarProgresso(4);
       if(window.UniPalavras){
         window.UniPalavras.salvar({ id: 'mapa-' + slug + '-' + Date.now(), mapa: slug, k: val, pt: `Minha frase · ${a.titulo}`, tip: a.cadernoPrompt.dica });

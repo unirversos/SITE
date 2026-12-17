@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script type="module" src="/idiomas/dados/conta.js?v=6"></script>
-<script src="dados/voz-ja.js?v=1"></script>
+<script src="dados/voz-ja.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#c24460">
 <title>Trilha de Mapas · Unirversos Idiomas</title>
@@ -128,7 +128,7 @@ h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weig
   font-weight:700; font-size:15px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
 }
 </style>
-<link rel="stylesheet" href="dados/proporcao.css?v=1">
+<link rel="stylesheet" href="dados/proporcao.css?v=2">
 </head>
 <body class="ver-ro">
 <div class="wrap">
@@ -178,13 +178,13 @@ h1{font-family:'Baloo 2',sans-serif; font-size:clamp(26px,4.5vw,36px); font-weig
 </div>
 
 <script src="/idiomas/dados/avatar.js?v=20261016g"></script>
-<script src="dados/dicionario-caderno.js?v=2"></script>
+<script src="dados/dicionario-caderno.js?v=3"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 (function(){
 'use strict';
 const PARADAS = [
-  { slug:'aulazero', num:'00', emoji:'🗝️', titulo:'Aula Zero', jp:'じゅんび', ro:'junbi', desc:'Ambientação rápida: conheça os 4 elementos, teste os moldes e crie seus primeiros Flashcards no Caderno.', url:'aula-zero.html', x:12, y:14 },
+  { slug:'aulazero', num:'00', emoji:'🗝️', titulo:'Aula Zero', jp:'じゅんび', ro:'junbi', desc:'Ambientação rápida: conheça os 4 elementos, teste os moldes e crie seus primeiros Flashcards no Caderno.', url:(function(){ try{ return localStorage.getItem('uniVozOk') === '1' ? 'aula-zero.html' : 'preparar.html'; }catch(e){ return 'aula-zero.html'; } })(), x:12, y:14 },
   { slug:'aeroporto', num:'01', emoji:'✈️', titulo:'Aeroporto', jp:'くうこう', ro:'kūkō', desc:'Imigração, bagagem, destino final e frases salva-vidas.', url:'mapa-aula.html?m=aeroporto', x:33, y:14 },
   { slug:'sinalizacao', num:'02', emoji:'🪧', titulo:'Sinalização', jp:'かんばん', ro:'kanban', desc:'Placas do terminal: saída, banheiro, regras e じゃないです.', url:'mapa-aula.html?m=sinalizacao', x:55, y:15 },
   { slug:'trens', num:'03', emoji:'🚆', titulo:'Trens', jp:'でんしゃ', ro:'densha', desc:'Passagem, Suica, plataforma 3 e baldeação rumo a Shinjuku.', url:'mapa-aula.html?m=trens', x:77, y:19 },
@@ -255,7 +255,7 @@ function renderDetalhe(idx){
     <div style="display:flex; flex-direction:column; align-items:flex-end">
       ${p.desbloqueado
         ? `<a href="${p.url}" class="btn-entrar">Entrar na cena →</a>`
-        : `<a href="aula-zero.html" class="btn-entrar">🔒 Fazer Aula Zero →</a>
+        : `<a href="${lista[0].url}" class="btn-entrar">🔒 Fazer Aula Zero →</a>
            <button type="button" class="btn-pular" id="btnPularAZ">Pular Aula Zero e liberar mapas</button>`}
     </div>`;
   const bp = document.getElementById('btnPularAZ');

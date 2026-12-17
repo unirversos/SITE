@@ -5,6 +5,7 @@ import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUn
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, DIAS, chave, ymd } from "/aulas/aulas-comum.js?v=2";
 import { mostrarExercicios } from "/aulas/resultados.js?v=2";
+import { blocoTrilha, ligaTrilha, leTrilha, audioNovo, soMateriais, mostraAudios } from "/aulas/trilha-prof.js?v=1";
 
 const $ = id => document.getElementById(id), area = $('area');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -159,9 +160,9 @@ function exportarCsv(){
       `"${(a.nome || '').replace(/"/g, '""')}"`,
       a.id,
       a.ativo === false ? 'Pausado' : 'Ativo',
-      (a.feitos || []).length,
+      soMateriais(a).length,
       nMat,
-      r.mapasFeitos || 0,
+      (a.feitos || []).filter(x => /^mapa:(?!aulazero)/.test(x)).length,
       r.salaoPrecisao || 0,
       r.salaoTempo || 0,
       r.streak || 0,
@@ -200,10 +201,11 @@ function lista(){
   };
   const sugestaoAula = a => {
     const nMat = (a.material || []).filter(m => m && m.t).length;
-    const nFeitos = (a.feitos || []).length;
+    const nFeitos = soMateriais(a).length;
     const rec = a.recesso && a.recesso.volta && ymd(new Date()) < a.recesso.volta;
     const dicas = [];
     if (rec) dicas.push(`Em recesso até ${fmtDataBR(a.recesso.volta)}.`);
+    if (audioNovo(a)) dicas.push('Tem áudio novo para ouvir.');
     if (a.tarefa && a.tarefaFeita === a.tarefa) dicas.push('Tarefa marcada como feita — corrigir no início da aula.');
     else if (a.tarefa) dicas.push('Tarefa em aberto — retomar juntos.');
     if (nMat > 0 && nFeitos < nMat) dicas.push(`Faltam ${nMat - nFeitos} de ${nMat} materiais enviados.`);
@@ -216,7 +218,7 @@ function lista(){
     return list.map(a => {
       const p = proximas(a, 1)[0];
       const nMat = (a.material || []).filter(m => m && m.t).length;
-      const nFeitos = (a.feitos || []).length;
+      const nFeitos = soMateriais(a).length;
       const sug = sugestaoAula(a);
       const nvAtual = a.nivelProf || 'Iniciante';
       const recAtivo = a.recesso && a.recesso.volta && ymd(new Date()) < a.recesso.volta;
@@ -227,6 +229,7 @@ function lista(){
             <div>
               <b>${esc(a.nome || 'Sem nome')}</b>
               ${recAtivo ? ` <em class="tag">🏖️ volta ${esc(fmtDataBR(a.recesso.volta))}</em>` : ''}
+              ${audioNovo(a) ? ' <em class="tag rec">🎙️ áudio novo</em>' : ''}
               ${a.tarefa && a.tarefaFeita === a.tarefa ? ' <em class="tag">✓ tarefa feita</em>' : ''}
               ${p && (a.gravar || []).includes(chave(p.ini)) ? ' <em class="tag rec">gravar</em>' : ''}
               ${a.ativo === false ? ' <em class="tag">pausado</em>' : ''}
@@ -506,7 +509,7 @@ async function ficha(a){
       <button type="button" class="f-tab on" data-ftab="agenda">📅 Agenda &amp; Pós-Aula</button>
       <button type="button" class="f-tab" data-ftab="licoes">📚 Lições &amp; Materiais</button>
       <button type="button" class="f-tab" data-ftab="perms">🔑 Acessos &amp; Atividades</button>
-      ${editando ? '<button type="button" class="f-tab" data-ftab="evolucao">📊 Exercícios</button>' : ''}
+      ${editando ? `<button type="button" class="f-tab" data-ftab="evolucao">📊 Evolução &amp; Áudios${audioNovo(a) ? ' 🎙️' : ''}</button>` : ''}
       <button type="button" class="f-tab" data-ftab="notas">📒 Caderno &amp; Notas</button>
     </div>
 
@@ -535,6 +538,7 @@ async function ficha(a){
     </div>
 
     <div class="f-pane" data-fpane="licoes" hidden>
+      ${blocoTrilha(a)}
       <fieldset><legend>Materiais e lições <span class="mut">(aparecem como cards abertos na Área do aluno)</span></legend><div id="ms">${(a.material || []).map(linhaMat).join('')}</div><div class="linha"><button type="button" class="mini" id="pk-abre">📚 escolher da biblioteca</button><button type="button" class="mini" data-add="m">+ material</button></div></fieldset>
       ${linksDoAluno(a)}
       ${pedidos(a)}
@@ -548,7 +552,7 @@ async function ficha(a){
       ${editando ? '<fieldset id="ativ"><legend>✦ Atividades exclusivas (Gramática N2)</legend><p class="mut peq">Carregando…</p></fieldset>' : ''}
     </div>
 
-    ${editando ? '<div class="f-pane" data-fpane="evolucao" hidden><div id="rs-box"></div></div>' : ''}
+    ${editando ? '<div class="f-pane" data-fpane="evolucao" hidden><div id="tr-evo" style="display:flex;flex-direction:column;gap:14px"></div><div id="rs-box"></div></div>' : ''}
 
     <div class="f-pane" data-fpane="notas" hidden>
       <div class="privado"><label for="f-notas">Suas anotações <span class="mut">(só você vê)</span></label><textarea id="f-notas" rows="5">${esc(notas)}</textarea></div>
@@ -563,9 +567,10 @@ async function ficha(a){
       f.querySelectorAll('.f-tab').forEach(x => x.classList.toggle('on', x === b));
       f.querySelectorAll('.f-pane').forEach(p => { p.hidden = p.dataset.fpane !== t; });
       if ($('cad-al')) $('cad-al').hidden = t !== 'notas';
-      if (t === 'evolucao' && editando && $('rs-box') && !$('rs-box').dataset.ok) { $('rs-box').dataset.ok = '1'; mostrarExercicios($('rs-box'), editando); }
+      if (t === 'evolucao' && editando && $('rs-box') && !$('rs-box').dataset.ok) { $('rs-box').dataset.ok = '1'; mostrarExercicios($('rs-box'), editando); mostraAudios($('tr-evo'), a); }
     };
   });
+  ligaTrilha(f);
   f.querySelectorAll('.perm-ck').forEach(ck => {
     ck.onchange = () => ck.closest('.perm-row').classList.toggle('on', ck.checked);
   });
@@ -613,6 +618,7 @@ async function ficha(a){
       pular: [...f.querySelectorAll('[data-tipo="p"] input')].map(i => i.value).filter(Boolean).sort(),
       material: [...f.querySelectorAll('[data-tipo="m"]')].map(leMat).filter(m => m.t),
       recado: $('f-recado').value.trim(), tarefa: $('f-tarefa').value.trim(), gravacoes: [...f.querySelectorAll('[data-tipo="g"]')].map(r => { const [t, u] = r.querySelectorAll('input'); const url = u.value.trim(); return { t: t.value.trim() || url, url }; }).filter(m => m.t),
+      trilha: leTrilha(f), audioVisto: a.audioVisto || '',
       gravar: a.gravar || [], avatar: a.avatar || '', feitos: a.feitos || [], links: a.links || [], resumo: a.resumo || null, recesso: a.recesso || null, nivelProf: a.nivelProf || 'Iniciante · Viagem', missaoViagem: a.missaoViagem || '', tarefaFeita: (a.tarefaFeita && a.tarefaFeita === $('f-tarefa').value.trim()) ? a.tarefaFeita : '', atualizado: new Date().toISOString()
     };
     st.textContent = 'Salvando…';

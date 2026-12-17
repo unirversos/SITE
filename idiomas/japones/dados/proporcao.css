@@ -74,3 +74,15 @@ body{ font-size:var(--fs-base) }
   .no-nome{ font-size:13px; padding:3px 10px }
   .no-nome .ro{ display:none !important }
 }
+
+/* Celular: os controles ficam acima da ilustração (antes cobriam os ♪) e sobra espaço para a barra do Caderno */
+@media (max-width:820px){
+  .hero-scene{ display:flex; flex-direction:column; aspect-ratio:auto; min-height:0; max-height:none; background:var(--washi) }
+  .hero-scene > .hud-top{ position:static; order:-1; padding:10px 12px; gap:6px }
+  .hud-tools{ gap:5px } .hud-tools .pill{ padding:4px 9px; font-size:12px }
+  .cena-box{ position:relative; width:100%; height:clamp(230px,46vw,380px); overflow:hidden }
+  .hero-scene::after{ display:none }
+  .scene-bubble{ left:10px; right:10px; bottom:30px }
+  .dock{ padding-bottom:84px }
+}
+@media (min-width:821px){ .cena-box{ position:absolute; inset:0 } .cena-box::after{ content:none } }

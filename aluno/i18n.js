@@ -8,7 +8,7 @@
     pt: {
       area: 'área do aluno', ola: 'Olá, ', sair: 'sair', nv: 'Nv.', editarAvatar: 'editar avatar', semAvatar: 'Você ainda não tem avatar.', criarAvatar: 'Criar no Ateliê →',
       continuar: 'continuar de onde parou', btnContinuar: 'Continuar →', verTrilha: 'Ver a trilha →', mapa: 'Mapa', prova: 'Prova do mapa', provaDesc: 'Ganhe o carimbo no passaporte do Planeta Utopia.',
-      completa: 'Trilha completa!', completaDesc: 'Você fez os 12 mapas. Que tal revisar um deles?', feitos: '{n} de {t} mapas da trilha de japonês concluídos (aula + prova)',
+      completa: 'Trilha completa!', completaDesc: 'Você fez os 12 mapas. Que tal revisar um deles?', feitos: '{n} de {t} mapas da trilha de japonês concluídos',
       caderno: 'caderno', cadNova: '+ Nova anotação', cadAbrir: 'Abrir caderno →', cadVazio: 'Seu caderno está em branco. Escreva com o teclado ou desenhe com a caneta.', cadPag: 'páginas', cadSem: 'Sem título',
       atalhos: 'Atalhos', palavras: 'Minhas palavras', calendario: 'Calendário', mural: 'Mural', temaSemana: 'Tema da semana: “{t}”',
       conta: 'sua conta', entrou: 'Você entrou com {e}', privacidade: 'Como cuidamos dos seus dados', sairConta: 'Sair da conta',
@@ -29,7 +29,7 @@
     en: {
       area: 'student area', ola: 'Hi, ', sair: 'sign out', nv: 'Lv.', editarAvatar: 'edit avatar', semAvatar: 'You don’t have an avatar yet.', criarAvatar: 'Create one in the Atelier →',
       continuar: 'pick up where you left off', btnContinuar: 'Continue →', verTrilha: 'See the trail →', mapa: 'Map', prova: 'Test for map', provaDesc: 'Earn the stamp in your Planeta Utopia passport.',
-      completa: 'Trail complete!', completaDesc: 'You finished all 12 maps. How about reviewing one?', feitos: '{n} of {t} maps of the Japanese trail completed (lesson + test)',
+      completa: 'Trail complete!', completaDesc: 'You finished all 12 maps. How about reviewing one?', feitos: '{n} of {t} maps of the Japanese trail completed',
       caderno: 'notebook', cadNova: '+ New note', cadAbrir: 'Open notebook →', cadVazio: 'Your notebook is empty. Type or draw with a stylus.', cadPag: 'pages', cadSem: 'Untitled',
       atalhos: 'Shortcuts', palavras: 'My words', calendario: 'Calendar', mural: 'Community board', temaSemana: 'Theme of the week: “{t}”',
       conta: 'your account', entrou: 'Signed in as {e}', privacidade: 'How we look after your data', sairConta: 'Sign out',

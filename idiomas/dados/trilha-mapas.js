@@ -17,13 +17,13 @@
     ['emergencia','🆘','Emergência','Perdi, dói aqui, chame ajuda','sos']
   ];
   function ler(k){ try{ var v=localStorage.getItem(k); return v==null?null:JSON.parse(v); }catch(e){ return null; } }
-  /* aula: chegou à última etapa da aula · prova: carimbo do Planeta (o mesmo passaporte) */
+  /* aula: passou pelas 4 etapas do mapa (o mesmo critério da trilha). A prova saiu em 1 dez 2026: "prova" acompanha a aula. */
   function estado(){
-    var M=ler('utopiaMapas1')||{}, save=ler('utopiaSave1')||{}, done=(save&&save.done)||{};
-    return MAPAS.map(function(m){ return {
+    var M=ler('utopiaMapas1')||{};
+    return MAPAS.map(function(m){ var s=(M[m[0]]&&M[m[0]].steps)||{}, ok=!!(s[1]&&s[2]&&s[3]&&s[4]); return {
       slug:m[0], emoji:m[1], titulo:m[2], desc:m[3], terr:m[4],
-      aula:!!(M[m[0]]&&M[m[0]].steps&&M[m[0]].steps[4]),
-      prova:!!done['ja:'+m[4]],
+      aula:ok,
+      prova:ok,
       aulaHref:'/idiomas/mapas/'+m[0]+'/aula/',
       testeHref:'/idiomas/planeta-utopia/?lang=ja&terr='+m[4]+'&from=trilha'
     }; });

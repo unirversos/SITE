@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script type="module" src="/idiomas/dados/conta.js?v=6"></script>
-<script src="dados/voz-ja.js?v=1"></script>
+<script src="dados/voz-ja.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c24460">
 <title>Aula Zero · Planeta Utopia · Unirversos</title>
@@ -282,14 +282,34 @@ body.ver-ro .ro-blk{display:block}
 .drawer-card{width:min(500px,100%); background:var(--washi); border-radius:24px; padding:22px; box-shadow:0 18px 42px rgba(56,43,54,.22); display:grid; gap:12px; max-height:85vh; overflow:auto}
 .drawer-head{display:flex; justify-content:space-between; align-items:center}
 .ar-item{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px}
+
+/* Drill com modelo e vocabulário */
+.drill{display:grid; grid-template-columns:1.1fr 1fr; gap:12px}
+@media(max-width:640px){.drill{grid-template-columns:1fr}}
+.dr-mod{background:var(--gold-soft); border-left:5px solid var(--gold-line); border-radius:16px; padding:12px 16px; display:grid; gap:8px; align-content:start; justify-items:start}
+.dr-mod strong{font-size:19px; display:block; line-height:1.35} .dr-pt{font-size:14px; color:var(--muted); display:block}
+.dr-rot{font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); text-align:left}
+.dr-voc{width:100%; border-collapse:collapse; background:#fff; border-left:5px solid var(--sage); border-radius:16px; align-self:start}
+.dr-voc caption{padding:0 0 6px 4px; color:var(--sage)}
+.dr-voc td{padding:4px 12px; border-top:1px solid var(--line); font-size:15px} .dr-voc tr:first-child td{border-top:0}
+.dr-voc button{border:0; background:none; text-align:left; font-weight:700; font-size:17px; min-height:40px; padding:2px 0}
+.formal{flex:1 1 100%; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; background:var(--sage-soft); border-radius:14px; padding:10px 14px; font-size:14.5px}
 </style>
-<link rel="stylesheet" href="dados/proporcao.css?v=1">
+<link rel="stylesheet" href="dados/proporcao.css?v=2">
 </head>
 <body class="ver-ro">
 
 <div class="novel-shell">
   <section class="hero-scene" aria-label="Estação de Tóquio ganhando cor">
+    <div class="cena-box">
     <img class="hero-img" id="heroImg" src="Ibagens/aulazero.webp" alt="Plataforma ilustrada da estação de Tóquio">
+    <!-- Hotspots reais sobre a ilustração aulazero.jpg -->
+    <button type="button" class="hs" style="left:25.5%; top:24%" data-hs="0" aria-label="Placa de Tóquio"><span>♪</span></button>
+    <button type="button" class="hs" style="left:42.5%; top:53%" data-hs="1" aria-label="Máquina de bebidas"><span>♪</span></button>
+    <button type="button" class="hs" style="left:86%; top:52%" data-hs="2" aria-label="Trem na plataforma"><span>♪</span></button>
+
+    <div class="scene-bubble" id="sceneBubble" hidden></div>
+    </div>
 
     <header class="hud-top">
       <div class="hud-brand">
@@ -304,12 +324,6 @@ body.ver-ro .ro-blk{display:block}
       </div>
     </header>
 
-    <!-- Hotspots reais sobre a ilustração aulazero.jpg -->
-    <button type="button" class="hs" style="left:25.5%; top:24%" data-hs="0" aria-label="Placa de Tóquio"><span>♪</span></button>
-    <button type="button" class="hs" style="left:42.5%; top:53%" data-hs="1" aria-label="Máquina de bebidas"><span>♪</span></button>
-    <button type="button" class="hs" style="left:86%; top:52%" data-hs="2" aria-label="Trem na plataforma"><span>♪</span></button>
-
-    <div class="scene-bubble" id="sceneBubble" hidden></div>
   </section>
 
   <nav class="el-bar" aria-label="Os 4 elementos">
@@ -331,7 +345,8 @@ body.ver-ro .ro-blk{display:block}
   </div>
 </div>
 
-<script src="dados/dicionario-caderno.js?v=2"></script>
+<script src="dados/ouvido-ja.js?v=1"></script>
+<script src="dados/dicionario-caderno.js?v=3"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 (function(){
@@ -352,56 +367,72 @@ function fala(t){
   }catch(e){}
 }
 
+/* japonês + leitura (aparece com o Romaji ligado) */
+const JR = (k, r) => `<span lang="ja">${k}</span><span class="ro"> (${r})</span>`;
 const HOTSPOTS = [
   { wordId:'tookyoo', say:'とうきょう です', jp:'とうきょう です', ro:'Tōkyō desu', pt:'Placa: “É Tóquio.” (Tóquio)' },
   { wordId:'ocha', say:'おちゃ を ください', jp:'おちゃ を ください', ro:'ocha o kudasai', pt:'Máquina: “Chá, por favor.”' },
-  { wordId:'kippu', say:'でんしゃ の きっぷ です', jp:'でんしゃ の きっぷ', ro:'densha no kippu', pt:'Bilhete do trem (きっぷ)' }
+  { wordId:'kippu', say:'でんしゃ の きっぷ です', jp:'でんしゃ の きっぷ', ro:'densha no kippu', pt:'O bilhete do trem' }
 ];
 
 const CHAVES = [
   { id:'desu', n:1, modo:'ser', ico:'🗝️', jp:'です', ro:'desu', tag:'é / sou',
     base:'とうきょう', baseId:'tookyoo', baseRo:'Tōkyō', basePt:'Tóquio',
     frase:'とうきょう です', fraseHtml:'とうきょう <b>です</b>', fraseRo:'Tōkyō desu',
-    pt:'É Tóquio.', regra:'Afirma o que algo é, sempre no final da frase.', molde:'[coisa] です' },
+    pt:'É Tóquio.', regra:'Afirma o que algo é, sempre no final da frase.', molde:'[coisa] です', moldeRo:'[coisa] desu' },
   { id:'janai', n:2, modo:'ser', ico:'🛑', jp:'じゃないです', ro:'janai desu', tag:'não é',
     base:'とうきょう', baseId:'tookyoo', baseRo:'Tōkyō', basePt:'Tóquio',
     frase:'とうきょう じゃないです', fraseHtml:'とうきょう <b>じゃないです</b>', fraseRo:'Tōkyō janai desu',
-    pt:'Não é Tóquio.', regra:'Nega com educação (entre amigos, encurta para じゃない).', molde:'[coisa] じゃないです' },
-  { id:'masu', n:3, modo:'acao', ico:'🏃', jp:'のみます', ro:'nomimasu', tag:'ação (ます)',
+    pt:'Não é Tóquio.', formal:{ jp:'ではありません', ro:'dewa arimasen', frase:'とうきょう ではありません', fraseRo:'Tōkyō dewa arimasen' },
+    regra:`Nega com educação, no dia a dia. Entre amigos, encurta para ${JR('じゃない','janai')}.`, molde:'[coisa] じゃないです', moldeRo:'[coisa] janai desu' },
+  { id:'masu', n:3, modo:'acao', ico:'🏃', jp:'のみます', ro:'nomimasu', tag:'faço (ação)',
     base:'おちゃ を', baseId:'ocha', baseRo:'ocha o', basePt:'chá',
     frase:'おちゃ を のみます', fraseHtml:'おちゃ を のみ<b>ます</b>', fraseRo:'ocha o nomimasu',
-    pt:'Eu bebo chá.', regra:'Verbos terminados em ます mostram ações educadas.', molde:'[coisa] を [ação]ます' },
-  { id:'masen', n:4, modo:'acao', ico:'🙅', jp:'のみません', ro:'nomimasen', tag:'não (ません)',
+    pt:'Eu bebo chá.', regra:`Verbos terminados em ${JR('ます','masu')} mostram ações educadas.`, molde:'[coisa] を [ação]ます', moldeRo:'[coisa] o [ação]masu' },
+  { id:'masen', n:4, modo:'acao', ico:'🙅', jp:'のみません', ro:'nomimasen', tag:'não faço',
     base:'おちゃ を', baseId:'ocha', baseRo:'ocha o', basePt:'chá',
     frase:'おちゃ を のみません', fraseHtml:'おちゃ を のみ<b>ません</b>', fraseRo:'ocha o nomimasen',
-    pt:'Eu não bebo chá.', regra:'Negativo de ます: たべません (não como), わかりません (não entendo).', molde:'[coisa] を [ação]ません' },
+    pt:'Eu não bebo chá.', regra:`É o “não” de ${JR('ます','masu')}: ${JR('たべません','tabemasen')} = não como; ${JR('わかりません','wakarimasen')} = não entendo.`, molde:'[coisa] を [ação]ません', moldeRo:'[coisa] o [ação]masen' },
   { id:'kudasai', n:5, modo:'acao', ico:'🤲', jp:'ください', ro:'kudasai', tag:'por favor',
     base:'おちゃ を', baseId:'ocha', baseRo:'ocha o', basePt:'chá',
     frase:'おちゃ を ください', fraseHtml:'おちゃ を <b>ください</b>', fraseRo:'ocha o kudasai',
-    pt:'Chá, por favor!', regra:'Chave mágica dos balcões: coisa + を ください.', molde:'[coisa] を ください' }
+    pt:'Chá, por favor!', regra:`A chave dos balcões: coisa + ${JR('を ください','o kudasai')}.`, molde:'[coisa] を ください', moldeRo:'[coisa] o kudasai' }
 ];
 
+/* Drill com modelo: o aluno vê um exemplo parecido e um vocabulário, e monta a SUA frase.
+   A dica nunca entrega a resposta; "Ver a resposta" só aparece depois de 2 tentativas. */
+const J = JR;
+const V = (jp, ro, pt) => ({ jp, ro, pt });
 const ENCAIXES = [
   {
-    pedido:'1/3 · Confirme que isto é o bilhete: “É o bilhete.”',
-    dica:'Comece com きっぷ (bilhete) e feche com です.',
+    modelo:[['とうきょう です。','Tōkyō desu.','É Tóquio.']],
+    pedido:'“É o bilhete.”',
+    vocab:[V('きっぷ','kippu','bilhete'), V('おちゃ','ocha','chá')],
     alvo:['きっぷ','です'],
-    blocos:[{jp:'きっぷ',ro:'kippu'},{jp:'です',ro:'desu'},{jp:'じゃないです',ro:'janai desu'}],
-    say:'きっぷ です', okMsg:'きっぷ です — certinho! A chave fecha a frase.'
+    blocos:[V('じゃないです','janai desu'),V('です','desu'),V('おちゃ','ocha'),V('きっぷ','kippu')],
+    say:'きっぷ です', sayRo:'kippu desu',
+    dicas:['Olhe o modelo: o que fica no lugar de Tóquio?', `A coisa vem primeiro e a chave fecha a frase. Você quer afirmar ou negar?`],
+    okMsg:'A chave fecha a frase.'
   },
   {
-    pedido:'2/3 · Recuse peixe com educação: “Não como peixe.”',
-    dica:'Ordem do molde: さかな (peixe) + を + たべません (não como).',
-    alvo:['さかな','を','たべません'],
-    blocos:[{jp:'さかな',ro:'sakana'},{jp:'を',ro:'o'},{jp:'たべません',ro:'tabemasen'},{jp:'のみます',ro:'nomimasu'}],
-    say:'さかな を たべません', okMsg:'さかな を たべません — você vai usar ません em vários mapas!'
+    modelo:[['おさけ を のみません。','osake o nomimasen.','Não bebo álcool.'],['うんてんしゅ です。','untenshu desu.','Sou o motorista.']],
+    pedido:'“Não como carne. Sou vegetariano(a).”',
+    vocab:[V('にく','niku','carne'), V('さかな','sakana','peixe'), V('たべます','tabemasu','como (comer)'), V('ベジタリアン','bejitarian','vegetariano(a)')],
+    alvo:['にく','を','たべません','ベジタリアン','です'],
+    blocos:[V('です','desu'),V('たべます','tabemasu'),V('さかな','sakana'),V('を','o'),V('ベジタリアン','bejitarian'),V('たべません','tabemasen'),V('にく','niku')],
+    say:'にく を たべません。ベジタリアン です。', sayRo:'niku o tabemasen. bejitarian desu.',
+    dicas:['São duas frases, como no modelo. Qual chave diz que você NÃO faz algo, e qual diz o que você é?', `Na tabela, o verbo está na forma ${J('ます','masu')}. Troque o final pela chave do “não”.`],
+    okMsg:`Duas chaves de uma vez: ${J('ません','masen')} e ${J('です','desu')}. Você vai usar isto no mapa do Restaurante.`
   },
   {
-    pedido:'3/3 · Peça um lanche no balcão: “Um onigiri, por favor.”',
-    dica:'Molde de balcão: おにぎり + を + ください.',
+    modelo:[['おちゃ を ください。','ocha o kudasai.','Chá, por favor.']],
+    pedido:'“Um bolinho de arroz (onigiri), por favor.”',
+    vocab:[V('おにぎり','onigiri','bolinho de arroz'), V('みず','mizu','água')],
     alvo:['おにぎり','を','ください'],
-    blocos:[{jp:'おにぎり',ro:'onigiri'},{jp:'を',ro:'o'},{jp:'ください',ro:'kudasai'},{jp:'じゃないです',ro:'janai desu'}],
-    say:'おにぎり を ください', okMsg:'Perfeito! É exatamente assim que você vai jogar os 12 Mapas.'
+    blocos:[V('ください','kudasai'),V('みず','mizu'),V('です','desu'),V('おにぎり','onigiri'),V('を','o')],
+    say:'おにぎり を ください', sayRo:'onigiri o kudasai',
+    dicas:['Você está pedindo no balcão. Qual chave faz pedidos?', `No modelo, uma pecinha liga a coisa ao pedido: ${J('を','o')}.`],
+    okMsg:'É assim que você vai montar as falas nos 12 mapas.'
   }
 ];
 
@@ -467,13 +498,17 @@ function renderAgua(){
         <strong>${c.ico} “${c.pt}”</strong>
         <span>${c.regra}</span>
       </div>
+      ${c.formal ? `<div class="formal">
+        <span><b>Mais formal</b> (avisos, textos, trabalho): <span lang="ja">${c.formal.frase}</span><span class="ro"> (${c.formal.fraseRo})</span>. O significado é o mesmo, e o <span lang="ja">は</span> aqui se lê <b>wa</b>.</span>
+        <button type="button" class="btn small" id="btnFormal">🔊 Ouvir</button>
+      </div>` : ''}
     </div>
 
     <div class="keys-strip">
       ${CHAVES.map((ch, i) => `
         <button type="button" class="key-chip ${i===S.chaveIdx?'on':''} ${S.chavesVistas.has(i)?'seen':''}" data-ch="${i}">
           <span class="kc-ico">${ch.ico}</span>
-          <span><span class="kc-jp" lang="ja">${ch.jp}</span><span class="kc-sub">${ch.tag}</span></span>
+          <span><span class="kc-jp" lang="ja">${ch.jp}</span><span class="ro-blk" style="font-size:12px">${ch.ro}</span><span class="kc-sub">${ch.tag}</span></span>
         </button>`).join('')}
     </div>
 
@@ -483,6 +518,7 @@ function renderAgua(){
     </div>
   `;
   $('btnSlotSom').onclick = () => fala(c.frase);
+  if($('btnFormal')) $('btnFormal').onclick = () => fala(c.formal.frase);
   $('dock').querySelectorAll('.key-chip').forEach(b => {
     b.onclick = () => {
       const i = +b.dataset.ch;
@@ -502,17 +538,23 @@ function renderFogo(){
   const e = ENCAIXES[S.encIdx];
   $('dock').innerHTML = `
     <div class="dock-title">
-      <h2>Nos 12 Mapas, você encaixa blocos sem pressão</h2>
-      <p>Toque nos blocos na ordem certa. Se errar, a cena te dá uma dica gentil — nunca trava.</p>
+      <h2>Veja o modelo e monte a sua frase (${S.encIdx+1}/${ENCAIXES.length})</h2>
+      <p>O modelo mostra a ordem. O vocabulário dá as palavras. Pode errar à vontade.</p>
     </div>
 
-    <div class="enc-head">
-      <div>
-        <span class="enc-prompt">${e.pedido}</span>
-        <span class="enc-dica">💡 ${e.dica}</span>
+    <div class="drill">
+      <div class="dr-mod">
+        <span class="dr-rot">Modelo</span>
+        ${e.modelo.map(m => `<div><strong lang="ja">${m[0]}</strong><span class="ro-blk">${m[1]}</span><span class="dr-pt">${m[2]}</span></div>`).join('')}
+        <button type="button" class="btn small" id="btnOuvirMod">🔊 Ouvir o modelo</button>
       </div>
-      <button type="button" class="btn small" id="btnOuvirMod">🔊 Ouvir</button>
+      <table class="dr-voc">
+        <caption class="dr-rot">Vocabulário (toque para ouvir)</caption>
+        <tbody>${e.vocab.map((v, i) => `<tr><td><button type="button" data-voc="${i}" aria-label="Ouvir ${v.pt}">🔊 <span lang="ja">${v.jp}</span><span class="ro-blk">${v.ro}</span></button></td><td>${v.pt}</td></tr>`).join('')}</tbody>
+      </table>
     </div>
+
+    <div class="enc-head"><span class="enc-prompt">Agora você: ${e.pedido}</span></div>
 
     <div class="enc-tray" id="tray">
       ${S.montados.length === 0
@@ -542,11 +584,22 @@ function renderFogo(){
       <div class="dock-foot-g">
         ${S.encOk
           ? `<button type="button" class="btn pri" id="btnProx">${S.encIdx<ENCAIXES.length-1?'Próximo encaixe →':'Conhecer o Apoio (🌬️ Ar) →'}</button>`
-          : `<button type="button" class="btn pri" id="btnCheck" ${S.montados.length===e.alvo.length?'':'disabled'}>Conferir</button>`}
+          : `<button type="button" class="btn pri" id="btnCheck" ${S.montados.length?'':'disabled'}>Conferir</button>`}
       </div>
     </div>
   `;
-  $('btnOuvirMod').onclick = () => fala(e.say);
+  $('btnOuvirMod').onclick = () => fala(e.modelo.map(m => m[0]).join(' '));
+  $('dock').querySelectorAll('[data-voc]').forEach(b => { b.onclick = () => fala(e.vocab[+b.dataset.voc].jp); });
+  const acertou = extra => {
+    S.montados = e.alvo.map(t => e.blocos.findIndex(x => x.jp === t)); S.encOk = true; addXp(10); renderFogo();
+    $('fb').className = 'feedback ok'; $('fb').innerHTML = `✓ ${extra || ''}${JR(e.say, e.sayRo)} ${e.okMsg}`;
+  };
+  const dica = () => {
+    S.erros = (S.erros || 0) + 1;
+    $('fb').className = 'feedback erro';
+    $('fb').innerHTML = '💡 ' + e.dicas[Math.min(S.erros, e.dicas.length) - 1] + (S.erros > 2 ? ' <button type="button" class="btn small" id="btnVer">Ver a resposta</button>' : '');
+    if($('btnVer')) $('btnVer').onclick = () => { acertou('A resposta é: '); fala(e.say); };
+  };
   $('bank').querySelectorAll('.tile').forEach(b => {
     b.onclick = () => { const bi = +b.dataset.bi; S.montados.push(bi); fala(e.blocos[bi].jp); renderFogo(); };
   });
@@ -559,24 +612,28 @@ function renderFogo(){
       const seq = S.montados.map(i => e.blocos[i].jp);
       const ok = seq.length === e.alvo.length && seq.every((v,i) => v === e.alvo[i]);
       if(ok){
-        S.encOk = true; addXp(10); fala(e.say); renderFogo();
-        $('fb').className = 'feedback ok'; $('fb').textContent = '✓ ' + e.okMsg;
+        acertou(); fala(e.say);
       } else {
-        $('fb').className = 'feedback erro'; $('fb').textContent = 'Quase! ' + e.dica + ' (toque no bloco acima para tirar).';
+        dica();
       }
     };
   }
   if($('btnProx')){
     $('btnProx').onclick = () => {
-      if(S.encIdx < ENCAIXES.length - 1){ S.encIdx++; S.montados = []; S.encOk = false; render(); }
+      if(S.encIdx < ENCAIXES.length - 1){ S.encIdx++; S.erros = 0; S.montados = []; S.encOk = false; render(); }
       else { if(!S.done.has(1)){ S.done.add(1); addXp(15); } S.step = 2; render(); }
     };
   }
   if(SR && $('btnMic')){
     $('btnMic').onclick = function(){
       const btn = this, r = new SR(); r.lang = 'ja-JP'; btn.textContent = '🎧 Ouvindo…';
-      r.onresult = ev => { btn.textContent = '🎤 Falar (opcional)'; $('fb').className = 'feedback ok'; $('fb').textContent = `🎤 Você falou: “${ev.results[0][0].transcript}”`; };
-      r.onerror = () => { btn.textContent = '🎤 Falar (opcional)'; };
+      r.onresult = ev => {
+        btn.textContent = '🎤 Falar (opcional)';
+        const t = ev.results[0][0].transcript || '', le = x => window.ouvidoJa ? ouvidoJa(x) : x;
+        if(le(t) === le(e.say)){ acertou('🎤 Você falou: '); return; }
+        $('fb').className = 'feedback erro'; $('fb').textContent = `🎤 Ouvi: “${t}”. Tente de novo ou monte com os blocos.`;
+      };
+      r.onerror = r.onend = () => { btn.textContent = '🎤 Falar (opcional)'; };
       r.start();
     };
   }
@@ -598,8 +655,8 @@ function renderAr(){
       </div>
       <div class="apoio-actions">
         <button type="button" class="btn small" id="btnTestRo">Romaji: ${roOn?'ON':'OFF'} ${S.testouRo?'✓':''}</button>
-        <button type="button" class="btn small" data-word-id="onigiri">🍙 <span class="unicad-word" lang="ja">おにぎり</span> (tocar)</button>
-        <button type="button" class="btn small" data-word-id="sakana">🐟 <span class="unicad-word" lang="ja">さかな</span> (tocar)</button>
+        <button type="button" class="btn small" data-word-id="onigiri">🍙 <span class="unicad-word" lang="ja">おにぎり</span><span class="ro"> onigiri</span> (tocar)</button>
+        <button type="button" class="btn small" data-word-id="sakana">🐟 <span class="unicad-word" lang="ja">さかな</span><span class="ro"> sakana</span> (tocar)</button>
         <button type="button" class="btn small" id="btnTestAr">🌬️ Abrir Guia de Bolso ${S.testouAr?'✓':''}</button>
       </div>
     </div>
@@ -638,7 +695,7 @@ function renderTerra(){
             </div>
           </div>
           <div class="fc-face fc-back">
-            <div class="fc-meta"><span>Molde ${c.molde}</span><span>${c.ico} ${c.tag}</span></div>
+            <div class="fc-meta"><span style="text-transform:none">Molde ${c.molde}<span class="ro"> · ${c.moldeRo}</span></span><span>${c.ico} ${c.tag}</span></div>
             <div class="fc-body">
               <div class="fc-pt">“${c.pt}”</div>
               <div class="fc-tip">${c.regra}</div>
@@ -653,7 +710,7 @@ function renderTerra(){
 
       <div class="fc-side">
         <div class="fc-dots">
-          ${CHAVES.map((ch, i) => `<button type="button" class="fc-dot ${i===S.fcIdx?'on':''}" data-fc="${i}">${ch.ico} ${ch.jp}</button>`).join('')}
+          ${CHAVES.map((ch, i) => `<button type="button" class="fc-dot ${i===S.fcIdx?'on':''}" data-fc="${i}">${ch.ico} ${ch.jp}<span class="ro"> ${ch.ro}</span></button>`).join('')}
         </div>
         <input type="text" class="diario-input" id="notaExtra" placeholder="Anotação pessoal na capa do Caderno (opcional)…">
         ${S.salvo
@@ -696,7 +753,7 @@ function renderTerra(){
       const textoCaderno = CHAVES.map(ch => `• ${ch.frase} — ${ch.pt} (${ch.molde})`).join('\n') + (extra ? `\n\nNota pessoal: ${extra}` : '');
       const cards = CHAVES.map(ch => ({
         id:'az-'+ch.id, mapa:'aulazero', frente:ch.frase, html:ch.fraseHtml,
-        romaji:ch.fraseRo, verso:ch.pt, dica:ch.regra, criadoEm:new Date().toISOString()
+        romaji:ch.fraseRo, verso:ch.pt, dica:ch.regra.replace(/<[^>]+>/g, ''), criadoEm:new Date().toISOString()
       }));
       try{
         localStorage.setItem('aulaZeroCompleted', 'true');
@@ -733,7 +790,8 @@ document.querySelectorAll('.hs').forEach(btn => {
         <span class="ro-blk">${h.ro}</span>
         <span class="sb-pt">${h.pt}</span>
       </div>
-      <button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button>`;
+      <button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button>
+      <button type="button" class="btn small ghost" aria-label="Fechar" onclick="this.parentNode.hidden=true">✕</button>`;
   };
 });
 
@@ -746,7 +804,7 @@ function toggleRomaji(){
 function abrirAr(){
   $('arList').innerHTML = CHAVES.map(c => `
     <div class="ar-item">
-      <div><strong>0${c.n} · <span lang="ja">${c.jp}</span> <span class="ro">(${c.ro})</span></strong><div style="font-size:13px; color:var(--muted)">${c.regra}</div></div>
+      <div><strong>0${c.n} · <span lang="ja">${c.jp}</span> <span class="ro">(${c.ro})</span></strong><div style="font-size:13px; color:var(--muted)">${c.regra}${c.formal ? ` Mais formal: ${JR(c.formal.jp, c.formal.ro)}.` : ''}</div></div>
       <button type="button" class="btn small" data-say="${c.frase}">🔊</button>
     </div>`).join('');
   $('arList').querySelectorAll('button[data-say]').forEach(b => { b.onclick = () => fala(b.dataset.say); });

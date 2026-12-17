@@ -75,6 +75,7 @@ function garantirCaderno(fn){
 function tituloMapa(slug){
   const a = (window.AULAS || {})[slug];
   if(slug === 'aulazero') return 'Aula Zero · palavras';
+  const fixo = Object.keys(MAPA_POR_TITULO).find(t => MAPA_POR_TITULO[t] === slug); if(!a && fixo) return fixo;
   return a ? `Mapa ${a.num} · ${a.titulo}` : ('Mapa · ' + slug);
 }
 function notaDoMapa(slug, criar){
@@ -83,6 +84,10 @@ function notaDoMapa(slug, criar){
   try{ id = localStorage.getItem(K); }catch(e){}
   let n = id && C.obter(id);
   if(n && n.del) n = null;
+  if(!n){ /* outro aparelho: a nota já veio da conta, só falta o atalho local. Acha pelo título do mapa */
+    const t0 = tituloMapa(slug); n = C.vivas().find(v => (v.t || '').trim() === t0) || null;
+    if(n){ try{ localStorage.setItem(K, n.id); }catch(e){} }
+  }
   if(!n && criar){
     n = C.nova();
     try{ localStorage.setItem(K, n.id); }catch(e){}
@@ -95,8 +100,16 @@ function notaDoMapa(slug, criar){
 function slugsComNota(){
   const out = [];
   try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf('uniNotaMapa_') === 0) out.push(k.slice(12)); } }catch(e){}
+  const C = cad(); /* notas de mapas que vieram da conta (outro aparelho) */
+  if(C) C.vivas().forEach(n => {
+    const t = (n.t || '').trim();
+    const s = t === 'Aula Zero · palavras' ? 'aulazero' : MAPA_POR_TITULO[t];
+    if(s && out.indexOf(s) < 0) out.push(s);
+  });
   return out;
 }
+/* os mesmos títulos de tituloMapa(): a página da trilha não carrega as aulas */
+const MAPA_POR_TITULO = { 'Mapa 01 · Aeroporto':'aeroporto','Mapa 02 · Sinalização':'sinalizacao','Mapa 03 · Trens':'trens','Mapa 04 · Hotel':'hotel','Mapa 05 · Konbini':'kombini','Mapa 06 · Restaurante':'restaurante','Mapa 07 · Apresentação':'apresentacao','Mapa 08 · Horas':'horas','Mapa 09 · Planos':'planos','Mapa 10 · Compras':'compras','Mapa 11 · Roupas':'roupas','Mapa 12 · Emergência':'emergencia' };
 const RE_LINHA = /^・(.+?)(?: \((.+?)\))? — (.*)$/;
 function lerDeck(){
   const C = cad(); if(!C) return [];
@@ -524,6 +537,7 @@ window.UniPalavras = {
   salvar, remover, tem, listar: lerDeck, ativarDelegacao, decorarTexto, atualizarContadores
 };
 
+garantirCaderno(() => { const C = cad(); if(C && C.on) C.on(t => { if(t === 'remoto') atualizarContadores(); }); });
 if(document.readyState === 'loading'){
   document.addEventListener('DOMContentLoaded', () => { indexarAulas(); ativarDelegacao(document); atualizarContadores(); garantirCaderno(atualizarContadores); });
 } else {

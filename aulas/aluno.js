@@ -5,6 +5,7 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { doc, getDoc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, chave } from "/aulas/aulas-comum.js?v=2";
+import { mostraTrilha, escondeTrilha } from "/aulas/trilha-aluno.js?v=1";
 
 const ANTES = 15 * 60e3;            /* o botão fica ativo 15 minutos antes */
 const PRAZO = 12 * 3600e3;          /* remarcar: só com 12 horas de antecedência */
@@ -280,10 +281,10 @@ onAuthStateChanged(auth, async u => {
     /* escuta o cadastro em tempo real: quando a professora salva, a área do aluno se atualiza sozinha (sem recarregar) */
     if (parar) parar();
     parar = onSnapshot(doc(db, 'aulas', meuEmail), s => {
-      if (!s.exists()) { aula = null; clearTimeout(timer); area.innerHTML = `<p class="mut peq" style="padding:2px 0;border-left:3px solid var(--line);padding-left:10px">${t('semCadastro', { e: esc(meuEmail) })}</p>`; return; }
+      if (!s.exists()) { aula = null; escondeTrilha(); clearTimeout(timer); area.innerHTML = `<p class="mut peq" style="padding:2px 0;border-left:3px solid var(--line);padding-left:10px">${t('semCadastro', { e: esc(meuEmail) })}</p>`; return; }
       const nova = s.data();
       if (!aula) calculaNovos(nova); else marcaMudancas(aula, nova);
-      const primeira = !aula; aula = nova; pinta();
+      const primeira = !aula; aula = nova; pinta(); mostraTrilha(nova, { email: meuEmail, soLeitura, whats: REMARCAR });
       const nvEl = $('cart-nivel-aula');
       if (nvEl && nova && nova.nivelProf) { nvEl.innerHTML = `<b>${esc(nova.nivelProf)}</b>`; nvEl.hidden = false; }
       if (primeira) mandaAvatar();

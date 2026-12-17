@@ -30,7 +30,10 @@ function trilha(){
   const T = window.UniTrilha; if (!T) return;
   const E = T.estado(), feitos = E.filter(m => m.aula && m.prova).length;
   let tt = null, h = null, d = '';
-  for (let i = 0; i < E.length; i++) { const m = E[i];
+  /* aluno novo começa pela Aula Zero (é ela que abre os mapas) */
+  let az = false; try { az = localStorage.getItem('aulaZeroCompleted') === 'true' || localStorage.getItem('aulaZeroPulada') === 'true'; } catch (e) {}
+  if (!az && !feitos) { tt = L.lang === 'en' ? 'Lesson Zero' : 'Aula Zero'; h = '/idiomas/japones/preparar.html'; d = L.lang === 'en' ? 'Start here: it opens the 12 maps.' : 'Comece por aqui: ela abre os 12 mapas.'; }
+  for (let i = 0; !tt && i < E.length; i++) { const m = E[i];
     if (!m.aula) { tt = t('mapa') + ' ' + (i + 1) + ' · ' + m.titulo; h = m.aulaHref; d = m.desc; break; }
     if (!m.prova) { tt = t('prova') + ' ' + (i + 1) + ' · ' + m.titulo; h = m.testeHref; d = t('provaDesc'); break; } }
   const fim = !tt;

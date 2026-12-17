@@ -21,3 +21,16 @@
   };
   try { speechSynthesis.getVoices(); speechSynthesis.addEventListener('voiceschanged', function(){}); } catch (e) {}
 })();
+/* nas aulas: se o aparelho não tem voz japonesa e o aluno não confirmou o som, mostra uma faixa com o caminho do preparo */
+(function(){
+  if(!/(aula-zero|mapa-aula)\.html/.test(location.pathname)) return;
+  addEventListener('load', function(){ setTimeout(function(){
+    try{ if(window.vozJa() || sessionStorage.getItem('uniVozAviso')) return; }catch(e){ return; }
+    var d = document.createElement('div'), m = new URLSearchParams(location.search).get('m');
+    d.id = 'aviso-voz'; d.setAttribute('role', 'status');
+    d.style.cssText = 'max-width:860px;margin:0 auto 10px;padding:10px 14px;background:#fff7df;border-left:5px solid #efc463;border-radius:12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14.5px;color:#382b36';
+    d.innerHTML = '<span>🔇 Não achei voz japonesa neste aparelho. A aula pode ficar sem som.</span><a href="preparar.html' + (m ? '?volta=' + encodeURIComponent('mapa-aula.html?m=' + m.replace(/[^a-z]/g, '')) : '') + '" style="color:#a8324f;font-weight:700">Baixar a voz</a><button type="button" style="margin-left:auto;border:0;background:none;font:inherit;color:#726470;min-height:40px;cursor:pointer">Agora não</button>';
+    d.querySelector('button').onclick = function(){ try{ sessionStorage.setItem('uniVozAviso', '1'); }catch(e){} d.remove(); };
+    document.body.insertBefore(d, document.body.firstChild);
+  }, 2500); });
+})();
