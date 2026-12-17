@@ -21,8 +21,8 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'', color:'#c98b5e', top:'#e7c49f'},
     prop:'<g transform="translate(4 14)"><path d="M0 4 h16 v10 a8 8 0 0 1 -16 0z" fill="#e8efe8"/><path d="M30 4 h16 v10 a8 8 0 0 1 -16 0z" fill="#e8efe8"/><path d="M6 -2 q2 -4 0 -8 M38 -2 q2 -4 0 -8" stroke="#ccc" stroke-width="1.5" fill="none"/></g>',
     hotspots:[
-      {x:67, y:29, wordId:'eiga', say:'いっしょに えいがを みませんか', pt:'Cartaz de cinema na parede'},
-      {x:41, y:78, wordId:'ocha', say:'おちゃを のみましょう', pt:'Xícaras de chá verde na mesa'}
+      {x:67, y:29, wordId:'eiga', say:'いっしょに えいがを みませんか', ro:'issho ni eiga o mimasen ka', tr:'Vamos ver um filme juntos?', pt:'Cartaz de cinema na parede'},
+      {x:41, y:78, wordId:'ocha', say:'おちゃを のみましょう', ro:'ocha o nomimashō', tr:'Vamos tomar um chá!', pt:'Xícaras de chá verde na mesa'}
     ]
   },
   words:[

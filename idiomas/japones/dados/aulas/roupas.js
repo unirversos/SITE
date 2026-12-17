@@ -21,9 +21,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'レジ', color:'#d6c8dc', top:'#efe7f2'},
     prop:'<g transform="translate(6 14)"><rect width="36" height="16" rx="3" fill="#f19bb5"/><path d="M6 0 l12 8 l12 -8" fill="none" stroke="#d9506f" stroke-width="2"/></g>',
     hotspots:[
-      {x:28, y:60, wordId:'shichaku', say:'これを しちゃく しても いいですか', pt:'Camiseta dobrada no balcão'},
-      {x:50, y:46, wordId:'kuro', say:'くろは ありますか', pt:'Arara de roupas coloridas'},
-      {x:84, y:50, wordId:'saizu', say:'ぴったりです', pt:'Espelho do provador'}
+      {x:28, y:60, wordId:'shichaku', say:'これを しちゃく しても いいですか', ro:'kore o shichaku shite mo ii desu ka', tr:'Posso provar isto?', pt:'Camiseta dobrada no balcão'},
+      {x:50, y:46, wordId:'kuro', say:'くろは ありますか', ro:'kuro wa arimasu ka', tr:'Tem em preto?', pt:'Arara de roupas coloridas'},
+      {x:84, y:50, wordId:'saizu', say:'ぴったりです', ro:'pittari desu', tr:'Ficou perfeito! (o tamanho)', pt:'Espelho do provador'}
     ]
   },
   words:[

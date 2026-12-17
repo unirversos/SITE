@@ -27,9 +27,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'にゅうこく', color:'#e7cdb9', top:'#f6e5d8'},
     prop:'<g transform="translate(10 18) rotate(-8)"><rect width="32" height="20" rx="3" fill="#7d2b3a"/><circle cx="16" cy="10" r="5" fill="none" stroke="#e3b341" stroke-width="1.5"/></g>',
     hotspots:[
-      {x:24, y:78, wordId:'pasupooto', say:'パスポートです', pt:'Passaporte na bancada'},
-      {x:78, y:36, wordId:'tookyoo', say:'もくてきちは とうきょうです', pt:'Painel de chegada em Tóquio'},
-      {x:49, y:84, wordId:'nimotsu', say:'にもつは ふたつです', pt:'Suas 2 malas ao lado'}
+      {x:24, y:78, wordId:'pasupooto', say:'パスポートです', ro:'pasupōto desu', tr:'É o passaporte.', pt:'Passaporte na bancada'},
+      {x:78, y:36, wordId:'tookyoo', say:'もくてきちは とうきょうです', ro:'mokutekichi wa Tōkyō desu', tr:'Meu destino é Tóquio.', pt:'Painel de chegada em Tóquio'},
+      {x:49, y:84, wordId:'nimotsu', say:'にもつは ふたつです', ro:'nimotsu wa futatsu desu', tr:'São duas bagagens.', pt:'Suas 2 malas ao lado'}
     ]
   },
   words:[

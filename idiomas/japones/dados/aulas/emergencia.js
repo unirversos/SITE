@@ -23,9 +23,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'こうばん', color:'#c9cdd8', top:'#e6e8ee'},
     prop:'<g transform="translate(10 14)"><rect width="30" height="18" rx="4" fill="#3a2b38"/><rect x="4" y="-6" width="22" height="8" rx="4" fill="#3a2b38"/><circle cx="15" cy="9" r="5" fill="#9aa"/></g>',
     hotspots:[
-      {x:86, y:15, wordId:'kyuukyuusha', say:'きゅうきゅうしゃを よんで ください', pt:'Placa 110 Polícia / 119 Ambulância'},
-      {x:60, y:37, wordId:'byouin', say:'びょういんは どこですか', pt:'Mapa do bairro na parede'},
-      {x:61, y:74, wordId:'saifu', say:'さいふを なくしました', pt:'Balcão do Kōban'}
+      {x:86, y:15, wordId:'kyuukyuusha', say:'きゅうきゅうしゃを よんで ください', ro:'kyūkyūsha o yonde kudasai', tr:'Chame uma ambulância, por favor!', pt:'Placa 110 Polícia / 119 Ambulância'},
+      {x:60, y:37, wordId:'byouin', say:'びょういんは どこですか', ro:'byōin wa doko desu ka', tr:'Onde fica o hospital?', pt:'Mapa do bairro na parede'},
+      {x:61, y:74, wordId:'saifu', say:'さいふを なくしました', ro:'saifu o nakushimashita', tr:'Perdi a carteira.', pt:'Balcão do Kōban'}
     ]
   },
   words:[

@@ -22,9 +22,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     board:`<rect y="6" width="106" height="44" rx="8" fill="#26324f"/><text x="53" y="26" text-anchor="middle" font-family="Zen Maru Gothic, sans-serif" font-size="11" font-weight="700" fill="#fff">えき</text><text x="53" y="42" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="9" fill="#cfd6e6">STATION</text>`,
     counter:null, prop:'<g transform="translate(-140 66)"><rect width="400" height="6" fill="#f3c969"/><g fill="#e5b84f">'+[...Array(20)].map((_,k)=>`<rect x="${k*20+4}" y="1" width="10" height="4" rx="1"/>`).join('')+'</g></g>',
     hotspots:[
-      {x:31, y:15, wordId:'deguchi', say:'でぐち は どこ ですか', pt:'Placa verde de saída (出口)'},
-      {x:70, y:38, wordId:'kinen', say:'ここは きんえんです', pt:'Símbolo de proibido fumar (禁煙)'},
-      {x:48, y:67, wordId:'dame', say:'ここは だめです', pt:'Aviso de proibido / atenção'}
+      {x:31, y:15, wordId:'deguchi', say:'でぐち は どこ ですか', ro:'deguchi wa doko desu ka', tr:'Onde fica a saída?', pt:'Placa verde de saída (出口)'},
+      {x:70, y:38, wordId:'kinen', say:'ここは きんえんです', ro:'koko wa kin’en desu', tr:'Aqui é proibido fumar.', pt:'Símbolo de proibido fumar (禁煙)'},
+      {x:48, y:67, wordId:'dame', say:'ここは だめです', ro:'koko wa dame desu', tr:'Aqui não pode.', pt:'Aviso de proibido / atenção'}
     ]
   },
   words:[

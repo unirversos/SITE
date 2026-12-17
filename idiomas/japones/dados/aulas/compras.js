@@ -21,9 +21,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'レジ', color:'#e6c9c2', top:'#f6e6e2'},
     prop:'<g transform="translate(10 8)"><rect y="8" width="30" height="22" rx="3" fill="#7aa8d6"/><rect x="12" y="8" width="6" height="22" fill="#f3c969"/><path d="M15 8 q-10 -10 -12 0 M15 8 q10 -10 12 0" fill="none" stroke="#f3c969" stroke-width="3"/></g>',
     hotspots:[
-      {x:82, y:72, wordId:'omiyage', say:'これは いくらですか', pt:'Caixinha de presente no balcão'},
-      {x:16, y:24, wordId:'takkusufurii', say:'タックスフリーは ありますか', pt:'Cartaz SALE / Tax-Free'},
-      {x:58, y:46, wordId:'are', say:'あれに します', pt:'Prateleira do fundo'}
+      {x:82, y:72, wordId:'omiyage', say:'これは いくらですか', ro:'kore wa ikura desu ka', tr:'Quanto custa isto?', pt:'Caixinha de presente no balcão'},
+      {x:16, y:24, wordId:'takkusufurii', say:'タックスフリーは ありますか', ro:'takkusufurī wa arimasu ka', tr:'Tem Tax-Free?', pt:'Cartaz SALE / Tax-Free'},
+      {x:58, y:46, wordId:'are', say:'あれに します', ro:'are ni shimasu', tr:'Vou levar aquele.', pt:'Prateleira do fundo'}
     ]
   },
   words:[

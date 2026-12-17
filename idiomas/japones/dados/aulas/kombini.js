@@ -22,9 +22,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'レジ', color:'#cfdccf', top:'#eef3ee'},
     prop:'<g transform="translate(8 12)"><path d="M16 0 L32 26 H0 Z" fill="#fff" stroke="#ddd" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="14" width="20" height="12" fill="#3a2b38"/></g>',
     hotspots:[
-      {x:36, y:56, wordId:'onigiri', say:'おにぎりは どこですか', pt:'Onigiri no balcão'},
-      {x:89, y:66, wordId:'obentou', say:'おべんとうを あたためますか', pt:'Prateleira de bentôs'},
-      {x:73, y:68, wordId:'reshiito', say:'レシートを ください', pt:'Placa 24h OPEN'}
+      {x:36, y:56, wordId:'onigiri', say:'おにぎりは どこですか', ro:'onigiri wa doko desu ka', tr:'Onde ficam os onigiris?', pt:'Onigiri no balcão'},
+      {x:89, y:66, wordId:'obentou', say:'おべんとうを あたためますか', ro:'obentō o atatamemasu ka', tr:'Quer que esquente o bentô? (pergunta do atendente)', pt:'Prateleira de bentôs'},
+      {x:73, y:68, wordId:'reshiito', say:'レシートを ください', ro:'reshīto o kudasai', tr:'O recibo, por favor.', pt:'Placa 24h OPEN'}
     ]
   },
   words:[

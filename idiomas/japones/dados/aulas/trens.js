@@ -22,9 +22,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'きっぷ', color:'#c7cfdf', top:'#e6ebf3'},
     prop:'<g transform="translate(12 18) rotate(-6)"><rect width="30" height="16" rx="2" fill="#f3e7c9"/><rect x="0" y="0" width="7" height="16" fill="#7aa8d6"/><path d="M11 6 h14 M11 10 h10" stroke="#7c6a78" stroke-width="1.5"/></g>',
     hotspots:[
-      {x:68, y:55, wordId:'densha', say:'しんじゅくに いきたいです', pt:'Trem na plataforma'},
-      {x:61, y:39, wordId:'nanbansen', say:'でんしゃは なんばんせんですか', pt:'Painel: 3ばんせん (Plataforma 3)'},
-      {x:18, y:56, wordId:'kippu', say:'きっぷです', pt:'Bilhete no balcão'}
+      {x:68, y:55, wordId:'densha', say:'しんじゅくに いきたいです', ro:'Shinjuku ni ikitai desu', tr:'Quero ir a Shinjuku.', pt:'Trem na plataforma'},
+      {x:61, y:39, wordId:'nanbansen', say:'でんしゃは なんばんせんですか', ro:'densha wa nanbansen desu ka', tr:'Em que plataforma sai o trem?', pt:'Painel: 3ばんせん (Plataforma 3)'},
+      {x:18, y:56, wordId:'kippu', say:'きっぷです', ro:'kippu desu', tr:'É o bilhete.', pt:'Bilhete no balcão'}
     ]
   },
   words:[

@@ -22,8 +22,8 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'うけつけ', color:'#d2cce0', top:'#ece9f3'},
     prop:'<g transform="translate(10 16) rotate(-6)"><rect width="30" height="20" rx="2" fill="#fff" stroke="#c9c1d8"/><rect x="3" y="3" width="11" height="14" fill="#b7a6dc"/><path d="M17 6 h10 M17 10 h10 M17 14 h7" stroke="#c9c1d8" stroke-width="1.5"/></g>',
     hotspots:[
-      {x:72, y:22, wordId:'yoji', say:'いま よじです', pt:'Relógio de parede marcando 4h'},
-      {x:72, y:45, wordId:'made', say:'びじゅつかんは なんじまでですか', pt:'Placa 9:00 – 17:00'}
+      {x:72, y:22, wordId:'yoji', say:'いま よじです', ro:'ima yoji desu', tr:'Agora são quatro horas.', pt:'Relógio de parede marcando 4h'},
+      {x:72, y:45, wordId:'made', say:'びじゅつかんは なんじまでですか', ro:'bijutsukan wa nanji made desu ka', tr:'Até que horas o museu fica aberto?', pt:'Placa 9:00 – 17:00'}
     ]
   },
   words:[

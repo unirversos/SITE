@@ -1021,7 +1021,7 @@ $('drawerAr').onclick = e => { if(e.target === $('drawerAr')) $('drawerAr').hidd
 
 /* Carrega dinamicamente o mapa escolhido */
 const sc = document.createElement('script');
-sc.src = `dados/aulas/${slug}.js?v=2`;
+sc.src = `dados/aulas/${slug}.js?v=3`;
 sc.onload = () => {
   S.aula = (window.AULAS || {})[slug];
   if(!S.aula){ $('dock').innerHTML = '<p>Mapa não encontrado.</p>'; return; }

@@ -23,9 +23,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'フロント', color:'#d9c3a8', top:'#f3e7d6'},
     prop:'<g transform="translate(14 18)"><path d="M2 20 a14 14 0 0 1 28 0z" fill="#e3b341"/><rect x="-2" y="19" width="36" height="5" rx="2" fill="#b98a2a"/><circle cx="16" cy="5" r="3" fill="#b98a2a"/></g>',
     hotspots:[
-      {x:72, y:35, wordId:'kagi', say:'かぎを おねがいします', pt:'Quadro de chaves'},
-      {x:49, y:60, wordId:'yoyaku', say:'よやくが あります', pt:'Balcão do フロント'},
-      {x:65, y:65, wordId:'nihaku', say:'にはくです', pt:'Suas malas para 2 noites'}
+      {x:72, y:35, wordId:'kagi', say:'かぎを おねがいします', ro:'kagi o onegaishimasu', tr:'A chave, por favor.', pt:'Quadro de chaves'},
+      {x:49, y:60, wordId:'yoyaku', say:'よやくが あります', ro:'yoyaku ga arimasu', tr:'Tenho reserva.', pt:'Balcão do フロント'},
+      {x:65, y:65, wordId:'nihaku', say:'にはくです', ro:'nihaku desu', tr:'São duas noites.', pt:'Suas malas para 2 noites'}
     ]
   },
   words:[
