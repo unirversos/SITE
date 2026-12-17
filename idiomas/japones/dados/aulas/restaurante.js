@@ -51,9 +51,9 @@ const R=(k,f)=>`<ruby>${k}<rt>${f}</rt></ruby>`;
     counter:{label:'カウンター', color:'#c98b5e', top:'#e7c49f'},
     prop:'<g transform="translate(6 12)"><path d="M0 12 h40 a20 16 0 0 1 -40 0z" fill="#d2463f"/><path d="M4 12 q16 -10 32 0" fill="#f3d39a"/><path d="M22 -6 L34 12 M26 -8 L38 10" stroke="#8a5a3a" stroke-width="2"/></g>',
     hotspots:[
-      {x:26, y:42, wordId:'menyuu', say:'これに します', pt:'Cardápio na parede'},
-      {x:50, y:74, wordId:'itadakimasu', say:'いただきます', pt:'Tigela de lámen no balcão'},
-      {x:94, y:15, wordId:'okaikei', say:'おかいけいを おねがいします', pt:'Lanterna vermelha da casa'}
+      {x:26, y:42, wordId:'menyuu', say:'これに します', ro:'kore ni shimasu', tr:'Vou querer este.', pt:'Cardápio na parede'},
+      {x:50, y:74, wordId:'itadakimasu', say:'いただきます', ro:'itadakimasu', tr:'Bom apetite! (dito por quem vai comer, antes de começar)', pt:'Tigela de lámen no balcão'},
+      {x:94, y:15, wordId:'okaikei', say:'おかいけいを おねがいします', ro:'okaikei o onegaishimasu', tr:'A conta, por favor.', pt:'Lanterna vermelha da casa'}
     ]
   },
   words:[

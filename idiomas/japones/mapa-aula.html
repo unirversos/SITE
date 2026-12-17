@@ -102,6 +102,7 @@ ruby rt{font-size:.58em; color:var(--muted); font-weight:500}
   box-shadow:0 12px 28px rgba(56,43,54,.16); display:flex; align-items:center; gap:10px;
 }
 .scene-bubble .sb-jp{font-weight:800; font-size:16.5px; display:block}
+.scene-bubble .sb-tr{font-size:14.5px; font-weight:700; color:var(--sage); display:block}
 .scene-bubble .sb-pt{font-size:12.5px; color:var(--muted); display:block}
 
 /* Barra dos 4 Elementos */
@@ -484,7 +485,7 @@ function renderHotspots(){
       const i = +b.dataset.hs, h = a.cen.hotspots[i];
       S.hsVistos.add(i); b.classList.add('visto'); fala(h.say);
       const bub = $('sceneBubble'); bub.hidden = false;
-      bub.innerHTML = `<div><span class="sb-jp" lang="ja">${h.say}</span><span class="ro-blk">${h.ro || kanaToRomaji(h.say)}</span><span class="sb-pt">${h.pt}</span></div><button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button><button type="button" class="btn small ghost" id="btnCloseBub" aria-label="Fechar" style="padding:4px 8px">✕</button>`;
+      bub.innerHTML = `<div><span class="sb-jp" lang="ja">${h.say}</span><span class="ro-blk">${h.ro || kanaToRomaji(h.say)}</span>${h.tr ? `<span class="sb-tr">${h.tr}</span>` : `<span class="sb-pt">${h.pt}</span>`}</div><button type="button" class="btn small" data-word-id="${h.wordId}">📖 +Caderno</button><button type="button" class="btn small ghost" id="btnCloseBub" aria-label="Fechar" style="padding:4px 8px">✕</button>`;
       $('btnCloseBub').onclick = () => { bub.hidden = true; };
     };
   });
@@ -1020,7 +1021,7 @@ $('drawerAr').onclick = e => { if(e.target === $('drawerAr')) $('drawerAr').hidd
 
 /* Carrega dinamicamente o mapa escolhido */
 const sc = document.createElement('script');
-sc.src = `dados/aulas/${slug}.js`;
+sc.src = `dados/aulas/${slug}.js?v=2`;
 sc.onload = () => {
   S.aula = (window.AULAS || {})[slug];
   if(!S.aula){ $('dock').innerHTML = '<p>Mapa não encontrado.</p>'; return; }
