@@ -346,7 +346,7 @@ body.ver-ro .ro-blk{display:block}
 </div>
 
 <script src="dados/ouvido-ja.js?v=1"></script>
-<script src="dados/dicionario-caderno.js?v=3"></script>
+<script src="dados/dicionario-caderno.js?v=4"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 (function(){
@@ -713,6 +713,7 @@ function renderTerra(){
           ${CHAVES.map((ch, i) => `<button type="button" class="fc-dot ${i===S.fcIdx?'on':''}" data-fc="${i}">${ch.ico} ${ch.jp}<span class="ro"> ${ch.ro}</span></button>`).join('')}
         </div>
         <input type="text" class="diario-input" id="notaExtra" placeholder="Anotação pessoal na capa do Caderno (opcional)…">
+        <p class="aviso-prof">👀 A sua professora vê as anotações dos mapas. Para esconder uma, abra o Caderno e toque em “Mostrando para a professora”.</p>
         ${S.salvo
           ? `<div class="feedback ok">✓ 5 Flashcards criados no Caderno! Trilha desbloqueada.</div>`
           : `<button type="button" class="btn sage" id="btnSalvarDeck">📒 Salvar 5 Flashcards no Caderno (+20 XP)</button>`}

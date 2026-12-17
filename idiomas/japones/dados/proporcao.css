@@ -86,3 +86,7 @@ body{ font-size:var(--fs-base) }
   .dock{ padding-bottom:84px }
 }
 @media (min-width:821px){ .cena-box{ position:absolute; inset:0 } .cena-box::after{ content:none } }
+
+/* aviso só para quem tem aula particular */
+.aviso-prof{ display:none; margin:0; font-size:13.5px; color:var(--muted); background:var(--sage-soft); border-radius:12px; padding:8px 12px }
+body.tem-prof .aviso-prof{ display:block }

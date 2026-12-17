@@ -92,10 +92,17 @@ function notaDoMapa(slug, criar){
     n = C.nova();
     try{ localStorage.setItem(K, n.id); }catch(e){}
     const t = tituloMapa(slug);
-    C.atualizar(n.id, { t: t, x: t + '\n\nPalavras:\n' });
+    C.atualizar(n.id, { t: t, x: t + '\n\nPalavras:\n', mp: 1 }); /* mp: nota de mapa criada já com o aviso de que a professora vê */
     n = C.obter(n.id);
   }
   return n || null;
+}
+/* aluno de aula particular: as notas de mapa NOVAS ficam visíveis para a professora (a tela avisa).
+   As antigas (sem mp) continuam como estavam, e quem desligar no Caderno (sp:false) continua desligado. */
+function mostraMapas(){
+  const C = cad(); if(!C || !C.prof || !C.prof.disponivel()) return;
+  document.body.classList.add('tem-prof');
+  C.vivas().forEach(n => { if(n.mp && n.sp === undefined) C.atualizar(n.id, { sp: true }); });
 }
 function slugsComNota(){
   const out = [];
@@ -139,6 +146,7 @@ function salvar(w){
     if(x.split('\n').some(l => { const m = l.match(RE_LINHA); return m && m[1] === card.frente; })) return;
     if(x.indexOf('Palavras:') < 0) x = x.replace(/\s*$/, '') + '\n\nPalavras:';
     C.atualizar(n.id, { x: x.replace(/\s*$/, '') + '\n' + linhaDe(card) + '\n' });
+    mostraMapas();
     try{ C.agora(); }catch(e){}
     atualizarContadores();
   });
@@ -537,7 +545,7 @@ window.UniPalavras = {
   salvar, remover, tem, listar: lerDeck, ativarDelegacao, decorarTexto, atualizarContadores
 };
 
-garantirCaderno(() => { const C = cad(); if(C && C.on) C.on(t => { if(t === 'remoto') atualizarContadores(); }); });
+garantirCaderno(() => { const C = cad(); if(C && C.on) C.on(t => { if(t === 'remoto') atualizarContadores(); if(t === 'remoto' || t === 'prof') mostraMapas(); }); mostraMapas(); });
 if(document.readyState === 'loading'){
   document.addEventListener('DOMContentLoaded', () => { indexarAulas(); ativarDelegacao(document); atualizarContadores(); garantirCaderno(atualizarContadores); });
 } else {
