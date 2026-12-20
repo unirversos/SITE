@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 530" font-family="'Zen Maru Gothic','Hiragino Sans','Noto Sans JP',sans-serif">
+  <!-- ilustração própria da Unirversos: os 4 tipos de placa de porta (não é cópia de nenhuma placa real) -->
+  <rect width="400" height="530" fill="#FAFBF8"/>
+  <defs>
+    <g id="cig"><rect x="-34" y="-6" width="58" height="12" rx="2" fill="#3a2b38"/><rect x="24" y="-6" width="10" height="12" fill="#c9735a"/><path d="M-30 -14 q-8 -12 0 -22 q8 -10 0 -22" fill="none" stroke="#705f6c" stroke-width="4" stroke-linecap="round"/></g>
+  </defs>
+  <!-- 1 禁煙 -->
+  <g transform="translate(100 90)">
+    <circle r="62" fill="#fff" stroke="#c23f5e" stroke-width="12"/><use href="#cig"/><line x1="-44" y1="-44" x2="44" y2="44" stroke="#c23f5e" stroke-width="12" stroke-linecap="round"/>
+    <text y="104" text-anchor="middle" font-size="30" font-weight="700" fill="#3a2b38">禁煙</text>
+    <text y="132" text-anchor="middle" font-size="17" fill="#705f6c">きんえん</text>
+    <text y="160" text-anchor="middle" font-size="17" font-weight="700" fill="#c23f5e">não pode fumar</text>
+  </g>
+  <!-- 2 喫煙専用室あり -->
+  <g transform="translate(300 90)">
+    <rect x="-66" y="-66" width="132" height="132" rx="18" fill="#2f5f9e"/><g transform="scale(1.1)"><g fill="#fff"><rect x="-34" y="-6" width="58" height="12" rx="2"/></g><rect x="24" y="-6" width="10" height="12" fill="#f0c9b8"/><path d="M-30 -14 q-8 -12 0 -22 q8 -10 0 -22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+    <text y="104" text-anchor="middle" font-size="22" font-weight="700" fill="#3a2b38">喫煙専用室あり</text>
+    <text y="132" text-anchor="middle" font-size="15" fill="#705f6c">きつえん せんようしつ あり</text>
+    <text y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#2f5f9e">sala só para fumar</text>
+  </g>
+  <!-- 3 加熱式たばこ専用 -->
+  <g transform="translate(100 340)">
+    <rect x="-66" y="-66" width="132" height="132" rx="18" fill="#3f8f6a"/><rect x="-14" y="-40" width="28" height="70" rx="12" fill="#fff"/><rect x="-6" y="-52" width="12" height="16" rx="3" fill="#fff"/><circle cy="14" r="5" fill="#3f8f6a"/>
+    <text y="104" text-anchor="middle" font-size="20" font-weight="700" fill="#3a2b38">加熱式たばこ専用</text>
+    <text y="132" text-anchor="middle" font-size="15" fill="#705f6c">かねつしき たばこ せんよう</text>
+    <text y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#3f8f6a">só cigarro de aquecer</text>
+  </g>
+  <!-- 4 喫煙可能店 -->
+  <g transform="translate(300 340)">
+    <circle r="62" fill="#fff" stroke="#c9735a" stroke-width="12"/><use href="#cig"/><text y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#c9735a">OK</text>
+    <text y="104" text-anchor="middle" font-size="24" font-weight="700" fill="#3a2b38">喫煙可能店</text>
+    <text y="132" text-anchor="middle" font-size="15" fill="#705f6c">きつえん かのう てん</text>
+    <text y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#c9735a">pode fumar em tudo</text>
+  </g>
+  <text x="200" y="522" text-anchor="middle" font-size="11.5" fill="#705f6c">Ilustração: cores e desenhos reais variam. Vale o que está escrito.</text>
+</svg>
