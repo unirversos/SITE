@@ -121,6 +121,9 @@
   .mt-resp .bl{ background:var(--nota); border-color:var(--sage) }
   .mt.ok{ border-color:var(--sage) }
   .fc > summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center }
+  .rj{ display:none; font-size:13.5px; color:var(--muted); font-style:italic; line-height:1.35 }
+  body.ro-on .rj{ display:block }
+  .bl .rj{ font-size:12px; font-style:normal }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
   /* missão com menos cara de card: só o estudo da Biblioteca N5 fica em card */
@@ -172,7 +175,41 @@ const E = window.ESCUTAS_N5.map(troca);
 /* o estudo da Biblioteca N5 (regra) que vem junto em cada missão */
 const BIB = [['Gramática N5 · Módulo 1 (1ª metade)','Vocabulário N5 · Módulo 1'],['Gramática N5 · Módulo 1 (2ª metade)','Kanji N5 · Módulo 1'],['Gramática N5 · Módulo 2 (1ª metade)','Vocabulário N5 · Módulo 2'],['Gramática N5 · Módulo 2 (2ª metade)','Kanji N5 · Módulo 2'],['Gramática N5 · Módulo 3 (1ª metade)','Vocabulário N5 · Módulo 3'],['Gramática N5 · Módulo 3 (2ª metade)','Kanji N5 · Módulo 3'],['Gramática N5 · Módulo 4 (1ª metade)','Vocabulário N5 · Módulo 4'],['Gramática N5 · Módulo 4 (2ª metade)','Kanji N5 · Módulo 4'],['Gramática N5 · Módulo 5 (1ª metade)','Vocabulário N5 · Módulo 5'],['Gramática N5 · Módulo 5 (2ª metade)','Kanji N5 · Módulo 5'],['Gramática N5 · Módulo 6 (1ª metade)','Kanji N5 · Módulo 6'],['Gramática N5 · Módulo 6 (2ª metade) + revisão','Leitura N5 · revisão']];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-let atual = 0, fila = [], estado = { texto:false, ro:false, pt:false }, editando = false;
+/* ---------- romaji: o mesmo botão dos mapas (chave utopiaRomaji); kana vira romaji automaticamente ---------- */
+const KH = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ';
+const KRV = 'a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa o n ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po'.split(' ');
+const KR = {}; [...KH].forEach((k, i) => { KR[k] = KRV[i]; });
+const hiraK = s => String(s).replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const PONT = { '。': '.', '、': ',', '？': '?', '！': '!', '・': ' ', '「': '"', '」': '"' };
+function romTok(tok) {
+  const s = hiraK(tok); let out = '', dobra = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], nx = s[i + 1];
+    if (c === 'っ') { dobra = true; continue; }
+    if (c === 'ー') { out = out.replace(/[aiueo]$/, v => ({ a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' }[v])); continue; }
+    let r = KR[c];
+    if (r === undefined) { out += (PONT[c] !== undefined ? PONT[c] : c); dobra = false; continue; }
+    if (nx && 'ゃゅょ'.includes(nx)) { const y = { 'ゃ': 'a', 'ゅ': 'u', 'ょ': 'o' }[nx]; r = /^(sh|ch|j)i$/.test(r) ? r.slice(0, -1) + y : r.slice(0, -1) + 'y' + y; i++; }
+    else if (nx && 'ぁぃぅぇぉ'.includes(nx)) { const v = { 'ぁ': 'a', 'ぃ': 'i', 'ぅ': 'u', 'ぇ': 'e', 'ぉ': 'o' }[nx]; r = (c === 'ふ' ? 'f' : c === 'う' ? 'w' : r.slice(0, -1)) + v; i++; }
+    if (dobra) { r = (r.startsWith('ch') ? 't' : r[0]) + r; dobra = false; }
+    out += r;
+  }
+  return out.replace(/([a-zāīūēō])san(?=[,.!?]|$)/, '$1-san').replace(/([a-zāīūēō])(janakattadesu|janaidesu|deshita|desu)(ka|ne)?(?=[.,!?]|$)/g, '$1 $2$3').replace(/([.,!?])(?=[a-zāīūēō0-9])/g, '$1 ');
+}
+function romaji(txt) {
+  return String(txt).split(/(\s+)/).map(tok => {
+    if (!tok.trim()) return tok;
+    if (tok === 'は') return 'wa';
+    if (tok === 'へ') return 'e';
+    if (tok === 'を') return 'o';
+    const m = tok.match(/^(.+?)([はを])([。、？！]*)$/);
+    if (m && /[ぁ-ゖァ-ヶー0-9]$/.test(m[1])) return romTok(m[1]) + (m[2] === 'は' ? ' wa' : ' o') + romTok(m[3]);
+    return romTok(tok);
+  }).join('');
+}
+
+const rj = t => { const r = romaji(t); return r && r !== String(t) ? `<span class="rj">${esc(r)}</span>` : ''; };
+let atual = 0, fila = [], estado = { texto:false, ro:(() => { try { return localStorage.getItem('utopiaRomaji') === '1'; } catch (e) { return false; } })(), pt:false }, editando = false;
 /* respostas da caixinha: na prévia ficam só neste aparelho; na Minha trilha vão para a ficha do aluno */
 const CH = 'uniEscutaN5Resp';
 let R = (() => { try { return JSON.parse(localStorage.getItem(CH) || '{}') || {}; } catch (e) { return {}; } })();
@@ -291,7 +328,7 @@ function balao(i){
   if (!b) return; if (i == null) { b.innerHTML = ''; return; }
   const f = x.falas[i], q = [...new Set(x.falas.map(f => f[0]))], lado = q.indexOf(f[0]) === 0 ? 'esq' : 'dir';
   const a = document.querySelector(`.ator[data-ator="${f[0]}"]`); if (a) a.classList.add('fala');
-  b.innerHTML = `<div class="balao ${lado}">${estado.texto ? `<span lang="ja">${esc(f[1])}</span>${estado.pt ? `<span class="pt">${esc(f[3])}</span>` : ''}` : '<span class="dots"><span></span><span></span><span></span></span>'}</div>`;
+  b.innerHTML = `<div class="balao ${lado}">${estado.texto ? `<span lang="ja">${esc(f[1])}</span>${estado.ro ? `<span class="pt"><i>${esc(f[2])}</i></span>` : ''}${estado.pt ? `<span class="pt">${esc(f[3])}</span>` : ''}` : '<span class="dots"><span></span><span></span><span></span></span>'}</div>`;
 }
 
 /* ---------- caixinhas de áudio: grava, ouve de novo, regrava ---------- */
@@ -386,7 +423,7 @@ document.addEventListener('click', e => {
   } else if (d.mtouve != null) { para(); const m = montes(x)[+d.mtouve]; fala(m[1], m[0], false); }
   else if (d.mtconf != null) {
     const k = +d.mtconf, m = montes(x)[k], st = document.querySelector(`[data-mtst="${k}"]`), box = document.querySelector(`[data-mt="${k}"]`);
-    const feito = [...document.querySelector(`[data-mtr="${k}"]`).children].map(c => c.textContent).join(' ');
+    const feito = [...document.querySelector(`[data-mtr="${k}"]`).children].map(c => c.dataset.t).join(' ');
     if (feito === pedacos(m[3]).join(' ')) { st.textContent = 'Isso! ✓ ' + m[4]; box.classList.add('ok'); para(); fala(m[3], '', false); }
     else { mtEstado[k] = (mtEstado[k] || 0) + 1; st.textContent = mtEstado[k] >= 2 ? 'A resposta: ' + m[3] + ' (' + m[4] + ')' : 'Ainda não. Confira a ordem e se sobrou bloco.'; }
   }
@@ -432,6 +469,14 @@ document.addEventListener('click', e => {
   else if (id === 'fc-de-novo') fcComeca();
 });
 
+function aplicaRo(on){
+  estado.ro = on; try { localStorage.setItem('utopiaRomaji', on ? '1' : '0'); } catch (e) {}
+  document.body.classList.toggle('ro-on', on); $('card').classList.toggle('esconde-ro', !on);
+  document.querySelectorAll('.ro-t').forEach(el => el.hidden = !on);
+  ['ro', 'ro-top'].forEach(id => { const b = $(id); if (b) b.setAttribute('aria-pressed', on); });
+  const bt = $('ro-top'); if (bt) bt.textContent = 'Romaji: ' + (on ? 'ON' : 'OFF');
+}
+
 function caixinha(x){
   if (!x.antes || !x.antes.length) return '';
   const r = resp(x);
@@ -449,6 +494,7 @@ function pinta(){
   $('card').className = 'card' + (estado.ro ? '' : ' esconde-ro') + (estado.pt ? '' : ' esconde-pt');
   $('card').innerHTML = `<p class="eyebrow">🧭 Minha trilha · missão ${atual + 1} de ${E.length} · uns 15 minutos</p>
     <h2>🎧 ${esc(x.t)}</h2><p class="foco">${esc(x.foco)} · ${esc(x.cena)}</p>
+    <div class="linha" style="margin:-4px 0 8px"><button type="button" class="c" id="ro-top" aria-pressed="${estado.ro}">Romaji: ${estado.ro ? 'ON' : 'OFF'}</button></div>
     ${caixinha(x)}
     <div ${completo(x) ? '' : 'hidden'}>
 
@@ -463,24 +509,24 @@ function pinta(){
 
     <section class="bloco"><h3>2. 🗝️ Frases-chave</h3>
       <p class="mut">As ${chaves(x).length} frases desta missão para ter na boca. Toque no ▶ e repita em voz alta.</p>
-      <div class="falas">${chaves(x).map((c, i) => `<div class="fala"><span class="q"><button type="button" data-ch="${i}" aria-label="Ouvir">▶</button></span><span class="jp" lang="ja">${toques(x, c[0], 'c' + i)}</span><span class="pt" style="display:block">${esc(c[2])}</span>${c[1] ? `<span class="ro">${esc(c[1])}</span>` : ''}${c[3] ? `<span class="pt mut" style="display:block;font-size:13.5px">${esc(c[3])}</span>` : ''}</div>`).join('')}</div>
+      <div class="falas">${chaves(x).map((c, i) => `<div class="fala"><span class="q"><button type="button" data-ch="${i}" aria-label="Ouvir">▶</button></span><span class="jp" lang="ja">${toques(x, c[0], 'c' + i)}</span><span class="pt" style="display:block">${esc(c[2])}</span>${rj(c[0])}${c[3] ? `<span class="pt mut" style="display:block;font-size:13.5px">${esc(c[3])}</span>` : ''}</div>`).join('')}</div>
       <div class="linha"><button type="button" class="c" id="ch-guarda">📒 Guardar as frases no Caderno</button><span class="mut" id="ch-st" aria-live="polite"></span></div>
       ${(x.saber || []).length ? `<details class="aprof" style="border-left-color:var(--taupe)"><summary>💡 Bom saber: como funciona no Japão</summary>${x.saber.map(b => `<h4>${esc(b[0])}</h4>${b[2] ? `<figure style="margin:6px 0 8px"><img src="${esc(b[2])}" alt="${esc(b[3] || b[0])}" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block"><figcaption class="mut" style="font-size:13px;margin-top:4px">${esc(b[3] || '')}</figcaption></figure>` : ''}<p>${esc(b[1])}</p>`).join('')}</details>` : ''}
-      ${(x.aprofundar || []).length ? `<details class="aprof"><summary>🔍 Aprofundando: a gramática desta missão</summary>${x.aprofundar.map((a, i) => `<h4>${esc(a[0])}</h4><p>${esc(a[1])}</p>${(a[2] || []).map((e, j) => `<div class="ex"><span lang="ja">${toques(x, e[0], 'a' + i + '-' + j)}</span><small>${esc(e[1])}</small></div>`).join('')}`).join('')}</details>` : ''}
+      ${(x.aprofundar || []).length ? `<details class="aprof"><summary>🔍 Aprofundando: a gramática desta missão</summary>${x.aprofundar.map((a, i) => `<h4>${esc(a[0])}</h4><p>${esc(a[1])}</p>${(a[2] || []).map((e, j) => `<div class="ex"><span lang="ja">${toques(x, e[0], 'a' + i + '-' + j)}</span>${rj(e[0])}<small>${esc(e[1])}</small></div>`).join('')}`).join('')}</details>` : ''}
     </section>
 
     <section class="bloco"><h3>3. 🗣️ Em voz alta</h3>
       <p class="mut">Só treino, nada é gravado. ${esc(x.treino.quem)} pergunta:</p>
       <div class="personagem"><div class="jp" lang="ja">${toques(x, x.treino.fala, 't')}</div><div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(x.treino.pt)}</div><div class="mut ro-t" ${estado.ro ? '' : 'hidden'}><i>${esc(x.treino.romaji)}</i></div></div>
       <div class="linha"><button type="button" class="b" id="tr-ouve">▶ Ouvir a pergunta</button></div>
-      <div class="meu"><span class="mut">Responda com as frases-chave. A sua resposta:</span><div class="jp">${esc(frase(x))}</div><div class="linha"><button type="button" class="c" id="meu-ouve">▶ Ouvir</button></div></div>
+      <div class="meu"><span class="mut">Responda com as frases-chave. A sua resposta:</span><div class="jp">${esc(frase(x))}</div>${rj(frase(x))}<div class="linha"><button type="button" class="c" id="meu-ouve">▶ Ouvir</button></div></div>
     </section>
 
     <section class="grava"><h3>4. 🎙️ Gravar</h3>
       <p style="margin:0 0 4px">Agora sim: a professora vai ouvir. Duas frases que você vai usar de verdade, uma gravação para cada. Tente primeiro sem olhar o exemplo.</p>
       ${gravacoes(x).map((g, i) => `<div class="gv" data-gv="${i}"><div><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(g.t)}</b></div>
         <div class="linha"><button type="button" class="b rec" data-rec="${i}">🎙️ Gravar</button><button type="button" class="c" data-ex="${i}" aria-expanded="false">Ver o exemplo</button><span class="mut" data-st="${i}" aria-live="polite"></span></div>
-        <div class="ex" data-exv="${i}" hidden><span lang="ja">${toques(x, g.jp, 'g' + i)}</span>${g.ro ? `<div class="mut ro-t" ${estado.ro ? '' : 'hidden'}><i>${esc(g.ro)}</i></div>` : ''}<div class="linha"><button type="button" class="c" data-gvouve="${i}">▶ Ouvir o exemplo</button></div></div>
+        <div class="ex" data-exv="${i}" hidden><span lang="ja">${toques(x, g.jp, 'g' + i)}</span>${rj(g.jp)}<div class="linha"><button type="button" class="c" data-gvouve="${i}">▶ Ouvir o exemplo</button></div></div>
         <div data-au="${i}"></div></div>`).join('')}
       <p class="mut" style="margin:6px 0 0">Na prévia, a gravação fica só neste aparelho, para você ouvir. Na Minha trilha, cada uma vai para a professora.</p>
     </section>
@@ -488,11 +534,11 @@ function pinta(){
     <section class="bloco"><h3>5. 🧩 Responda na cena</h3>
       <p class="mut" style="margin:0 0 4px">Perguntas que fazem para você de verdade. Ouça e responda: falando, ou montando a frase com os blocos.</p>
       ${montes(x).map((m, k) => `<div class="mt" data-mt="${k}">
-        <p class="mut" style="margin:0" lang="ja">${esc(m[0])}:</p><div class="jp" lang="ja">${esc(m[1])} <button type="button" class="c" data-mtouve="${k}" aria-label="Ouvir">▶</button></div><div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(m[2])}</div>
+        <p class="mut" style="margin:0" lang="ja">${esc(m[0])}:</p><div class="jp" lang="ja">${esc(m[1])} <button type="button" class="c" data-mtouve="${k}" aria-label="Ouvir">▶</button></div>${rj(m[1])}<div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(m[2])}</div>
         <div class="linha"><button type="button" class="b" data-mtfala="${k}"${OUVE ? '' : ' disabled title="Este navegador não reconhece a fala"'}>🎙️ Falar</button><button type="button" class="c" data-mtmonta="${k}">🧩 Montar a frase</button></div>
         <div data-mtm="${k}" hidden>
           <div class="mt-resp" data-mtr="${k}"></div>
-          <div class="mt-banco" data-mtb="${k}">${blocosDe(x, k).map((b, i) => `<button type="button" class="bl" data-bl="${k}-${i}" lang="ja">${esc(b)}</button>`).join('')}</div>
+          <div class="mt-banco" data-mtb="${k}">${blocosDe(x, k).map((b, i) => `<button type="button" class="bl" data-bl="${k}-${i}" data-t="${esc(b)}" lang="ja">${esc(b)}${rj(b)}</button>`).join('')}</div>
           <div class="linha"><button type="button" class="c" data-mtapaga="${k}">Apagar</button><button type="button" class="b" data-mtconf="${k}">Conferir</button></div>
         </div>
         <p class="mut" data-mtst="${k}" aria-live="polite" style="margin:6px 0 0"></p></div>`).join('')}
@@ -517,7 +563,7 @@ function pinta(){
       ${(BIB[atual] || []).filter(b => !/^Gram/.test(b)).map(b => `<p style="margin:10px 0 0">Também: <a href="/idiomas/atividades/" style="color:var(--ink)">${esc(b)}</a></p>`).join('')}
     </details>
     </div>`;
-  fcComeca();
+  fcComeca(); document.body.classList.toggle('ro-on', estado.ro);
 }
 
 $('sems').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; atual = +b.dataset.s; editando = false; Q.set('s', atual + 1); history.replaceState(null, '', '?' + Q.toString()); pinta(); };
@@ -527,7 +573,8 @@ $('card').addEventListener('click', e => {
   else if (t.id === 'lento') tocaTudo(true);
   else if (t.id === 'para') para();
   else if (t.id === 'tx') { estado.texto = !estado.texto; t.setAttribute('aria-pressed', estado.texto); $('falas').hidden = !estado.texto; }
-  else if (t.id === 'ro' || t.id === 'pt') { estado[t.id] = !estado[t.id]; t.setAttribute('aria-pressed', estado[t.id]); $('card').classList.toggle('esconde-' + t.id, !estado[t.id]); document.querySelectorAll('.' + t.id + '-t').forEach(el => el.hidden = !estado[t.id]); }
+  else if (t.id === 'ro' || t.id === 'ro-top') aplicaRo(!estado.ro);
+  else if (t.id === 'pt') { estado.pt = !estado.pt; t.setAttribute('aria-pressed', estado.pt); $('card').classList.toggle('esconde-pt', !estado.pt); document.querySelectorAll('.pt-t').forEach(el => el.hidden = !estado.pt); }
   else if (t.dataset.f != null) { para(); const i = +t.dataset.f, f = x.falas[i]; balao(i); fala(f[1], f[0], false, () => setTimeout(() => balao(null), 900)); }
   else if (t.id === 'tr-ouve') { para(); fala(x.treino.fala, x.treino.quem, false); }
   else if (t.id === 'tr-mod') { const m = $('mod'); m.hidden = !m.hidden; t.setAttribute('aria-expanded', !m.hidden); }
