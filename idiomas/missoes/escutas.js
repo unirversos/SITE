@@ -270,7 +270,7 @@ window.ESCUTAS_N5 = [
    { t:'Chame o atendente e peça um prato do cardápio.', jp:'すみません! これ を ひとつ ください。', ro:'Sumimasen! Kore o hitotsu kudasai.' },
    { t:'Peça a conta.', jp:'おかいけい を おねがいします。', ro:'O-kaikei o onegaishimasu.' }] },
 
-{ id:'n5-07', respostas:[["はじめまして。{jp} です。{pais} から きました。", "Muito prazer. Sou {nome}. {pais.pt} é o meu país."], ["はじめまして。{jp} です。よろしく おねがいします。", "Muito prazer. Sou {nome}. Prazer em conhecer."]], monte:[["やまだ", "どちら から きましたか。", "De onde o senhor veio?", "{pais} から きました。", "Vim de {pais.pt}."], ["やまだ", "おしごと は なん ですか。", "Qual é o seu trabalho?", "れきしか です。", "Sou historiador."], ["やまだ", "にほん は なんかいめ ですか。", "Quantas vezes já veio ao Japão?", "ごかいめ です。", "É a quinta vez."]],
+{ id:'n5-07', respostas:[["はじめまして。{jp} です。ブラジル から きました。", "Muito prazer. Sou {nome}. Vim do Brasil."], ["はじめまして。{jp} です。よろしく おねがいします。", "Muito prazer. Sou {nome}. Prazer em conhecer."]], monte:[["やまだ", "どちら から きましたか。", "De onde o senhor veio?", "ブラジル から きました。", "Vim do Brasil."], ["やまだ", "おしごと は なん ですか。", "Qual é o seu trabalho?", "れきしか です。", "Sou historiador."], ["やまだ", "にほん は なんかいめ ですか。", "Quantas vezes já veio ao Japão?", "ごかいめ です。", "É a quinta vez."]],
   aprofundar:[["の liga duas palavras", "Substantivo + の + substantivo: o primeiro explica o segundo.", [["だいがく の きょうし", "professor da universidade"], ["にほん の れきし", "história do Japão"]]], ["～から きました", "Para dizer de onde você veio: lugar + から きました.", [["ブラジル から きました。", "Vim do Brasil."]]], ["さん só para os outros", "さん vai depois do nome dos outros, nunca do seu. E きょうし é a profissão (para falar de si); せんせい é como os outros chamam o professor.", [["やまださん", "senhor Yamada"], ["わたし は きょうし です。", "Sou professor."]]]],
   t:'No seminário', foco:'です · の · は · から きました', lugar:'🎓 Intervalo do seminário', cena:'Num seminário na universidade, {nome} ouve dois pesquisadores se apresentarem no intervalo.',
   atores:{ 'やまだ':{hair:'bouzu',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'ao',acc:['nekutai'],traits:[],skin:2}, 'ソウザ':{hair:'mijikai',hairColor:'chairo',face:'egao',clothes:'seetaa',clothColor:'midori',acc:['megane'],traits:['hige'],skin:3} },
@@ -284,8 +284,8 @@ window.ESCUTAS_N5 = [
    { q:'De onde o Souza veio?', o:['De Portugal','Do Brasil','Da Espanha'], c:0 },
    { q:'O que o Yamada faz?', o:['É guia','É professor da universidade','É estudante'], c:1 },
    { q:'Qual é a especialidade do Souza?', o:['Arte japonesa','Língua japonesa','História dos cristãos no Japão'], c:2 }],
-  antes:[{k:'esp',q:'Como você descreve a sua especialidade?',o:[['História dos cristãos no Japão','キリシタン の れきし'],['História do Japão','にほん の れきし'],['História da Ásia','アジア の れきし']]},{k:'pais',q:'De onde você vem?',o:[['Brasil','ブラジル'],['Portugal','ポルトガル']]}],
-  meu:'はじめまして。{jp} です。{pais} から きました。',
+  antes:[{k:'esp',q:'Como você descreve a sua especialidade?',o:[['História dos cristãos no Japão','キリシタン の れきし'],['História do Japão','にほん の れきし'],['História da Ásia','アジア の れきし']]}],
+  meu:'はじめまして。{jp} です。ブラジル から きました。',
   treino:{ quem:'やまだ', fala:'はじめまして。やまだ です。おなまえ は?', romaji:'Hajimemashite. Yamada desu. O-namae wa?', pt:'Muito prazer. Sou Yamada. Seu nome?', modelo:'はじめまして。＿＿ です。' },
   palavras:{
    'やまだ':['Yamada','Yamada (sobrenome)',''], 'ソウザ':['Souza','Souza (sobrenome)',''],
@@ -298,12 +298,12 @@ window.ESCUTAS_N5 = [
    'そう':['sō','assim','そう ですか = ah, é?'], 'よろしく':['yoroshiku','(prazer em conhecer)','よろしく おねがいします fecha a apresentação.'], 'おなまえ':['o-namae','nome (educado)','']},
   chave:[
    ['はじめまして。{jp} です。','','Muito prazer. Sou {nome}.',''],
-   ['{pais} から きました。','','Vim de {pais.pt}.',''],
+   ['ブラジル から きました。','','Vim do Brasil.',''],
    ['れきしか です。','Rekishika desu.','Sou historiador.',''],
    ['せんもん は {esp} です。','','Minha especialidade é {esp.pt}.',''],
    ['よろしく おねがいします。','Yoroshiku onegaishimasu.','Prazer em conhecer.','Fecha qualquer apresentação.']],
   gravar:[
-   { t:'Apresente-se: nome e de onde vem.', jp:'はじめまして。{jp} です。{pais} から きました。', ro:'' },
+   { t:'Apresente-se: nome e de onde vem.', jp:'はじめまして。{jp} です。ブラジル から きました。', ro:'' },
    { t:'Diga o que você faz e a sua especialidade.', jp:'れきしか です。せんもん は {esp} です。', ro:'' }] },
 
 { id:'n5-08', respostas:[["はい、まいにち きます。", "Sim, venho todo dia."], ["いいえ、{dia} に きます。", "Não, venho na {dia.pt}."]], numeros:["Horas: いちじ, にじ… (なんじ)", "ji"], monte:[["しょくいん", "りようしゃ カード は おもち ですか。", "Tem cartão de usuário?", "いいえ、はじめて です。", "Não, é a primeira vez."], ["しょくいん", "こちら に おなまえ を かいて ください。", "Escreva o seu nome aqui, por favor.", "はい、わかりました。", "Sim, entendi."], ["しょくいん", "まいにち きますか。", "Vem todo dia?", "いいえ、{dia} に きます。", "Não, venho na {dia.pt}."]],

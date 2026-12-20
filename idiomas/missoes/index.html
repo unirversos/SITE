@@ -95,6 +95,15 @@
   @keyframes balanca{ 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(-6px) } 75%{ transform:translateX(6px) } }
   .mt-ok{ margin-top:6px; padding:8px 12px; background:var(--nota); border-radius:12px }
   .mt-ok .jp{ font-size:18px }
+  .pg-nav.pg-topo{ margin:4px 0 10px; scroll-margin-top:12px }
+  .pg-pontos{ display:flex; gap:6px; margin-bottom:4px }
+  .pg-pontos button{ flex:1; height:8px; min-height:0; padding:0; border:0; border-radius:99px; background:var(--line); cursor:pointer }
+  .pg-pontos button.feito{ background:var(--sage) }
+  .pg-pontos button.on{ background:var(--taupe) }
+  .pg-tit{ margin:6px 0 0; color:var(--muted); font-size:14.5px }
+  .pg-tit b{ color:var(--ink) }
+  .pg-bts{ justify-content:space-between; margin-top:16px; padding-top:12px; border-top:1px solid var(--line) }
+  #passos{ scroll-margin-top:12px }
   .resp{ padding:6px 0 }
   .resp + .resp{ border-top:1px solid var(--line) }
   .tag-nao{ display:inline-block; margin-left:6px; font-size:12.5px; font-weight:700; color:#a3402b; background:#f8e6de; border-radius:99px; padding:1px 8px; vertical-align:middle }
@@ -178,7 +187,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=33"></script>
+<script src="escutas.js?v=34"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -535,6 +544,32 @@ function aplicaRo(on){
   const bt = $('ro-top'); if (bt) bt.textContent = 'Romaji: ' + (on ? 'ON' : 'OFF');
 }
 
+/* ---------- uma tarefa por página: A cena → Frases-chave → Em voz alta → Gravar → Responda → Para fechar ---------- */
+const NOMES_PG = ['A cena', 'Frases-chave', 'Em voz alta', 'Gravar', 'Responda na cena', 'Para fechar'];
+let pg = 0, pgDe = -1;
+function paginar(){
+  const box = $('passos'); if (!box) return;
+  if (pgDe !== atual) { pgDe = atual; try { pg = Math.min(5, +(JSON.parse(localStorage.getItem('uniMissaoParte') || '{}')[E[atual].id] || 0)); } catch (e) { pg = 0; } }
+  const kids = [...box.children].filter(el => !el.classList.contains('pg-nav'));
+  /* as 5 primeiras partes são uma página cada; o resto (cartas, dúvida, ir mais fundo) é a página final */
+  kids.forEach((el, i) => { el.dataset.pg = Math.min(i, 5); });
+  const total = 6;
+  const nav = (onde) => `<nav class="pg-nav pg-${onde}" aria-label="Partes da missão">
+      ${onde === 'topo' ? `<div class="pg-pontos">${NOMES_PG.map((n, i) => `<button type="button" data-pg-ir="${i}" class="${i === pg ? 'on' : i < pg ? 'feito' : ''}" aria-label="${i + 1}. ${n}"${i === pg ? ' aria-current="step"' : ''}></button>`).join('')}</div>
+      <p class="pg-tit">Parte ${pg + 1} de ${total} · <b>${NOMES_PG[pg]}</b></p>` : ''}
+      ${onde === 'pe' ? `<div class="linha pg-bts">${pg > 0 ? `<button type="button" class="c" data-pg-ir="${pg - 1}">← ${NOMES_PG[pg - 1]}</button>` : '<span></span>'}${pg < total - 1 ? `<button type="button" class="b" data-pg-ir="${pg + 1}">${NOMES_PG[pg + 1]} →</button>` : `<a class="b" href="/aluno/" style="text-decoration:none">✓ Voltar para a Minha trilha</a>`}</div>` : ''}
+    </nav>`;
+  box.querySelectorAll('.pg-nav').forEach(n => n.remove());
+  kids.forEach(el => { el.hidden = +el.dataset.pg !== pg; });
+  box.insertAdjacentHTML('afterbegin', nav('topo')); box.insertAdjacentHTML('beforeend', nav('pe'));
+}
+function irPg(n){
+  para(); try { if (gv.rec) gv.rec.stop(); } catch (e) {} try { if (mtRec) mtRec.stop(); } catch (e) {}
+  pg = Math.max(0, Math.min(5, n)); paginar();
+  try { const m = JSON.parse(localStorage.getItem('uniMissaoParte') || '{}'); m[E[atual].id] = pg; localStorage.setItem('uniMissaoParte', JSON.stringify(m)); } catch (e) {}
+  const t = $('passos'); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
 function caixinha(x){
   if (!x.antes || !x.antes.length) return '';
   const r = resp(x);
@@ -554,7 +589,7 @@ function pinta(){
     <h2>🎧 ${esc(x.t)}</h2><p class="foco">${esc(x.foco)} · ${esc(x.cena)}</p>
     <div class="linha" style="margin:-4px 0 8px"><button type="button" class="c" id="ro-top" aria-pressed="${estado.ro}">Romaji: ${estado.ro ? 'ON' : 'OFF'}</button></div>
     ${caixinha(x)}
-    <div ${completo(x) ? '' : 'hidden'}>
+    <div id="passos" ${completo(x) ? '' : 'hidden'}>
 
 
     <section class="bloco"><h3>1. 🎧 A cena</h3>
@@ -625,12 +660,13 @@ function pinta(){
       ${(BIB[atual] || []).filter(b => !/^Gram/.test(b)).map(b => `<p style="margin:10px 0 0">Também: <a href="/idiomas/atividades/" style="color:var(--ink)">${esc(b)}</a></p>`).join('')}
     </details>
     </div>`;
-  fcComeca(); document.body.classList.toggle('ro-on', estado.ro);
+  fcComeca(); document.body.classList.toggle('ro-on', estado.ro); paginar();
 }
 
 $('sems').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; atual = +b.dataset.s; editando = false; Q.set('s', atual + 1); history.replaceState(null, '', '?' + Q.toString()); pinta(); };
 $('card').addEventListener('click', e => {
   const t = e.target, x = E[atual];
+  const ir = t.closest && t.closest('[data-pg-ir]'); if (ir) { irPg(+ir.dataset.pgIr); return; }
   if (t.id === 'ouve') tocaTudo(false);
   else if (t.id === 'lento') tocaTudo(true);
   else if (t.id === 'para') para();
