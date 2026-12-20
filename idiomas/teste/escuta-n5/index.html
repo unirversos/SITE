@@ -163,7 +163,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=21"></script>
+<script src="escutas.js?v=22"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -208,6 +208,8 @@ function romaji(txt) {
   }).join('');
 }
 
+/* romaji escrito pela professora (com ā, ō…) quando existe; senão, o gerado do kana */
+const rjOu = (t, ro) => ro && !/[ぁ-ヶ{]/.test(ro) ? `<span class="rj">${esc(ro)}</span>` : rj(t);
 const rj = t => { const r = romaji(t); return r && r !== String(t) ? `<span class="rj">${esc(r)}</span>` : ''; };
 let atual = 0, fila = [], estado = { texto:false, ro:(() => { try { return localStorage.getItem('utopiaRomaji') === '1'; } catch (e) { return false; } })(), pt:false }, editando = false;
 /* respostas da caixinha: na prévia ficam só neste aparelho; na Minha trilha vão para a ficha do aluno */
@@ -509,8 +511,9 @@ function pinta(){
 
     <section class="bloco"><h3>2. 🗝️ Frases-chave</h3>
       <p class="mut">As ${chaves(x).length} frases desta missão para ter na boca. Toque no ▶ e repita em voz alta.</p>
-      <div class="falas">${chaves(x).map((c, i) => `<div class="fala"><span class="q"><button type="button" data-ch="${i}" aria-label="Ouvir">▶</button></span><span class="jp" lang="ja">${toques(x, c[0], 'c' + i)}</span><span class="pt" style="display:block">${esc(c[2])}</span>${rj(c[0])}${c[3] ? `<span class="pt mut" style="display:block;font-size:13.5px">${esc(c[3])}</span>` : ''}</div>`).join('')}</div>
+      <div class="falas">${chaves(x).map((c, i) => `<div class="fala"><span class="q"><button type="button" data-ch="${i}" aria-label="Ouvir">▶</button></span><span class="jp" lang="ja">${toques(x, c[0], 'c' + i)}</span><span class="pt" style="display:block">${esc(c[2])}</span>${rjOu(c[0], c[1])}${c[3] ? `<span class="pt mut" style="display:block;font-size:13.5px">${esc(c[3])}</span>` : ''}</div>`).join('')}</div>
       <div class="linha"><button type="button" class="c" id="ch-guarda">📒 Guardar as frases no Caderno</button><span class="mut" id="ch-st" aria-live="polite"></span></div>
+      ${x.numeros ? `<p style="margin:10px 0 0"><a class="c" href="/idiomas/numeros/?c=${esc(x.numeros[1])}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">🔢 Baú dos números ↗</a> <span class="mut" style="font-size:14px">${esc(x.numeros[0])}</span></p>` : ''}
       ${(x.saber || []).length ? `<details class="aprof" style="border-left-color:var(--taupe)"><summary>💡 Bom saber: como funciona no Japão</summary>${x.saber.map(b => `<h4>${esc(b[0])}</h4>${b[2] ? `<figure style="margin:6px 0 8px"><img src="${esc(b[2])}" alt="${esc(b[3] || b[0])}" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block"><figcaption class="mut" style="font-size:13px;margin-top:4px">${esc(b[3] || '')}</figcaption></figure>` : ''}<p>${esc(b[1])}</p>`).join('')}</details>` : ''}
       ${(x.aprofundar || []).length ? `<details class="aprof"><summary>🔍 Aprofundando: a gramática desta missão</summary>${x.aprofundar.map((a, i) => `<h4>${esc(a[0])}</h4><p>${esc(a[1])}</p>${(a[2] || []).map((e, j) => `<div class="ex"><span lang="ja">${toques(x, e[0], 'a' + i + '-' + j)}</span>${rj(e[0])}<small>${esc(e[1])}</small></div>`).join('')}`).join('')}</details>` : ''}
     </section>
@@ -526,7 +529,7 @@ function pinta(){
       <p style="margin:0 0 4px">Agora sim: a professora vai ouvir. Duas frases que você vai usar de verdade, uma gravação para cada. Tente primeiro sem olhar o exemplo.</p>
       ${gravacoes(x).map((g, i) => `<div class="gv" data-gv="${i}"><div><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(g.t)}</b></div>
         <div class="linha"><button type="button" class="b rec" data-rec="${i}">🎙️ Gravar</button><button type="button" class="c" data-ex="${i}" aria-expanded="false">Ver o exemplo</button><span class="mut" data-st="${i}" aria-live="polite"></span></div>
-        <div class="ex" data-exv="${i}" hidden><span lang="ja">${toques(x, g.jp, 'g' + i)}</span>${rj(g.jp)}<div class="linha"><button type="button" class="c" data-gvouve="${i}">▶ Ouvir o exemplo</button></div></div>
+        <div class="ex" data-exv="${i}" hidden><span lang="ja">${toques(x, g.jp, 'g' + i)}</span>${rjOu(g.jp, g.ro)}<div class="linha"><button type="button" class="c" data-gvouve="${i}">▶ Ouvir o exemplo</button></div></div>
         <div data-au="${i}"></div></div>`).join('')}
       <p class="mut" style="margin:6px 0 0">Na prévia, a gravação fica só neste aparelho, para você ouvir. Na Minha trilha, cada uma vai para a professora.</p>
     </section>

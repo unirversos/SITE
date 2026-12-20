@@ -82,7 +82,7 @@ window.ESCUTAS_N5 = [
   treino:{ quem:'しょくいん', fala:'すみません、ここ は しゃしん は だめ です よ。', romaji:'Sumimasen, koko wa shashin wa dame desu yo.', pt:'Com licença, aqui não pode foto.', modelo:'すみません。そと は いい ですか。' },
   grava:'Explique em japonês 2 regras de um lugar que você visita com os grupos: o que pode e o que não pode (～ても いい · ～ないで ください).' },
 
-{ id:'n5-03', saber:[["Letras e números das estações", "Em Tóquio e em várias cidades, cada estação tem um código: a letra é a linha, e o número é a estação. Na foto, T 07 é Kudanshita, na linha Tōzai (T) do metrô. A seta mostra a próxima estação, Takebashi, que é T 08. O número cresce ou diminui de uma em uma estação, então dá para contar quantas faltam sem ler o nome. Na JR são duas letras: JY 01 é a estação Tóquio da linha Yamanote. Quando a estação é de duas linhas, ela tem dois códigos.", "/idiomas/missoes/img/estacao-codigo-t07.jpg", "Placa da estação Kudanshita (T 07), linha Tōzai. Foto: sensei Aline."], ["Metrô e trem normal", "O metrô (ちかてつ) corre quase todo embaixo da terra, dentro da cidade; em Tóquio são duas empresas, Tokyo Metro e Toei. O trem normal é da JR ou de empresas privadas (してつ) e vai mais longe, para os bairros de fora e outras cidades. O Suica e o Pasmo servem em todos. O JR Pass vale só na JR. Às vezes, para trocar de empresa, você precisa sair por uma catraca e entrar em outra.", "", ""], ["Plataforma, catraca e saída", "A entrada da estação (いりぐち) leva até a catraca (かいさつ). Passando a catraca, você procura a plataforma (ホーム), que tem número. Na foto, o 1 grande é a plataforma 1 (1ばんせん), e T 07 ↓ T 23 mostra que o trem dali vai da sua estação (T 07) até o fim da linha (T 23), passando por Otemachi. Na hora de sair, cada saída (でぐち) tem nome: きたぐち (norte), みなみぐち (sul), ひがしぐち (leste), にしぐち (oeste). No metrô, as saídas têm letra e número, como A1 ou B3. Combine o encontro do grupo pelo nome da saída, não só pelo nome da estação.", "/idiomas/missoes/img/plataforma-numero-1.jpg", "Placa da plataforma 1 na linha Tōzai, sentido Otemachi e Nishi-funabashi. Foto: sensei Aline."]],
+{ id:'n5-03', numeros:["Plataforma e linha: いちばんせん, にばんせん…", "ban"], saber:[["Letras e números das estações", "Em Tóquio e em várias cidades, cada estação tem um código: a letra é a linha, e o número é a estação. Na foto, T 07 é Kudanshita, na linha Tōzai (T) do metrô. A seta mostra a próxima estação, Takebashi, que é T 08. O número cresce ou diminui de uma em uma estação, então dá para contar quantas faltam sem ler o nome. Na JR são duas letras: JY 01 é a estação Tóquio da linha Yamanote. Quando a estação é de duas linhas, ela tem dois códigos.", "/idiomas/missoes/img/estacao-codigo-t07.jpg", "Placa da estação Kudanshita (T 07), linha Tōzai. Foto: sensei Aline."], ["Metrô e trem normal", "O metrô (ちかてつ) corre quase todo embaixo da terra, dentro da cidade; em Tóquio são duas empresas, Tokyo Metro e Toei. O trem normal é da JR ou de empresas privadas (してつ) e vai mais longe, para os bairros de fora e outras cidades. O Suica e o Pasmo servem em todos. O JR Pass vale só na JR. Às vezes, para trocar de empresa, você precisa sair por uma catraca e entrar em outra.", "", ""], ["Plataforma, catraca e saída", "A entrada da estação (いりぐち) leva até a catraca (かいさつ). Passando a catraca, você procura a plataforma (ホーム), que tem número. Na foto, o 1 grande é a plataforma 1 (1ばんせん), e T 07 ↓ T 23 mostra que o trem dali vai da sua estação (T 07) até o fim da linha (T 23), passando por Otemachi. Na hora de sair, cada saída (でぐち) tem nome: きたぐち (norte), みなみぐち (sul), ひがしぐち (leste), にしぐち (oeste). No metrô, as saídas têm letra e número, como A1 ou B3. Combine o encontro do grupo pelo nome da saída, não só pelo nome da estação.", "/idiomas/missoes/img/plataforma-numero-1.jpg", "Placa da plataforma 1 na linha Tōzai, sentido Otemachi e Nishi-funabashi. Foto: sensei Aline."]],
   monte:[["えきいん", "どちら まで ですか。", "Até onde o senhor vai?", "{lugar} まで です。", "Até {lugar.pt}."], ["えきいん", "つぎ の でんしゃ は じゅうじ です。", "O próximo trem é às dez.", "なんばんせん ですか。", "De que plataforma?"], ["えきいん", "おおさか で のりかえ です。", "A baldeação é em Osaka.", "おおさか で のりかえ ですね。", "Baldeação em Osaka, né?"]],
   aprofundar:[["へ e に com いきます", "Os dois marcam o destino. へ (lê-se \"e\") dá a ideia de direção; に, de ponto de chegada. Com いきます, os dois funcionam.", [["なら へ いきます。", "Vou para Nara."], ["なら に いきます。", "Vou a Nara."]]], ["なん + contador", "なん pergunta o número: なんばんせん (que plataforma), なんじ (que horas), なんにん (quantas pessoas).", [["なら は なんばんせん ですか。", "Nara é em que plataforma?"], ["いま なんじ ですか。", "Que horas são agora?"]]], ["まいります: só para reconhecer", "É a forma humilde de きます (vir), usada nos anúncios das estações. Você não precisa usar, só entender que o trem está chegando.", [["でんしゃ が まいります。", "O trem está chegando."]]]],
   t:'Na plataforma', foco:'へ いきます · なんばんせん', lugar:'🚉 Plataforma da estação', cena:'Na estação de Kyoto, {nome} ouve o anúncio da plataforma e uma turista perguntando ao funcionário qual é o trem certo.',
@@ -120,7 +120,7 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte se este trem vai para {lugar.pt}.', jp:'この でんしゃ は {lugar} へ いきますか。', ro:'' },
    { t:'Pergunte de que plataforma sai o trem para {lugar.pt}.', jp:'{lugar} は なんばんせん ですか。', ro:'' }] },
 
-{ id:'n5-04', monte:[["フロント", "いらっしゃいませ。チェックイン で ございますか。", "Bem-vindo. É check-in?", "はい。よやく して います。", "Sim. Tenho reserva."], ["フロント", "おなまえ を おねがいします。", "Seu nome, por favor.", "{jp} です。", "Sou {nome}."], ["フロント", "ほか に なにか ございますか。", "Mais alguma coisa?", "にもつ を あずけて も いい ですか。", "Posso deixar as malas?"]],
+{ id:'n5-04', numeros:["Noites de hospedagem: いっぱく, にはく…", "haku"], monte:[["フロント", "いらっしゃいませ。チェックイン で ございますか。", "Bem-vindo. É check-in?", "はい。よやく して います。", "Sim. Tenho reserva."], ["フロント", "おなまえ を おねがいします。", "Seu nome, por favor.", "{jp} です。", "Sou {nome}."], ["フロント", "ほか に なにか ございますか。", "Mais alguma coisa?", "にもつ を あずけて も いい ですか。", "Posso deixar as malas?"]],
   aprofundar:[["～て います para um estado", "Além de \"estar fazendo\", ～て います mostra uma situação que continua: a reserva foi feita e vale agora.", [["よやく して います。", "Tenho reserva (está feita)."], ["けっこん して います。", "Sou casado."]]], ["から e まで", "から = a partir de, まで = até. Servem para horários, datas e lugares.", [["ろくじはん から くじ まで です。", "Das seis e meia às nove."], ["とうきょう から きょうと まで。", "De Tóquio até Kyoto."]]], ["ございます: o educado do balcão", "Hotéis e lojas usam ございます no lugar de あります ou です. Você entende, mas pode responder com です e ます normais.", [["チェックイン で ございますか。", "É check-in? (= チェックイン ですか)"]]]],
   t:'Check-in no hotel', foco:'～て も いい ですか · から · まで', lugar:'🏨 Recepção do hotel', cena:'Na recepção do hotel, {nome} espera a vez dele enquanto um hóspede faz o check-in.',
   atores:{ 'フロント':{hair:'odango',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'kuro',acc:[],traits:[],skin:1}, 'きゃく':{hair:'mijikai',hairColor:'chairo',face:'egao',clothes:'tshirt',clothColor:'shiro',acc:[],traits:['hige'],skin:4} },
@@ -137,7 +137,8 @@ window.ESCUTAS_N5 = [
    { q:'Até que horas é o café da manhã?', o:['Até as dez','Até as nove','Até as oito'], c:1 },
    { q:'O que ele pede no fim?', o:['Um táxi','Um mapa','Deixar as malas depois do check-out'], c:2 }],
   antes:[],
-  meu:'チェックイン を おねがいします。よやく して います。',
+  antes:[{k:'nh',q:'Quantas noites você costuma ficar num hotel?',o:[['1 noite','いっぱく'],['2 noites','にはく'],['3 noites','さんぱく']],p:1}],
+  meu:'チェックイン を おねがいします。{nh} です。',
   treino:{ quem:'フロント', fala:'いらっしゃいませ。おなまえ を おねがいします。', romaji:'Irasshaimase. O-namae o onegaishimasu.', pt:'Bem-vindo. Seu nome, por favor.', modelo:'{jp} です。よやく して います。' },
   palavras:{
    'フロント':['furonto','recepção do hotel',''], 'きゃく':['kyaku','hóspede, cliente',''],
@@ -162,7 +163,7 @@ window.ESCUTAS_N5 = [
    { t:'Peça o check-in e diga que tem reserva.', jp:'チェックイン を おねがいします。よやく して います。', ro:'Chekkuin o onegaishimasu. Yoyaku shite imasu.' },
    { t:'Pergunte se pode deixar as malas.', jp:'にもつ を あずけて も いい ですか。', ro:'Nimotsu o azukete mo ii desu ka.' }] },
 
-{ id:'n5-05', monte:[["てんいん", "おべんとう、あたためますか。", "Quer que esquente o bentô?", "はい、おねがいします。", "Sim, por favor."], ["てんいん", "ふくろ は ごりよう ですか。", "Vai querer sacola?", "ふくろ は だいじょうぶ です。", "Sacola não precisa."], ["てんいん", "ポイントカード は おもち ですか。", "Tem cartão de pontos?", "いいえ、ありません。", "Não, não tenho."], ["てんいん", "おしはらい は どう されますか。", "Como vai pagar?", "{pag} で おねがいします。", "Com {pag.pt}, por favor."]],
+{ id:'n5-05', numeros:["Preços em ienes: ひゃく えん, せん えん…", "en"], monte:[["てんいん", "おべんとう、あたためますか。", "Quer que esquente o bentô?", "はい、おねがいします。", "Sim, por favor."], ["てんいん", "ふくろ は ごりよう ですか。", "Vai querer sacola?", "ふくろ は だいじょうぶ です。", "Sacola não precisa."], ["てんいん", "ポイントカード は おもち ですか。", "Tem cartão de pontos?", "いいえ、ありません。", "Não, não tenho."], ["てんいん", "おしはらい は どう されますか。", "Como vai pagar?", "{pag} で おねがいします。", "Com {pag.pt}, por favor."]],
   aprofundar:[["だいじょうぶ です = não precisa", "Quando alguém te oferece alguma coisa (sacola, esquentar, desconto, ajuda), だいじょうぶ です quer dizer \"não precisa, obrigado\", e não \"tudo bem, pode ser\". É um jeito suave de recusar, mais educado que いりません (não quero). Para aceitar, diga はい、おねがいします. Uma situação real da sensei: o atendente avisou que o pão vencia naquele dia e estava com 50% de desconto. Ela respondeu だいじょうぶ です, querendo dizer \"tudo bem\", e ele entendeu que ela não queria o pão.", [["ふくろ は だいじょうぶ です。", "Sacola não precisa."], ["はい、おねがいします。", "Sim, por favor (para aceitar)."]]], ["～て ください (por favor, faça)", "O verbo na forma て + ください faz um pedido educado.", [["あたためて ください。", "Esquente, por favor."], ["おしえて ください。", "Me ensine, por favor."]]], ["～たい です e ～かた", "～たい です = quero fazer (troque ます por たい). ～かた = o jeito de fazer: つかいます → つかいかた.", [["スムージー を つくりたい です。", "Quero fazer um smoothie."], ["つかいかた を おしえて ください。", "Me ensine a usar."]]]],
   t:'No caixa da konbini', foco:'o roteiro do caixa · ください · だいじょうぶ です', lugar:'🏪 Caixa da konbini', cena:'Na konbini, {nome} está na fila do caixa. O atendente faz as perguntas de sempre ao cliente da frente.',
   atores:{ 'てんいん':{hair:'kurukuru',hairColor:'kuro',face:'egao',clothes:'tshirt',clothColor:'midori',acc:[],traits:[],skin:6}, 'きゃく':{hair:'nagai',hairColor:'kuro',face:'egao',clothes:'seetaa',clothColor:'ao',acc:[],traits:[],skin:2} },
@@ -210,7 +211,7 @@ window.ESCUTAS_N5 = [
    { t:'Recuse a sacola com educação.', jp:'ふくろ は だいじょうぶ です。', ro:'Fukuro wa daijōbu desu.' },
    { t:'Peça para esquentar o bentô.', jp:'あたためて ください。', ro:'Atatamete kudasai.' }] },
 
-{ id:'n5-06', monte:[["てんいん", "いらっしゃいませ。なんめいさま ですか。", "Bem-vindo. Quantas pessoas?", "{n} です。", "{n.pt}."], ["てんいん", "おたばこ は すいますか。", "Fuma?", "いいえ、すいません。", "Não, não fumo."], ["てんいん", "いじょう で よろしい ですか。", "É só isso?", "はい、いじょう です。", "Sim, é só isso."], ["てんいん", "おかいけい、ごいっしょ で よろしい ですか。", "A conta é junta?", "いいえ、べつべつ で おねがいします。", "Não, separada, por favor."]],
+{ id:'n5-06', numeros:["Contar pessoas: ひとり, ふたり, さんにん…", "nin"], monte:[["てんいん", "いらっしゃいませ。なんめいさま ですか。", "Bem-vindo. Quantas pessoas?", "{n} です。", "{n.pt}."], ["てんいん", "おたばこ は すいますか。", "Fuma?", "いいえ、すいません。", "Não, não fumo."], ["てんいん", "いじょう で よろしい ですか。", "É só isso?", "はい、いじょう です。", "Sim, é só isso."], ["てんいん", "おかいけい、ごいっしょ で よろしい ですか。", "A conta é junta?", "いいえ、べつべつ で おねがいします。", "Não, separada, por favor."]],
   aprofundar:[["Contar pessoas", "ひとり (1) e ふたり (2) são irregulares. Depois é número + にん: さんにん, よにん (4, não \"yon-nin\"), ごにん.", [["ふたり です。", "Somos dois."], ["よにん です。", "Somos quatro."]]], ["すいません (não fumo) e すみません", "すいません é o negativo de すいます (fumar). Na fala do dia a dia, すみません (com licença) muitas vezes também soa \"suimasen\". O contexto mostra qual é.", [["いいえ、すいません。", "Não, não fumo."], ["すみません! これ を ください。", "Com licença! Este, por favor."]]], ["お + palavra: o atendente sendo educado", "O atendente põe お na frente das palavras do cliente: おたばこ, おすきな せき, おきまり. Você não precisa fazer o mesmo.", [["おきまり でしたら、およびください。", "Quando decidirem, me chamem."]]]],
   t:'Mesa para dois', foco:'o roteiro do restaurante · ください · いじょう です', lugar:'🍜 Restaurante', cena:'Num restaurante, {nome} ouve a chegada de um cliente na mesa ao lado: do "quantas pessoas" até o fim do pedido.',
   atores:{ 'てんいん':{hair:'pony',hairColor:'kuro',face:'egao',clothes:'wanpiisu',clothColor:'aka',acc:[],traits:[],skin:1}, 'きゃく':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'seetaa',clothColor:'ao',acc:['megane'],traits:[],skin:3} },
@@ -291,7 +292,7 @@ window.ESCUTAS_N5 = [
    { t:'Apresente-se: nome e de onde vem.', jp:'はじめまして。{jp} です。{pais} から きました。', ro:'' },
    { t:'Diga o que você faz e a sua especialidade.', jp:'れきしか です。せんもん は {esp} です。', ro:'' }] },
 
-{ id:'n5-08', monte:[["しょくいん", "りようしゃ カード は おもち ですか。", "Tem cartão de usuário?", "いいえ、はじめて です。", "Não, é a primeira vez."], ["しょくいん", "こちら に おなまえ を かいて ください。", "Escreva o seu nome aqui, por favor.", "はい、わかりました。", "Sim, entendi."], ["しょくいん", "まいにち きますか。", "Vem todo dia?", "いいえ、{dia} に きます。", "Não, venho na {dia.pt}."]],
+{ id:'n5-08', numeros:["Horas: いちじ, にじ… (なんじ)", "ji"], monte:[["しょくいん", "りようしゃ カード は おもち ですか。", "Tem cartão de usuário?", "いいえ、はじめて です。", "Não, é a primeira vez."], ["しょくいん", "こちら に おなまえ を かいて ください。", "Escreva o seu nome aqui, por favor.", "はい、わかりました。", "Sim, entendi."], ["しょくいん", "まいにち きますか。", "Vem todo dia?", "いいえ、{dia} に きます。", "Não, venho na {dia.pt}."]],
   aprofundar:[["ます / ません: presente e futuro", "A mesma forma serve para hábito, presente e futuro. O negativo troca ます por ません.", [["げつようび は あきません。", "Na segunda não abre."], ["あした きます。", "Venho amanhã."]]], ["に com hora e dia da semana", "Horário exato e dia da semana levam に. Palavras como きょう (hoje) e あした (amanhã) não levam.", [["ごじ に しまります。", "Fecha às cinco."], ["どようび に きます。", "Venho no sábado."]]], ["も = também", "も entra no lugar de は ou が e quer dizer \"também\".", [["どようび も あきますか。", "Abre no sábado também?"]]]],
   t:'No balcão da biblioteca', foco:'ます · ません · なんじ · ようび', lugar:'📚 Biblioteca de pesquisa', cena:'{nome} está numa biblioteca de pesquisa. No balcão, um pesquisador pergunta o horário.',
   atores:{ 'きゃく':{hair:'mijikai',hairColor:'chairo',face:'egao',clothes:'parka',clothColor:'ao',acc:[],traits:[],skin:3}, 'しょくいん':{hair:'nagai',hairColor:'chairo',face:'egao',clothes:'suutsu',clothColor:'midori',acc:['megane'],traits:[],skin:3} },
@@ -360,7 +361,7 @@ window.ESCUTAS_N5 = [
    { t:'Convide um colega japonês para fazer algo depois do trabalho.', jp:'{faz}。', ro:'' },
    { t:'Recuse um convite com educação.', jp:'すみません、きょう は ちょっと…。', ro:'Sumimasen, kyō wa chotto…' }] },
 
-{ id:'n5-10', monte:[["てんしゅ", "いらっしゃい。なにか おさがし ですか。", "Bem-vindo. Procura alguma coisa?", "ふるい ちず は ありますか。", "Tem mapas antigos?"], ["てんしゅ", "それ は よんせん えん です。", "Isso custa 4.000 ienes.", "じゃ、これ を ください。", "Então vou levar este."], ["てんしゅ", "すみません、カード は つかえません。げんきん だけ です。", "Desculpe, não aceitamos cartão. Só dinheiro.", "わかりました。げんきん で おねがいします。", "Entendi. Em dinheiro, então."]],
+{ id:'n5-10', numeros:["Preços em ienes: せん えん, まん えん…", "en"], monte:[["てんしゅ", "いらっしゃい。なにか おさがし ですか。", "Bem-vindo. Procura alguma coisa?", "{busca} は ありますか。", "Tem {busca.pt}?"], ["てんしゅ", "それ は よんせん えん です。", "Isso custa 4.000 ienes.", "じゃ、これ を ください。", "Então vou levar este."], ["てんしゅ", "すみません、カード は つかえません。げんきん だけ です。", "Desculpe, não aceitamos cartão. Só dinheiro.", "わかりました。げんきん で おねがいします。", "Entendi. Em dinheiro, então."]],
   aprofundar:[["これ · それ · あれ", "これ = perto de quem fala, それ = perto de quem ouve, あれ = longe dos dois. Antes de um substantivo, viram この, その, あの.", [["これ は いくら ですか。", "Quanto custa isto?"], ["あの ちず を みせて ください。", "Pode me mostrar aquele mapa?"]]], ["～を ください", "Coisa + を ください = me dê, vou levar. Com número: これ を ふたつ ください.", [["これ を ください。", "Vou levar este."]]]],
   t:'No sebo de Jimbōchō', foco:'これ · それ · あれ · なん · いくら', lugar:'📖 Sebo em Jimbōchō', cena:'Num sebo de Jimbōchō, um cliente pergunta ao dono sobre livros antigos.',
   atores:{ 'きゃく':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'parka',clothColor:'midori',acc:[],traits:[],skin:4}, 'てんしゅ':{hair:'odango',hairColor:'shiro',face:'egao',clothes:'seetaa',clothColor:'murasaki',acc:['megane'],traits:[],skin:1} },
@@ -377,7 +378,8 @@ window.ESCUTAS_N5 = [
    { q:'Quanto ele custa?', o:['400 ienes','4.000 ienes','40.000 ienes'], c:1 },
    { q:'O que ele leva no fim?', o:['O mapa antigo','Nada','O livro'], c:2 }],
   antes:[],
-  meu:'これ は いくら ですか。',
+  antes:[{k:'busca',q:'O que você procuraria num sebo de Jimbōchō?',o:[['Mapas antigos','ふるい ちず'],['Livros de história','れきし の ほん'],['Cartões-postais antigos','ふるい えはがき']]}],
+  meu:'すみません、{busca} は ありますか。',
   treino:{ quem:'てんしゅ', fala:'いらっしゃい。なにか おさがし ですか。', romaji:'Irasshai. Nanika o-sagashi desu ka.', pt:'Bem-vindo. Procura alguma coisa?', modelo:'すみません、これ は なん ですか。…いくら ですか。' },
   palavras:{
    'きゃく':['kyaku','cliente',''], 'てんしゅ':['tenshu','dono da loja',''], 'これ':['kore','isto (perto de mim)',''], 'それ':['sore','isso (perto de você)',''], 'あれ':['are','aquilo (longe dos dois)',''],
@@ -395,7 +397,7 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte quanto custa aquilo lá.', jp:'あれ は いくら ですか。', ro:'Are wa ikura desu ka.' },
    { t:'Diga que vai levar este.', jp:'これ を ください。', ro:'Kore o kudasai.' }] },
 
-{ id:'n5-11', monte:[["てんいん", "ごしちゃく されますか。", "Quer provar?", "はい、おねがいします。", "Sim, por favor."], ["てんいん", "サイズ は いかが ですか。", "Como ficou o tamanho?", "ちょっと ちいさい です。", "Está um pouco pequeno."], ["てんいん", "ほか の いろ も ございます。", "Temos outras cores também.", "くろ は ありますか。", "Tem preto?"]],
+{ id:'n5-11', monte:[["てんいん", "ごしちゃく されますか。", "Quer provar?", "はい、おねがいします。", "Sim, por favor."], ["てんいん", "サイズ は いかが ですか。", "Como ficou o tamanho?", "ちょっと ちいさい です。", "Está um pouco pequeno."], ["てんいん", "ほか の いろ も ございます。", "Temos outras cores também.", "{cor} は ありますか。", "Tem {cor.pt}?"]],
   aprofundar:[["～て みる: experimentar", "Verbo na forma て + みます = fazer para ver como é. きて みる = experimentar vestindo.", [["きて みて も いい ですか。", "Posso provar?"], ["たべて みます。", "Vou provar (a comida)."]]], ["Adjetivo い no negativo", "Troque o い final por くない: ちいさい → ちいさくない.", [["ちいさくない です。", "Não é pequeno."]]], ["の no lugar da coisa, e ～に します", "おおきい の = o grande (a coisa grande). これ に します = escolho este.", [["おおきい の は ありますか。", "Tem um maior?"], ["これ に します。", "Vou levar este."]]]],
   t:'Inverno em Hirado', foco:'adjetivos · ～ても いい ですか · ほしい', lugar:'🧥 Loja de roupas', cena:'Num inverno frio, antes de ir a Hirado com o grupo, {nome} entra numa loja. Uma cliente japonesa prova uma jaqueta.',
   atores:{ 'きゃく':{hair:'mitsuami',hairColor:'chairo',face:'egao',clothes:'seetaa',clothColor:'pinku',acc:[],traits:['sobakasu'],skin:4}, 'てんいん':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'tshirt',clothColor:'kuro',acc:[],traits:[],skin:2} },
@@ -410,7 +412,8 @@ window.ESCUTAS_N5 = [
    { q:'Qual é o problema da primeira?', o:['É cara','É pequena','É escura'], c:1 },
    { q:'Por que ela gosta da nova?', o:['É barata','É bonita','É quentinha'], c:2 }],
   antes:[],
-  meu:'これ を きて みて も いい ですか。',
+  antes:[{k:'cor',q:'Que cor de casaco você escolheria?',o:[['Preto','くろ'],['Azul','あお'],['Branco','しろ']]}],
+  meu:'これ を きて みて も いい ですか。{cor} は ありますか。',
   treino:{ quem:'てんいん', fala:'サイズ は いかが ですか。', romaji:'Saizu wa ikaga desu ka.', pt:'Como ficou o tamanho?', modelo:'ちょっと ちいさい です。/ ちょうど いい です。' },
   palavras:{
    'きゃく':['kyaku','cliente',''], 'てんいん':['ten\'in','atendente',''], 'この':['kono','este',''], 'ジャケット':['jaketto','jaqueta',''],
@@ -429,7 +432,7 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte se pode provar.', jp:'これ を きて みて も いい ですか。', ro:'Kore o kite mite mo ii desu ka.' },
    { t:'Diga que ficou pequeno e peça um maior.', jp:'ちょっと ちいさい です。おおきい の は ありますか。', ro:'Chotto chiisai desu. Ōkii no wa arimasu ka.' }] },
 
-{ id:'n5-12', monte:[["ガイド", "もしもし、いま どこ に いますか。", "Alô, onde você está agora?", "いま えき の まえ に います。", "Estou na frente da estação."], ["ガイド", "みんな そろいましたか。", "Está todo mundo aí?", "いいえ、ひとり いません。", "Não, falta uma pessoa."], ["やまだ", "すみません、いま トイレ に います。", "Desculpe, estou no banheiro.", "だいじょうぶ です。まって います。", "Tudo bem. Estamos esperando."]],
+{ id:'n5-12', monte:[["ガイド", "もしもし、いま どこ に いますか。", "Alô, onde você está agora?", "いま {ondeg} に います。", "Estou {ondeg.pt}."], ["ガイド", "みんな そろいましたか。", "Está todo mundo aí?", "いいえ、ひとり いません。", "Não, falta uma pessoa."], ["やまだ", "すみません、いま トイレ に います。", "Desculpe, estou no banheiro.", "だいじょうぶ です。まって います。", "Tudo bem. Estamos esperando."]],
   aprofundar:[["～て います: fazendo agora", "Verbo na forma て + います = ação acontecendo agora.", [["いま おみやげ を かって います。", "Estou comprando lembrancinhas."]]], ["に います e で まって います", "に marca onde alguém ou algo está. で marca onde a ação acontece.", [["えき の まえ に います。", "Está na frente da estação."], ["えき の まえ で まって います。", "Está esperando na frente da estação."]]]],
   t:'Falta uma pessoa', foco:'～て います · どこ に いますか', lugar:'🚌 Ônibus do grupo', cena:'Na hora de ir embora, o ônibus de um grupo japonês está esperando e falta uma pessoa. A guia liga para ela; {nome} ouve a ligação.',
   atores:{ 'ガイド':{hair:'pony',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'ao',acc:[],traits:[],skin:1}, 'やまだ':{hair:'odango',hairColor:'shiro',face:'egao',clothes:'seetaa',clothColor:'aka',acc:['megane'],traits:[],skin:2} },
@@ -444,7 +447,8 @@ window.ESCUTAS_N5 = [
    { q:'Onde o grupo está esperando?', o:['No hotel','No ônibus','No museu'], c:1 },
    { q:'Onde está o ônibus?', o:['No estacionamento','No porto','Na frente da estação'], c:2 }],
   antes:[],
-  meu:'いま えき の まえ に います。',
+  antes:[{k:'ondeg',q:'Onde o seu grupo costuma se encontrar?',o:[['Na frente da estação','えき の まえ'],['Na frente do hotel','ホテル の まえ'],['Na frente do templo','おてら の まえ']]}],
+  meu:'いま {ondeg} に います。',
   treino:{ quem:'ガイド', fala:'もしもし、{jp}さん? いま どこ に いますか。', romaji:'Moshimoshi, {nome}-san? Ima doko ni imasu ka.', pt:'Alô, {nome}? Onde você está?', modelo:'いま ＿＿ に います。' },
   palavras:{
    'ガイド':['gaido','guia',''], 'やまだ':['Yamada','Yamada',''], 'もしもし':['moshimoshi','alô (no telefone)',''], 'やまださん':['Yamada-san','senhora Yamada',''],

@@ -314,6 +314,8 @@ $('pNovo').onclick=()=>novaPergunta(true);
 /* atalho: /idiomas/numeros/#haku abre direto a contagem pedida (id da contagem) */
 (function(){ const id=(location.hash||'').slice(1), i=C.findIndex(c=>c.id===id); if(i<0) return; cur=C[i]; nC=Math.min(nC,cur.max); $('chips').querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-selected',String(j===i))); setTimeout(()=>{ const s=$('h-cont'); s&&s.scrollIntoView(); },0); })();
 renderC(); novaPergunta();
+/* atalho das missões: ?c=en abre direto a contagem (en, nin, ji, ban…) e rola até ela */
+(()=>{ const id=new URLSearchParams(location.search).get('c'), i=C.findIndex(c=>c.id===id); if(i<0) return; const b=$('chips').querySelector(`[data-i="${i}"]`); if(b){ b.click(); setTimeout(()=>{ const h=document.getElementById('h-cont'); if(h) h.scrollIntoView({block:'start'}); },150); } })();
 window.UniNumeros={partes,num,conta,C};
 })();
 </script>
