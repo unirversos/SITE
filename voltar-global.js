@@ -1,4 +1,5 @@
-/* Unirversos · "← Voltar" padrão, em todas as páginas (menos a home e a Aula Zero, que tem o seu próprio).
+/* Unirversos · "← Voltar" e "⌂ Início" padrão, em todas as páginas (menos a home e a Aula Zero, que tem o seu próprio).
+   (20 dez 2026) Ganhou o botão "⌂ Início" à direita, que leva sempre para a página inicial do site.
    Faixa fina no topo, sempre igual:
    - se a pessoa veio de outra página do site: "← Voltar para <página>" (volta com a rolagem de onde estava);
    - se chegou direto (link externo, favorito): "← Voltar para <seção>" (Idiomas, Travessia, Tesouros... ou o início).
@@ -40,11 +41,12 @@
     st.textContent = '#uv-chip{display:flex;align-items:center;justify-content:flex-start;padding:10px 16px 0;font:14px/1.4 "Zen Maru Gothic",system-ui,sans-serif;color:#3a2b38;position:relative;z-index:50}' +
       '#uv-chip .v{font:inherit;font-weight:700;border:0;background:none;color:#705f6c;padding:6px 0;min-height:40px;cursor:pointer;text-align:left}#uv-chip .v:hover{color:#a8324f}#uv-chip .v:focus-visible{outline:3px solid #b7a6dc;outline-offset:2px;border-radius:6px}' +
       '#uv-chip .x{display:none}' +
+      '#uv-chip .h{margin-left:auto;font-weight:700;color:#705f6c;text-decoration:none;padding:6px 2px;min-height:40px;display:inline-flex;align-items:center}#uv-chip .h:hover{color:#a8324f}#uv-chip .h:focus-visible{outline:3px solid #b7a6dc;outline-offset:2px;border-radius:6px}' +
       'body.uv-on a[data-volta],body.uv-on .eyebrow.back{display:none!important}';
     document.head.appendChild(st);
     var c = document.createElement('div');
     c.id = 'uv-chip'; c.setAttribute('role', 'navigation'); c.setAttribute('aria-label', 'Voltar');
-    c.innerHTML = '<button class="v" type="button">← Voltar para ' + esc(n) + '</button><button class="x" type="button" aria-label="Dispensar">×</button>';
+    c.innerHTML = '<button class="v" type="button">← Voltar para ' + esc(n) + '</button><a class="h" href="/">⌂ Início</a><button class="x" type="button" aria-label="Dispensar">×</button>';
     document.body.insertBefore(c, document.body.firstChild);
     document.body.classList.add('uv-on');
     c.querySelector('.v').onclick = function () {

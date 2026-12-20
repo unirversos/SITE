@@ -127,5 +127,6 @@ onAuthStateChanged(auth,u=>{
   if(ok){ onValue(ref(db,'loja/sk'),s=>{ SKO=s.val()||{}; const a=document.activeElement; if(!(a&&a.closest&&a.closest('#skLista')&&a.tagName==='INPUT')) desenhaSk(); },()=>desenhaSk()); desenhaSk(); onValue(ref(db,'loja/status'),s=>{ STATUS=s.val()||{}; desenha(); },()=>{}); onValue(ref(db,'loja/pedidos'),s=>desenhaPedidos(s.val()),()=>{ $('pedidos').innerHTML='<p>Sem permissão para ver os pedidos. Entre com o e-mail autorizado.</p>'; }); }
 });
 </script>
+<script defer src="/voltar-global.js?v=6"></script>
 </body>
 </html>

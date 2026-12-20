@@ -109,7 +109,7 @@
 </head>
 <body>
 <main>
-<p class="mut"><a href="/idiomas/" style="color:var(--muted)">← Idiomas</a> · área de teste</p>
+<p class="mut"><a data-volta href="/idiomas/" style="color:var(--muted)">← Idiomas</a> · área de teste</p>
 <h1>Escuta da missão · N5</h1>
 <p class="sub">Prévia do que entra dentro de cada uma das 12 missões, na Minha trilha. Cenas reais: o aluno escuta os outros, e no treino a cena se vira para ele. Escolha a missão:</p>
 <div class="aviso" id="semvoz" hidden>🔇 Este aparelho não tem voz japonesa: o diálogo vai ficar sem som. <a href="/idiomas/japones/preparar.html">Baixar a voz</a></div>
@@ -357,5 +357,6 @@ atual = semNum(); pinta();
 setTimeout(() => { try { if (!window.vozJa()) $('semvoz').hidden = false; } catch (e) {} }, 1500);
 }
 </script>
+<script defer src="/voltar-global.js?v=6"></script>
 </body>
 </html>

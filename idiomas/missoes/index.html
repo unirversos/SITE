@@ -155,7 +155,7 @@
 </head>
 <body>
 <main>
-<p class="mut"><a href="/aluno/" style="color:var(--muted)">← Minha trilha</a></p>
+<p class="mut"><a data-volta href="/aluno/" style="color:var(--muted)">← Minha trilha</a></p>
 <h1>Missões · N5</h1>
 <p class="sub">Cena, frases-chave, voz alta, gravações e um exercício final. Uns 15 minutos.</p>
 <div class="aviso" id="semvoz" hidden>🔇 Este aparelho não tem voz japonesa: o diálogo vai ficar sem som. <a href="/idiomas/japones/preparar.html">Baixar a voz</a></div>
@@ -596,5 +596,6 @@ import('/idiomas/dados/conta.js?v=6').then(m => { const ver = () => { try { if (
 setTimeout(() => { try { if (!window.vozJa()) $('semvoz').hidden = false; } catch (e) {} }, 1500);
 }
 </script>
+<script defer src="/voltar-global.js?v=6"></script>
 </body>
 </html>

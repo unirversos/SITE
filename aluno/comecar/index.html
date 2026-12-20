@@ -37,7 +37,7 @@
 </head>
 <body>
 <main>
-<a class="volta" href="/aluno/">← Área do aluno</a>
+<a data-volta class="volta" href="/aluno/">← Área do aluno</a>
 <h1>Antes de começar, <span id="nome">bem-vindo</span>!</h1>
 <p class="sub">Um passeio rápido pelo site: o que é cada botão e onde ficam as coisas. Leva uns 5 minutos. Pode explorar tudo à vontade, nada quebra.</p>
 
@@ -108,7 +108,8 @@
 
 <div class="fim">
   <p style="margin:0 0 10px">Pronto. Agora é só começar pela primeira missão.</p>
-  <a class="bt pri" href="/aluno/">Começar a Missão 1 →</a>
+  <a class="bt pri" id="comeca" href="/idiomas/missoes/?s=1">Começar a Missão 1 →</a>
+  <p class="mut" id="comeca-st" aria-live="polite" style="font-size:14px;color:var(--muted)"></p>
 </div>
 </main>
 <script>
@@ -118,9 +119,31 @@
   const el = document.getElementById('nome');
   if (q) el.textContent = q.slice(0, 30);
   else import('/idiomas/dados/conta.js?v=6').then(m => { const vai = () => { const u = m.auth.currentUser; if (u && u.displayName) el.textContent = u.displayName.split(' ')[0]; }; vai(); setTimeout(vai, 2000); }).catch(() => {});
+  /* "Começar a Missão 1": marca o "Antes de começar" como feito na Minha trilha e abre a missão seguinte da trilha (com o nome do aluno no link) */
+  const bt = document.getElementById('comeca');
+  bt.addEventListener('click', async e => {
+    e.preventDefault(); const st = document.getElementById('comeca-st'); st.textContent = 'Abrindo…';
+    let destino = bt.getAttribute('href');
+    try {
+      const m = await import('/idiomas/dados/conta.js?v=6'), fs = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+      const u = m.auth.currentUser;
+      if (u && u.email) {
+        const ref = fs.doc(m.db, 'aulas', u.email.toLowerCase()), snap = await fs.getDoc(ref);
+        if (snap.exists()) {
+          const tr = (snap.data().trilha || []).filter(x => x && x.t), i = tr.findIndex(x => /^\/aluno\/comecar\//.test(x.url || ''));
+          if (i >= 0) {
+            await fs.updateDoc(ref, { feitos: fs.arrayUnion('trilha:' + tr[i].id) }).catch(() => {});
+            if (tr[i + 1] && tr[i + 1].url) destino = tr[i + 1].url;
+          }
+        }
+      }
+    } catch (x) { console.warn(x); }
+    location.href = destino;
+  });
 }
 </script>
 <script defer src="/bau-flutuante.js?v=8"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
+<script defer src="/voltar-global.js?v=6"></script>
 </body>
 </html>
