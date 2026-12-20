@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Antes de começar · Unirversos</title>
+<script type="module" src="/idiomas/dados/conta.js?v=6"></script>
+<script src="/caderno-dados.js?v=8"></script>
+<style>
+  :root{ --bg:#FAFBF8; --ink:#3a2b38; --muted:#705f6c; --taupe:#a89080; --sage:#8fa98f; --terra:#c9735a; --rosa:#c23f5e; --lav:#7d6bb5; --nota:#E8EFE8; --line:#e6e1dc }
+  *{ box-sizing:border-box }
+  [hidden]{ display:none !important }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Zen Maru Gothic", system-ui, sans-serif }
+  main{ max-width:760px; margin:0 auto; padding:24px 18px 120px }
+  a{ color:inherit }
+  .volta{ color:var(--muted); font-size:14px; text-decoration:none }
+  h1{ font-size:clamp(26px,5vw,34px); line-height:1.15; margin:14px 0 6px }
+  h1::after{ content:""; display:block; width:60px; height:4px; border-radius:4px; background:var(--sage); margin-top:10px }
+  .sub{ color:var(--muted); margin:0 0 6px; max-width:60ch }
+  .nota{ background:var(--nota); border-radius:14px; padding:14px 16px; margin:18px 0 8px }
+  .nota p{ margin:4px 0 }
+  .it{ display:grid; grid-template-columns:52px 1fr; gap:4px 14px; padding:18px 0; border-top:1px solid var(--line) }
+  .it .ic{ width:52px; height:52px; border-radius:14px; display:grid; place-items:center; font-size:26px; background:#fff; border:1.5px solid var(--line) }
+  .it h2{ font-size:19px; margin:2px 0 2px }
+  .it p{ margin:0 0 6px }
+  .it .onde{ color:var(--muted); font-size:14.5px }
+  .it .acao{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px }
+  .bt{ display:inline-flex; align-items:center; min-height:44px; padding:8px 16px; border-radius:99px; border:1.5px solid var(--line); background:#fff; text-decoration:none; font-weight:700; color:var(--ink) }
+  .bt.pri{ background:var(--sage); border-color:var(--sage); color:#fff }
+  .bt:focus-visible{ outline:3px solid var(--terra); outline-offset:2px }
+  .tag{ display:inline-block; font-size:13px; font-weight:700; padding:2px 10px; border-radius:99px; margin-left:6px; vertical-align:middle }
+  .fim{ margin-top:22px; padding-top:18px; border-top:1px solid var(--line) }
+  .fim .bt.pri{ font-size:17px }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="volta" href="/aluno/">← Área do aluno</a>
+<h1>Antes de começar, <span id="nome">bem-vindo</span>!</h1>
+<p class="sub">Um passeio rápido pelo site: o que é cada botão e onde ficam as coisas. Leva uns 5 minutos. Pode explorar tudo à vontade, nada quebra.</p>
+
+<div class="nota">
+  <p><b>Como funciona:</b> na sua <b>Minha trilha</b> aparece uma missão por vez. Você faz no seu ritmo: quando marca uma como feita, a próxima abre.</p>
+  <p>Tudo o que você grava, anota ou pergunta numa missão chega até a sensei.</p>
+</div>
+
+<section class="it">
+  <div class="ic" aria-hidden="true">🔊</div>
+  <div><h2>1. Prepare o aparelho</h2>
+    <p>As lições falam japonês com a voz do seu próprio aparelho. Confira se ela está instalada e se o microfone funciona.</p>
+    <div class="acao"><a class="bt pri" href="/idiomas/japones/preparar.html">Testar a voz e o microfone</a></div></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true">🎭</div>
+  <div><h2>2. O seu avatar</h2>
+    <p>Crie o personagem que representa você no site: cabelo, roupa, acessórios. É só diversão, mas deixa a sua área com a sua cara.</p>
+    <div class="acao"><a class="bt" href="/idiomas/avatar/">Abrir o Ateliê de Avatar</a></div></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true">🧭</div>
+  <div><h2>3. Minha trilha e as missões</h2>
+    <p>Cada missão é uma cena real do Japão, em uns 15 minutos: você ouve a cena, aprende as frases-chave, treina em voz alta, grava duas frases e responde às perguntas que o atendente faz, falando ou montando a frase.</p>
+    <p class="onde">Em cada missão também tem: <b>🔍 Aprofundando</b> (a gramática em detalhe), <b>💬 Fiquei com dúvida</b> (escreva para a sensei) e <b>🃏 cartas</b> para memorizar.</p>
+    <div class="acao"><a class="bt" href="/aluno/">Ir para a Minha trilha</a></div></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true" style="color:var(--rosa)">📕</div>
+  <div><h2>4. Caderno <span class="tag" style="background:#f9e3e8;color:var(--rosa)">botão no canto da tela</span></h2>
+    <p>O seu caderno de estudos. Nas lições, quando você toca numa palavra, dá para guardar a palavra ou a frase inteira, e ela vai para a anotação daquela missão.</p>
+    <p class="onde">A sensei vê as anotações das missões e dos mapas. As anotações livres são só suas, a não ser que você toque em "Mostrar para a professora". Funciona com caneta no tablet e com foto.</p>
+    <div class="acao"><a class="bt" href="/idiomas/caderno/">Abrir o Caderno</a></div></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true" style="color:var(--lav)">📖</div>
+  <div><h2>5. Dicionário <span class="tag" style="background:#f3f0fa;color:var(--lav)">botão no canto da tela</span></h2>
+    <p>Busque qualquer palavra em japonês, romaji, português ou inglês. Nas lições, tocar numa palavra já mostra a tradução da própria aula; o dicionário completo serve para todo o resto.</p>
+    <p class="onde">Os significados do dicionário completo vêm em inglês, e o português é tradução automática (fica marcado). Precisa de internet.</p></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true">🧰</div>
+  <div><h2>6. Baú de ferramentas <span class="tag" style="background:#fbf1de;color:#a0712a">aba no canto da tela</span></h2>
+    <p>Ferramentas para consultar quando precisar, sem sair da lição:</p>
+    <p class="onde">🌱 Minhas palavras (as palavras que você guardou, em cartas) · あ Hiragana · ア Katakana · 漢 Kanji · 数 Números e contagens · 暦 Calendário · 声 Gravador · 守 Amuleto de bolso (frases de emergência) · 風 Ar (frases para destravar a conversa) · 道 Mini guia · 話 Mural</p>
+    <div class="acao"><a class="bt" href="/idiomas/palavras/">Minhas palavras</a><a class="bt" href="/idiomas/numeros/">Números</a><a class="bt" href="/idiomas/ar/">Ar</a></div></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true">📚</div>
+  <div><h2>7. As bibliotecas</h2>
+    <p><b>Biblioteca Unirversos</b>: as atividades exclusivas da sensei, de gramática, vocabulário, kanji e leitura. Use o filtro <b>N5</b> para começar. Em cada atividade você escreve a sua frase, e a sensei corrige.</p>
+    <p><b>Biblioteca livre</b>: materiais gratuitos selecionados, como hiragana e katakana.</p>
+    <div class="acao"><a class="bt" href="/idiomas/atividades/">Biblioteca Unirversos</a><a class="bt" href="/idiomas/biblioteca/">Biblioteca livre</a></div></div>
+</section>
+
+<section class="it">
+  <div class="ic" aria-hidden="true">🗺️</div>
+  <div><h2>8. Os 12 mapas</h2>
+    <p>Uma viagem pelo Japão em 12 cenas (trem, hotel, konbini, restaurante…), em que você mesmo fala. Cada missão sugere um mapa como objetivo junto. Explore quando quiser.</p>
+    <div class="acao"><a class="bt" href="/idiomas/japones/">Abrir os mapas</a></div></div>
+</section>
+
+<div class="fim">
+  <p style="margin:0 0 10px">Pronto. Agora é só começar pela primeira missão.</p>
+  <a class="bt pri" href="/aluno/">Começar a Missão 1 →</a>
+</div>
+</main>
+<script>
+{
+  /* nome: do link (?nome=) ou da conta, quando ela carregar */
+  const q = new URLSearchParams(location.search).get('nome');
+  const el = document.getElementById('nome');
+  if (q) el.textContent = q.slice(0, 30);
+  else import('/idiomas/dados/conta.js?v=6').then(m => { const vai = () => { const u = m.auth.currentUser; if (u && u.displayName) el.textContent = u.displayName.split(' ')[0]; }; vai(); setTimeout(vai, 2000); }).catch(() => {});
+}
+</script>
+<script defer src="/bau-flutuante.js?v=8"></script>
+<script defer src="/caderno-flutuante.js?v=24"></script>
+</body>
+</html>

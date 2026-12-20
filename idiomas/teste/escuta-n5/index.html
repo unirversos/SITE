@@ -160,7 +160,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=19"></script>
+<script src="escutas.js?v=21"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -465,6 +465,7 @@ function pinta(){
       <p class="mut">As ${chaves(x).length} frases desta missão para ter na boca. Toque no ▶ e repita em voz alta.</p>
       <div class="falas">${chaves(x).map((c, i) => `<div class="fala"><span class="q"><button type="button" data-ch="${i}" aria-label="Ouvir">▶</button></span><span class="jp" lang="ja">${toques(x, c[0], 'c' + i)}</span><span class="pt" style="display:block">${esc(c[2])}</span>${c[1] ? `<span class="ro">${esc(c[1])}</span>` : ''}${c[3] ? `<span class="pt mut" style="display:block;font-size:13.5px">${esc(c[3])}</span>` : ''}</div>`).join('')}</div>
       <div class="linha"><button type="button" class="c" id="ch-guarda">📒 Guardar as frases no Caderno</button><span class="mut" id="ch-st" aria-live="polite"></span></div>
+      ${(x.saber || []).length ? `<details class="aprof" style="border-left-color:var(--taupe)"><summary>💡 Bom saber: como funciona no Japão</summary>${x.saber.map(b => `<h4>${esc(b[0])}</h4>${b[2] ? `<figure style="margin:6px 0 8px"><img src="${esc(b[2])}" alt="${esc(b[3] || b[0])}" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block"><figcaption class="mut" style="font-size:13px;margin-top:4px">${esc(b[3] || '')}</figcaption></figure>` : ''}<p>${esc(b[1])}</p>`).join('')}</details>` : ''}
       ${(x.aprofundar || []).length ? `<details class="aprof"><summary>🔍 Aprofundando: a gramática desta missão</summary>${x.aprofundar.map((a, i) => `<h4>${esc(a[0])}</h4><p>${esc(a[1])}</p>${(a[2] || []).map((e, j) => `<div class="ex"><span lang="ja">${toques(x, e[0], 'a' + i + '-' + j)}</span><small>${esc(e[1])}</small></div>`).join('')}`).join('')}</details>` : ''}
     </section>
 
