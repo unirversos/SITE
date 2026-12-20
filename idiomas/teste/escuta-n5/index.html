@@ -104,6 +104,8 @@
   .pg-tit b{ color:var(--ink) }
   .pg-bts{ justify-content:space-between; margin-top:16px; padding-top:12px; border-top:1px solid var(--line) }
   #passos{ scroll-margin-top:12px }
+  .resp{ padding:6px 0 }
+  .resp + .resp{ border-top:1px solid var(--line) }
   .tag-nao{ display:inline-block; margin-left:6px; font-size:12.5px; font-weight:700; color:#a3402b; background:#f8e6de; border-radius:99px; padding:1px 8px; vertical-align:middle }
   .ator.fala{ opacity:1; transform:translateY(-4px) }
   .ator.fala .av{ animation:pula .6s ease-in-out infinite alternate }
@@ -183,7 +185,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=31"></script>
+<script src="escutas.js?v=33"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -276,7 +278,7 @@ function toques(x, txt, ond){
     return `<span class="tk${g[c] ? ' gl' : ''}" role="button" tabindex="0" data-w="${esc(c)}" data-onde="${ond}">${esc(c)}</span>`;
   }).join('');
 }
-const fraseDe = (x, ond) => ond[0] === 'a' ? (([i, j]) => [x.aprofundar[i][2][j][0], x.aprofundar[i][2][j][1]])(ond.slice(1).split('-').map(Number)) : ond === 't' ? [x.treino.fala, x.treino.pt] : ond[0] === 'g' ? (g => [g.jp, g.t])(gravacoes(x)[+ond.slice(1)]) : ond[0] === 'c' ? (c => [c[0], c[2]])(chaves(x)[+ond.slice(1)]) : ond[0] === 'm' ? (m => [m[1], m[2]])(montes(x)[+ond.slice(1)]) : ond[0] === 'r' ? (m => [m[3], m[4]])(montes(x)[+ond.slice(1)]) : (f => [f[1], f[3]])(x.falas[+ond.slice(1)]);
+const fraseDe = (x, ond) => ond[0] === 'a' ? (([i, j]) => [x.aprofundar[i][2][j][0], x.aprofundar[i][2][j][1]])(ond.slice(1).split('-').map(Number)) : ond === 't' ? [x.treino.fala, x.treino.pt] : ond[0] === 'g' ? (g => [g.jp, g.t])(gravacoes(x)[+ond.slice(1)]) : ond[0] === 'c' ? (c => [c[0], c[2]])(chaves(x)[+ond.slice(1)]) : ond[0] === 'p' ? (r => [preenche(x, r[0]), preenche(x, r[1])])(x.respostas[+ond.slice(1)]) : ond[0] === 'm' ? (m => [m[1], m[2]])(montes(x)[+ond.slice(1)]) : ond[0] === 'r' ? (m => [m[3], m[4]])(montes(x)[+ond.slice(1)]) : (f => [f[1], f[3]])(x.falas[+ond.slice(1)]);
 /* uma anotação por lição: "Missão · título", com as partes Palavras e Frases; fica visível para a professora */
 function notaDa(x){
   const C = window.UniCaderno; if (!C) return null;
@@ -384,8 +386,11 @@ document.addEventListener('click', e => {
 /* troca {k} pela resposta da caixinha em japonês e {k.pt} pelo rótulo em português (ou pela sugestão, se ele pulou) */
 function preenche(x, t){
   const r = resp(x), A = k => x.antes.find(a => a.k === k);
-  return String(t == null ? '' : t).replace(/\{(\w+)\.pt\}/g, (m, k) => A(k) ? rotulo(A(k), r[k] || padrao(A(k))).toLowerCase() : '＿＿')
+  /* nomes de lugar e de país ficam com maiúscula; o resto vai em minúscula no meio da frase; a frase começa com maiúscula */
+  const minusc = s => /^(Nara|Kyoto|Osaka|Nagasaki|Hiroshima|Brasil|Portugal|Suica)$/.test(s) ? s : s.toLowerCase();
+  const out = String(t == null ? '' : t).replace(/\{(\w+)\.pt\}/g, (m, k) => A(k) ? minusc(rotulo(A(k), r[k] || padrao(A(k)))) : '＿＿')
     .replace(/\{(\w+)\}/g, (m, k) => r[k] || (A(k) ? padrao(A(k)) : '＿＿'));
+  return /^[a-zà-ú]/.test(out) ? out[0].toUpperCase() + out.slice(1) : out;
 }
 const chaves = x => (x.chave || []).map(c => c.map(t => preenche(x, t)));
 /* ---------- 🧩 Responda na cena: monta a resposta com blocos (as palavras da resposta + 2 que sobram) ---------- */
@@ -571,7 +576,9 @@ function pinta(){
       <p class="mut">Só treino, nada é gravado. ${esc(x.treino.quem)} pergunta:</p>
       <div class="personagem"><div class="jp" lang="ja">${toques(x, x.treino.fala, 't')}</div><div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(x.treino.pt)}</div><div class="mut ro-t" ${estado.ro ? '' : 'hidden'}><i>${esc(x.treino.romaji)}</i></div></div>
       <div class="linha"><button type="button" class="b" id="tr-ouve">▶ Ouvir a pergunta</button></div>
-      <div class="meu"><span class="mut">Responda com as frases-chave. A sua resposta:</span><div class="jp">${esc(frase(x))}</div>${rj(frase(x))}<div class="linha"><button type="button" class="c" id="meu-ouve">▶ Ouvir</button></div></div>
+      <p class="mut" style="margin:10px 0 4px">Responda em voz alta, como se fosse de verdade. Travou? Veja algumas respostas.</p>
+      <div class="linha"><button type="button" class="c" id="resp-ver" aria-expanded="false">💡 Ver respostas possíveis</button></div>
+      <div class="meu" id="resp-lista" hidden>${(x.respostas || []).map(r => preenche(x, r[0])).map((jp, i) => `<div class="resp"><div class="jp" lang="ja">${toques(x, jp, 'p' + i)} <button type="button" class="c" data-rsp="${i}" aria-label="Ouvir">▶</button></div>${rj(jp)}<span class="mut" style="display:block;font-size:14px">${esc(preenche(x, x.respostas[i][1]))}</span></div>`).join('')}</div>
     </section>
 
     <section class="grava"><h3>4. 🎙️ Gravar</h3>
@@ -644,6 +651,8 @@ $('card').addEventListener('click', e => {
   }
   else if (t.id === 'muda') { editando = true; pinta(); }
   else if (t.id === 'meu-ouve') { para(); fala(frase(x), '', false); }
+  else if (t.id === 'resp-ver') { const l = $('resp-lista'), on = l.hidden; l.hidden = !on; t.setAttribute('aria-expanded', on); t.textContent = on ? '💡 Esconder as respostas' : '💡 Ver respostas possíveis'; }
+  else if (t.dataset.rsp != null) { para(); fala(preenche(x, x.respostas[+t.dataset.rsp][0]), '', false); }
   else if (t.dataset.o != null) {
     const box = t.closest('.perg'), p = x.perguntas[+box.dataset.p], ok = +t.dataset.o === p.c;
     t.classList.add(ok ? 'certo' : 'errado'); t.disabled = true;
