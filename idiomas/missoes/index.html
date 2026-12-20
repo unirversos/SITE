@@ -93,6 +93,8 @@
   .ator.fala.nao .av{ animation:balanca .32s ease-in-out 4 }
   @keyframes abana{ from{ transform:rotate(-28deg) } to{ transform:rotate(28deg) } }
   @keyframes balanca{ 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(-6px) } 75%{ transform:translateX(6px) } }
+  .mt-ok{ margin-top:6px; padding:8px 12px; background:var(--nota); border-radius:12px }
+  .mt-ok .jp{ font-size:18px }
   .tag-nao{ display:inline-block; margin-left:6px; font-size:12.5px; font-weight:700; color:#a3402b; background:#f8e6de; border-radius:99px; padding:1px 8px; vertical-align:middle }
   .ator.fala{ opacity:1; transform:translateY(-4px) }
   .ator.fala .av{ animation:pula .6s ease-in-out infinite alternate }
@@ -267,7 +269,7 @@ function toques(x, txt, ond){
     return `<span class="tk${g[c] ? ' gl' : ''}" role="button" tabindex="0" data-w="${esc(c)}" data-onde="${ond}">${esc(c)}</span>`;
   }).join('');
 }
-const fraseDe = (x, ond) => ond[0] === 'a' ? (([i, j]) => [x.aprofundar[i][2][j][0], x.aprofundar[i][2][j][1]])(ond.slice(1).split('-').map(Number)) : ond === 't' ? [x.treino.fala, x.treino.pt] : ond[0] === 'g' ? (g => [g.jp, g.t])(gravacoes(x)[+ond.slice(1)]) : ond[0] === 'c' ? (c => [c[0], c[2]])(chaves(x)[+ond.slice(1)]) : (f => [f[1], f[3]])(x.falas[+ond.slice(1)]);
+const fraseDe = (x, ond) => ond[0] === 'a' ? (([i, j]) => [x.aprofundar[i][2][j][0], x.aprofundar[i][2][j][1]])(ond.slice(1).split('-').map(Number)) : ond === 't' ? [x.treino.fala, x.treino.pt] : ond[0] === 'g' ? (g => [g.jp, g.t])(gravacoes(x)[+ond.slice(1)]) : ond[0] === 'c' ? (c => [c[0], c[2]])(chaves(x)[+ond.slice(1)]) : ond[0] === 'm' ? (m => [m[1], m[2]])(montes(x)[+ond.slice(1)]) : ond[0] === 'r' ? (m => [m[3], m[4]])(montes(x)[+ond.slice(1)]) : (f => [f[1], f[3]])(x.falas[+ond.slice(1)]);
 /* uma anotação por lição: "Missão · título", com as partes Palavras e Frases; fica visível para a professora */
 function notaDa(x){
   const C = window.UniCaderno; if (!C) return null;
@@ -432,6 +434,7 @@ const REC = window.SpeechRecognition || window.webkitSpeechRecognition, OUVE = !
 const EXTRA = { '別々':'べつべつ','別別':'べつべつ','歴史家':'れきしか','頭':'あたま','痛い':'いたい','痛く':'いたく','熱':'ねつ','風邪':'かぜ','薬':'くすり','大丈夫':'だいじょうぶ','以上':'いじょう','吸います':'すいます','吸いません':'すいません','初めて':'はじめて','外':'そと','中':'なか','何番線':'なんばんせん','乗り換え':'のりかえ','大阪':'おおさか','奈良':'なら','京都':'きょうと','長崎':'ながさき','広島':'ひろしま','預けて':'あずけて','分かりました':'わかりました','明日':'あした','六時':'ろくじ','6時':'ろくじ','古い':'ふるい','地図':'ちず','現金':'げんきん','一人':'ひとり','1人':'ひとり','三人':'さんにん','3人':'さんにん','四人':'よにん','4人':'よにん','五回目':'ごかいめ','5回目':'ごかいめ','飲んで':'のんで','居ません':'いません','待って':'まって','駅':'えき','前':'まえ','月曜日':'げつようび','火曜日':'かようび','水曜日':'すいようび','木曜日':'もくようび','金曜日':'きんようび','黒':'くろ','小さい':'ちいさい','何処':'どこ' };
 const EK = Object.keys(EXTRA).sort((a, b) => b.length - a.length);
 const hira = t => String(t || '').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const mostraResp = k => { const d = document.querySelector(`[data-mtok="${k}"]`); if (d) d.hidden = false; };
 const limpa = t => hira(String(t || '').replace(/[\s。、！？!?.,・…「」]/g, ''));
 function leitura(t){ let s = String(t || ''); EK.forEach(k => { s = s.split(k).join(EXTRA[k]); }); return limpa(window.ouvidoJa ? window.ouvidoJa(s) : s); }
 function parecido(a, b){ /* 1 = igual; usa a distância de edição */
@@ -449,7 +452,7 @@ function falaItem(k){
     /* m[5]: outras respostas certas, ex. [['はい、おねがいします。','Sim, por favor.']] */
     const alts = [...e.results[0]].map(a => a.transcript), certas = [[m[3], m[4]]].concat(m[5] || []);
     const melhor = alts.flatMap(a => certas.map(c => [a, parecido(leitura(a), limpa(c[0])), c[1]])).sort((p, q) => q[1] - p[1])[0];
-    if (melhor[1] >= 0.75) { st.textContent = 'Isso! ✓ ' + melhor[2]; box.classList.add('ok'); }
+    if (melhor[1] >= 0.75) { st.textContent = 'Isso! ✓ ' + melhor[2]; box.classList.add('ok'); mostraResp(k); }
     else st.textContent = `Entendi: "${melhor[0]}". Quase! Tente de novo, ou monte a frase.`;
   };
   r.onerror = e => { st.textContent = e.error === 'not-allowed' ? 'O microfone está bloqueado. Libere nas permissões do navegador.' : e.error === 'no-speech' ? 'Não ouvi nada. Tente de novo.' : 'Não consegui ouvir agora. Tente de novo ou monte a frase.'; };
@@ -474,8 +477,8 @@ document.addEventListener('click', e => {
   else if (d.mtconf != null) {
     const k = +d.mtconf, m = montes(x)[k], st = document.querySelector(`[data-mtst="${k}"]`), box = document.querySelector(`[data-mt="${k}"]`);
     const feito = [...document.querySelector(`[data-mtr="${k}"]`).children].map(c => c.dataset.t).join(' ');
-    if (feito === pedacos(m[3]).join(' ')) { st.textContent = 'Isso! ✓ ' + m[4]; box.classList.add('ok'); para(); fala(m[3], '', false); }
-    else { mtEstado[k] = (mtEstado[k] || 0) + 1; st.textContent = mtEstado[k] >= 2 ? 'A resposta: ' + m[3] + ' (' + m[4] + ')' : 'Ainda não. Confira a ordem e se sobrou bloco.'; }
+    if (feito === pedacos(m[3]).join(' ')) { st.textContent = 'Isso! ✓ ' + m[4]; box.classList.add('ok'); para(); fala(m[3], '', false); mostraResp(k); }
+    else { mtEstado[k] = (mtEstado[k] || 0) + 1; st.textContent = mtEstado[k] >= 2 ? 'A resposta:' : 'Ainda não. Confira a ordem e se sobrou bloco.'; if (mtEstado[k] >= 2) mostraResp(k); }
   }
 });
 const gravacoes = x => (x.gravar || []).map(g => ({ t: preenche(x, g.t), jp: preenche(x, g.jp), ro: g.ro || '' }));
@@ -585,14 +588,15 @@ function pinta(){
     <section class="bloco"><h3>5. 🧩 Responda na cena</h3>
       <p class="mut" style="margin:0 0 4px">Perguntas que fazem para você de verdade. Ouça e responda: falando, ou montando a frase com os blocos.</p>
       ${montes(x).map((m, k) => `<div class="mt" data-mt="${k}">
-        <p class="mut" style="margin:0" lang="ja">${esc(m[0])}:</p><div class="jp" lang="ja">${esc(m[1])} <button type="button" class="c" data-mtouve="${k}" aria-label="Ouvir">▶</button></div>${rj(m[1])}<div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(m[2])}</div>
+        <p class="mut" style="margin:0" lang="ja">${esc(m[0])}:</p><div class="jp" lang="ja">${toques(x, m[1], 'm' + k)} <button type="button" class="c" data-mtouve="${k}" aria-label="Ouvir">▶</button></div>${rj(m[1])}<div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(m[2])}</div>
         <div class="linha"><button type="button" class="b" data-mtfala="${k}"${OUVE ? '' : ' disabled title="Este navegador não reconhece a fala"'}>🎙️ Falar</button><button type="button" class="c" data-mtmonta="${k}">🧩 Montar a frase</button></div>
         <div data-mtm="${k}" hidden>
           <div class="mt-resp" data-mtr="${k}"></div>
           <div class="mt-banco" data-mtb="${k}">${blocosDe(x, k).map((b, i) => `<button type="button" class="bl" data-bl="${k}-${i}" data-t="${esc(b)}" lang="ja">${esc(b)}${rj(b)}</button>`).join('')}</div>
           <div class="linha"><button type="button" class="c" data-mtapaga="${k}">Apagar</button><button type="button" class="b" data-mtconf="${k}">Conferir</button></div>
         </div>
-        <p class="mut" data-mtst="${k}" aria-live="polite" style="margin:6px 0 0"></p></div>`).join('')}
+        <p class="mut" data-mtst="${k}" aria-live="polite" style="margin:6px 0 0"></p>
+        <div class="mt-ok" data-mtok="${k}" hidden><span class="jp" lang="ja">${toques(x, m[3], 'r' + k)}</span>${rj(m[3])}<span class="mut" style="display:block;font-size:14px">${esc(m[4])} · toque numa palavra para ver no dicionário</span></div></div>`).join('')}
       ${OUVE ? '' : '<p class="mut">Este navegador não reconhece a fala. Use "Montar a frase", ou abra no Chrome.</p>'}
     </section>
 
