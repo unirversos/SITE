@@ -484,7 +484,7 @@ function pinta(){
   para(); const x = E[atual];
   $('sems').innerHTML = E.map((s, i) => `<button type="button" data-s="${i}" class="${i === atual ? 'on' : ''}" aria-pressed="${i === atual}">${i + 1}</button>`).join('');
   $('card').className = 'card' + (estado.ro ? '' : ' esconde-ro') + (estado.pt ? '' : ' esconde-pt');
-  $('card').innerHTML = `<p class="eyebrow">🧭 Minha trilha · missão ${atual + 1} de ${E.length} · uns 15 minutos</p>
+  $('card').innerHTML = `<p class="eyebrow">🧭 Minha trilha · uns 15 minutos</p>
     <h2>🎧 ${esc(x.t)}</h2><p class="foco">${esc(x.foco)} · ${esc(x.cena)}</p>
     ${caixinha(x)}
     <div ${completo(x) ? '' : 'hidden'}>

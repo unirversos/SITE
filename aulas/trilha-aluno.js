@@ -42,7 +42,7 @@ function pinta(itens){
     <ol class="tr-passos">
       ${urlOk(m.url) ? `<li><a class="btn" href="${esc(m.url)}"${/^https:/.test(m.url) && !/unirversos\.com/.test(m.url) ? ' target="_blank" rel="noopener"' : ''}>${tx('Abrir a missão', 'Open the mission')} →</a></li>` : ''}
       <li><button type="button" class="btn claro" id="tr-cad"${ler ? ' disabled' : ''}>📒 ${tx('Anotar no Caderno', 'Write in the Notebook')}</button><span class="mut peq">${tx('A professora vê só esta anotação.', 'Your teacher sees only this note.')}</span></li>
-      <li><div id="tr-grava"></div></li>
+      ${/^\/(idiomas\/missoes|aluno\/comecar)\//.test(m.url || '') ? '' : '<li><div id="tr-grava"></div></li>'}
     </ol>
     <div class="linha"><button type="button" class="fiz${on ? ' on' : ''}" id="tr-fiz" aria-pressed="${on}"${ler ? ' disabled' : ''}>${on ? '✓ ' + tx('Missão feita', 'Mission done') : tx('Marcar como feita', 'Mark as done')}</button><span class="mut peq" id="tr-st" aria-live="polite"></span></div>
     ${e.lista.length > 1 ? `<details class="tr-mais"><summary>${tx('Ver todas as missões', 'See all missions')}</summary><ul>${e.lista.map(outra).join('')}</ul><p class="mut peq">${e.ritmo ? tx('No seu ritmo: quando você marca uma missão como feita, a próxima abre.', 'At your own pace: mark a mission as done and the next one opens.') : tx('Perdeu uma semana? Siga da missão atual. Nada acumula.', 'Missed a week? Carry on from the current one.')}</p></details>` : ''}

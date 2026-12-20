@@ -5,7 +5,7 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { doc, getDoc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, chave } from "/aulas/aulas-comum.js?v=2";
-import { mostraTrilha, escondeTrilha } from "/aulas/trilha-aluno.js?v=2";
+import { mostraTrilha, escondeTrilha } from "/aulas/trilha-aluno.js?v=3";
 
 const ANTES = 15 * 60e3;            /* o botão fica ativo 15 minutos antes */
 const PRAZO = 12 * 3600e3;          /* remarcar: só com 12 horas de antecedência */
@@ -189,7 +189,10 @@ function pinta(){
     c = `<p class="eyebrow verde">🏖️ ${EN() ? 'Classes on break' : 'Aulas em recesso'}</p>`
       + `<h2 class="cap">${EN() ? 'Back on ' : 'Voltamos em '}${esc(dtVolta)}</h2>`
       + (a.recesso.msg ? `<p class="pre">${comLinks(a.recesso.msg)}</p>` : '');
-  } else if (!p) c = `<p class="eyebrow">${t('aulaPart')}</p><h2>${t('semAula')}</h2><p class="mut">${t('semAulaDesc')}</p>`;
+  } else if (!p && (a.trilha || []).some(x => x && x.t)) c = EN()
+      ? `<p class="eyebrow">Live lessons</p><h2>For now, your trail</h2><p class="mut">Live lessons with the sensei start when you choose your plan. Meanwhile, follow your trail at your own pace.</p>`
+      : `<p class="eyebrow">Aulas ao vivo</p><h2>Por enquanto, a sua trilha</h2><p class="mut">As aulas ao vivo com a sensei começam quando você escolher o seu plano. Enquanto isso, siga a sua trilha no seu ritmo.</p>`;
+  else if (!p) c = `<p class="eyebrow">${t('aulaPart')}</p><h2>${t('semAula')}</h2><p class="mut">${t('semAulaDesc')}</p>`;
   else {
     const abertaAgora = agora >= p.ini - ANTES && agora < p.fim, agoraMesmo = agora >= p.ini;
     c = `<p class="eyebrow">${t('aulaPart')} · ${agoraMesmo ? t('agora') : t('proxima')}</p><h2 class="cap">${esc(quando(p.ini))}</h2>`
