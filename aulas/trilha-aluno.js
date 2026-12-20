@@ -46,7 +46,7 @@ function pinta(itens){
     </ol>
     <div class="linha"><button type="button" class="fiz${on ? ' on' : ''}" id="tr-fiz" aria-pressed="${on}"${ler ? ' disabled' : ''}>${on ? '✓ ' + tx('Missão feita', 'Mission done') : tx('Marcar como feita', 'Mark as done')}</button><span class="mut peq" id="tr-st" aria-live="polite"></span></div>
     ${e.lista.length > 1 ? `<details class="tr-mais"><summary>${tx('Ver todas as missões', 'See all missions')}</summary><ul>${e.lista.map(outra).join('')}</ul><p class="mut peq">${e.ritmo ? tx('No seu ritmo: quando você marca uma missão como feita, a próxima abre.', 'At your own pace: mark a mission as done and the next one opens.') : tx('Perdeu uma semana? Siga da missão atual. Nada acumula.', 'Missed a week? Carry on from the current one.')}</p></details>` : ''}
-    <details class="tr-mais" id="tr-env"><summary>${tx('Meus áudios e respostas da professora', 'My recordings and teacher replies')}</summary><div id="tr-lista" class="mut peq">…</div></details>`;
+    <p style="margin:12px 0 0"><a class="btn claro" href="/aluno/audios/">🎧 ${tx('Meus áudios', 'My recordings')}</a> <span class="mut peq">${tx('Ouça, apague e grave de novo. As respostas da professora aparecem lá.', 'Listen, delete and record again. Teacher replies show up there.')}</span></p>`;
   $('#tr-cad').onclick = anota;
   $('#tr-fiz').onclick = async () => {
     const b = $('#tr-fiz'), k = 'trilha:' + m.id; b.disabled = true;

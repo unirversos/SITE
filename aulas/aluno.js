@@ -5,7 +5,7 @@ import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { doc, getDoc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, chave } from "/aulas/aulas-comum.js?v=2";
-import { mostraTrilha, escondeTrilha } from "/aulas/trilha-aluno.js?v=3";
+import { mostraTrilha, escondeTrilha } from "/aulas/trilha-aluno.js?v=4";
 
 const ANTES = 15 * 60e3;            /* o botão fica ativo 15 minutos antes */
 const PRAZO = 12 * 3600e3;          /* remarcar: só com 12 horas de antecedência */

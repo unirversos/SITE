@@ -165,7 +165,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=22"></script>
+<script src="escutas.js?v=24"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -351,7 +351,7 @@ async function enviaGravacao(i){
     const email = u.email.toLowerCase(), q = new Date().toISOString(), id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     await fs.setDoc(fs.doc(m.db, 'aulas_audios', email, 'itens', id), { b64: await b64(p.blob), mime: p.mime, seg: p.seg, missao: missao.slice(0, 120), q });
     fs.updateDoc(fs.doc(m.db, 'aulas', email), { feitos: fs.arrayUnion('audio:' + q) }).catch(() => {});
-    st.textContent = '✓ Enviado. A professora já pode ouvir.'; delete gvProntos[i];
+    st.innerHTML = '✓ Enviado. A professora já pode ouvir. <a href="/aluno/audios/">🎧 Meus áudios</a>'; delete gvProntos[i];
   } catch (e) {
     console.warn(e); bt.disabled = false;
     if (e && e.code === 'permission-denied') planoB(p, missao, st, 'O envio pelo site ainda não foi liberado.');
@@ -568,7 +568,7 @@ function pinta(){
         <div class="linha"><button type="button" class="b rec" data-rec="${i}">🎙️ Gravar</button><button type="button" class="c" data-ex="${i}" aria-expanded="false">Ver o exemplo</button><span class="mut" data-st="${i}" aria-live="polite"></span></div>
         <div class="ex" data-exv="${i}" hidden><span lang="ja">${toques(x, g.jp, 'g' + i)}</span>${rjOu(g.jp, g.ro)}<div class="linha"><button type="button" class="c" data-gvouve="${i}">▶ Ouvir o exemplo</button></div></div>
         <div data-au="${i}"></div></div>`).join('')}
-      <p class="mut" style="margin:6px 0 0">Depois de gravar, ouça e toque em "Enviar para a professora".</p>
+      <p class="mut" style="margin:6px 0 0">Depois de gravar, ouça e toque em "Enviar para a professora". Quer mudar um áudio já enviado? Em <a href="/aluno/audios/">🎧 Meus áudios</a> você ouve, apaga e grava de novo.</p>
     </section>
 
     <section class="bloco"><h3>5. 🧩 Responda na cena</h3>

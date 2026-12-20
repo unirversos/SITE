@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-login="obrigatorio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meus áudios · Unirversos</title>
+<script type="module" src="/idiomas/dados/conta.js?v=6"></script>
+<style>
+  :root{ --bg:#FAFBF8; --ink:#3a2b38; --muted:#705f6c; --taupe:#a89080; --sage:#8fa98f; --terra:#c9735a; --nota:#E8EFE8; --line:#e6e1dc }
+  *{ box-sizing:border-box }
+  [hidden]{ display:none !important }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Zen Maru Gothic", system-ui, sans-serif }
+  main{ max-width:760px; margin:0 auto; padding:24px 18px 120px }
+  .volta{ color:var(--muted); font-size:14px; text-decoration:none }
+  h1{ font-size:clamp(26px,5vw,34px); line-height:1.15; margin:14px 0 6px }
+  h1::after{ content:""; display:block; width:60px; height:4px; border-radius:4px; background:var(--sage); margin-top:10px }
+  .sub{ color:var(--muted); margin:0 0 6px; max-width:60ch }
+  .nota{ background:var(--nota); border-radius:14px; padding:12px 16px; margin:16px 0 8px; font-size:15px }
+  .au{ padding:16px 0; border-top:1px solid var(--line) }
+  .au h2{ font-size:17px; margin:0 0 2px }
+  .au .q{ color:var(--muted); font-size:14px; margin:0 0 8px }
+  .au audio{ width:100%; height:44px }
+  .acao{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+  .bt{ display:inline-flex; align-items:center; min-height:44px; padding:8px 16px; border-radius:99px; border:1.5px solid var(--line); background:#fff; text-decoration:none; font:inherit; font-weight:700; font-size:15px; color:var(--ink); cursor:pointer }
+  .bt.apaga{ color:#a3402b }
+  .bt.apaga[data-c="1"]{ background:#a3402b; border-color:#a3402b; color:#fff }
+  .bt:focus-visible{ outline:3px solid var(--terra); outline-offset:2px }
+  #st{ color:var(--muted) }
+</style>
+</head>
+<body>
+<main>
+<a data-volta class="volta" href="/aluno/">← Área do aluno</a>
+<h1>🎧 Meus áudios</h1>
+<p class="sub">As gravações que você enviou para a sensei. Ouça, apague a que não gostou e grave de novo quando quiser.</p>
+<p class="nota">Apagou sem querer? Não tem como desfazer, mas é só abrir a missão e gravar outra vez.</p>
+<p id="st" aria-live="polite">Carregando…</p>
+<div id="lista"></div>
+</main>
+<script type="module">
+import { auth, db } from "/idiomas/dados/conta.js?v=6";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { doc, getDoc, getDocs, collection, query, orderBy, limit, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const seg = n => { n = Math.round(n || 0); return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); };
+let email = '', itens = [], trilha = [];
+/* "Gravar de novo": abre a missão pelo link da trilha do aluno (que já leva o nome dele) */
+function linkMissao(t){
+  const m = /Missão (\d+)/.exec(t || ''); if (!m) return '';
+  const s = m[1], daTrilha = trilha.find(x => new RegExp('[?&]s=' + s + '(&|$)').test(x.url || ''));
+  return daTrilha ? daTrilha.url : '/idiomas/missoes/?s=' + s;
+}
+function desenha(){
+  $('st').textContent = itens.length ? `${itens.length} ${itens.length === 1 ? 'áudio' : 'áudios'}` : 'Você ainda não enviou nenhum áudio. As gravações das missões aparecem aqui.';
+  $('lista').innerHTML = itens.map(x => {
+    const mime = /^audio\/[\w.+-]+(;[\w=.-]+)?$/.test(x.mime || '') ? x.mime.split(';')[0] : 'audio/webm', l = linkMissao(x.missao);
+    return `<div class="au"><h2>${esc(x.missao || 'Áudio')}</h2>
+      <p class="q">${esc(new Date(x.q).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }))} · ${seg(x.seg)}${x.retorno ? ' · 💬 a sensei respondeu' : ''}</p>
+      <audio controls preload="none" src="data:${mime};base64,${x.b64 || ''}"></audio>
+      ${x.retorno ? `<p class="nota" style="margin:8px 0 0">💬 ${esc(x.retorno)}</p>` : ''}
+      <div class="acao">${l ? `<a class="bt" href="${esc(l)}">🎙️ Gravar de novo</a>` : ''}<button type="button" class="bt apaga" data-ap="${esc(x.id)}">Apagar</button></div></div>`;
+  }).join('');
+  $('lista').querySelectorAll('[data-ap]').forEach(b => b.onclick = async () => {
+    if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'Apagar mesmo?'; setTimeout(() => { if (b.isConnected && b.dataset.c === '1') { b.dataset.c = ''; b.textContent = 'Apagar'; } }, 5000); return; }
+    b.disabled = true; b.textContent = 'Apagando…';
+    try { await deleteDoc(doc(db, 'aulas_audios', email, 'itens', b.dataset.ap)); itens = itens.filter(x => x.id !== b.dataset.ap); desenha(); }
+    catch (e) { console.warn(e); b.disabled = false; b.dataset.c = ''; b.textContent = 'Não consegui apagar. Tentar de novo'; }
+  });
+}
+onAuthStateChanged(auth, async u => {
+  if (!u || !u.email) { $('st').textContent = 'Entre na sua conta para ver os seus áudios.'; return; }
+  email = u.email.toLowerCase();
+  try { const f = await getDoc(doc(db, 'aulas', email)); if (f.exists()) trilha = (f.data().trilha || []).filter(x => x && x.url); } catch (e) {}
+  try { const s = await getDocs(query(collection(db, 'aulas_audios', email, 'itens'), orderBy('q', 'desc'), limit(50))); itens = s.docs.map(d => Object.assign({ id: d.id }, d.data())); desenha(); }
+  catch (e) { console.warn(e); $('st').textContent = 'Não consegui carregar os áudios agora. Confira a internet e recarregue a página.'; }
+});
+</script>
+<script defer src="/voltar-global.js?v=6"></script>
+</body>
+</html>
