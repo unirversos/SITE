@@ -7,6 +7,7 @@
    a professora supõe do aluno. Se ele pular ou deixar em branco, vale a 1ª opção (a sugestão; ou a de índice p). As respostas montam
    a frase dele (meu), que aparece no treino e na gravação.
    treino: só treino, NÃO grava. gravar: 2 frases que ele usaria de verdade, uma caixinha de áudio para cada (grava: o pedido antigo, de reserva).
+   monte: o exercício final "Responda na cena": perguntas reais que o atendente (ou quem fala com ele) faz: [quem, fala, tradução, resposta, tradução da resposta]; ele responde falando ou montando com blocos.
    aprofundar: [título, explicação, [[exemplo, tradução]…]] — o botão "Aprofundando" (gramática em detalhe).
    atores: o avatar de cada personagem no diálogo animado (UtopiaAvatar); lugar: o rótulo da cena.
    Lugares reais aparecem como cenário; horários, preços e nomes das cenas são inventados para o diálogo. */
@@ -33,7 +34,8 @@ window.ESCUTAS_BASE = {
 };
 /* A antiga missão 1 (fila da imigração) e a de pedir o caminho foram tiradas em 20 dez 2026; a trilha começa por "Pode tirar foto aqui?" e fecha na farmácia. */
 window.ESCUTAS_N5 = [
-{ id:'n5-02', aprofundar:[["～て も いい ですか (posso…?)", "Para pedir permissão: o verbo na forma て + も いい ですか. Para responder sim: はい、どうぞ. Para recusar com educação: すみません、ちょっと… ou だめ です.", [["ここ で しゃしん を とって も いい ですか。", "Posso tirar foto aqui?"], ["ここ に すわって も いい ですか。", "Posso sentar aqui?"]]], ["～ないで ください (por favor, não…)", "Pedido negativo: o verbo na forma ない + で ください. Aparece muito em placas e avisos.", [["なか で たべないで ください。", "Por favor, não coma aqui dentro."], ["さわらないで ください。", "Por favor, não toque."]]], ["は para comparar", "Quando a frase opõe duas coisas, cada uma ganha は: lá dentro não pode, lá fora pode.", [["なか は だめ です。そと は だいじょうぶ です。", "Dentro não pode. Fora pode."]]]],
+{ id:'n5-02', monte:[["しょくいん", "すみません、なか は しゃしん は ごえんりょ ください。", "Desculpe, aqui dentro evite fotos, por favor.", "すみません。そと は いい ですか。", "Desculpe. Lá fora pode?"], ["しょくいん", "こちら は はじめて ですか。", "É a primeira vez aqui?", "はい、はじめて です。", "Sim, é a primeira vez."], ["しょくいん", "おにもつ は ロッカー に おねがいします。", "As bagagens no armário, por favor.", "ロッカー は どこ ですか。", "Onde fica o armário?"]],
+  aprofundar:[["～て も いい ですか (posso…?)", "Para pedir permissão: o verbo na forma て + も いい ですか. Para responder sim: はい、どうぞ. Para recusar com educação: すみません、ちょっと… ou だめ です.", [["ここ で しゃしん を とって も いい ですか。", "Posso tirar foto aqui?"], ["ここ に すわって も いい ですか。", "Posso sentar aqui?"]]], ["～ないで ください (por favor, não…)", "Pedido negativo: o verbo na forma ない + で ください. Aparece muito em placas e avisos.", [["なか で たべないで ください。", "Por favor, não coma aqui dentro."], ["さわらないで ください。", "Por favor, não toque."]]], ["は para comparar", "Quando a frase opõe duas coisas, cada uma ganha は: lá dentro não pode, lá fora pode.", [["なか は だめ です。そと は だいじょうぶ です。", "Dentro não pode. Fora pode."]]]],
   t:'Pode tirar foto aqui?', lugar:'⛪ Uma igreja antiga',
   atores:{ 'きゃく':{hair:'nagai',hairColor:'chairo',face:'egao',clothes:'seetaa',clothColor:'pinku',acc:[],traits:[],skin:2}, 'しょくいん':{hair:'odango',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'murasaki',acc:['megane'],traits:[],skin:1} },
   /* a gravação: sempre 2 frases que ele usaria de verdade, cada uma numa caixinha de áudio */
@@ -50,7 +52,7 @@ window.ESCUTAS_N5 = [
    'も':['mo','também / mesmo','Em ～て も いい ですか: "tudo bem se eu…?"'],
    'いい':['ii','bom, tudo bem',''],
    'だめ':['dame','não pode','Curto e direto. Mais educado: ごえんりょ ください (por favor, evite).'],
-   'だいじょうぶ':['daijōbu','tudo bem, pode','Serve para "pode" e para "estou bem".'],
+   'だいじょうぶ':['daijōbu','pode / tudo bem','Quando o funcionário diz, é "pode". Mas quando você responde a uma oferta, だいじょうぶ です é "não precisa" (veja a missão da konbini).'],
    'もうしわけ':['mōshiwake','(desculpa formal)','もうしわけ ありません = sinto muito (bem educado).'],
    'ありません':['arimasen','não há / não',''],
    'それから':['sorekara','e também, depois',''],
@@ -62,7 +64,7 @@ window.ESCUTAS_N5 = [
    ['なか で しゃしん を とって も いい ですか。','Naka de shashin o totte mo ii desu ka.','Posso tirar foto aqui dentro?','～て も いい ですか = "posso…?". Serve para quase tudo.'],
    ['ここ で まって も いい ですか。','Koko de matte mo ii desu ka.','Posso esperar aqui?','Útil quando o grupo se espalha e você precisa de um ponto de encontro.'],
    ['なか は しゃしん は だめ です。','Naka wa shashin wa dame desu.','Aqui dentro não pode foto.','O que você vai ouvir de volta. だめ = não pode.'],
-   ['そと は だいじょうぶ です。','Soto wa daijōbu desu.','Lá fora pode.','だいじょうぶ = tudo bem, pode.'],
+   ['そと は だいじょうぶ です。','Soto wa daijōbu desu.','Lá fora pode.','Aqui é o funcionário falando, então だいじょうぶ = pode. Cuidado: quando é você respondendo a uma oferta, だいじょうぶ です = "não precisa".'],
    ['なか で たべない で ください。','Naka de tabenai de kudasai.','Por favor, não coma aqui dentro.','～ないで ください = por favor, não faça. Aparece muito em placas.']], foco:'～ても いい ですか · ～ないで ください · だめ', cena:'Numa igreja antiga, {nome} ouve uma funcionária explicar as regras para uma visitante japonesa.',
   falas:[
    ['きゃく','すみません、なか で しゃしん を とって も いい ですか。','Sumimasen, naka de shashin o totte mo ii desu ka.','Com licença, posso tirar foto aqui dentro?'],
@@ -79,7 +81,8 @@ window.ESCUTAS_N5 = [
   treino:{ quem:'しょくいん', fala:'すみません、ここ は しゃしん は だめ です よ。', romaji:'Sumimasen, koko wa shashin wa dame desu yo.', pt:'Com licença, aqui não pode foto.', modelo:'すみません。そと は いい ですか。' },
   grava:'Explique em japonês 2 regras de um lugar que você visita com os grupos: o que pode e o que não pode (～ても いい · ～ないで ください).' },
 
-{ id:'n5-03', aprofundar:[["へ e に com いきます", "Os dois marcam o destino. へ (lê-se \"e\") dá a ideia de direção; に, de ponto de chegada. Com いきます, os dois funcionam.", [["なら へ いきます。", "Vou para Nara."], ["なら に いきます。", "Vou a Nara."]]], ["なん + contador", "なん pergunta o número: なんばんせん (que plataforma), なんじ (que horas), なんにん (quantas pessoas).", [["なら は なんばんせん ですか。", "Nara é em que plataforma?"], ["いま なんじ ですか。", "Que horas são agora?"]]], ["まいります: só para reconhecer", "É a forma humilde de きます (vir), usada nos anúncios das estações. Você não precisa usar, só entender que o trem está chegando.", [["でんしゃ が まいります。", "O trem está chegando."]]]],
+{ id:'n5-03', monte:[["えきいん", "どちら まで ですか。", "Até onde o senhor vai?", "{lugar} まで です。", "Até {lugar.pt}."], ["えきいん", "つぎ の でんしゃ は じゅうじ です。", "O próximo trem é às dez.", "なんばんせん ですか。", "De que plataforma?"], ["えきいん", "おおさか で のりかえ です。", "A baldeação é em Osaka.", "おおさか で のりかえ ですね。", "Baldeação em Osaka, né?"]],
+  aprofundar:[["へ e に com いきます", "Os dois marcam o destino. へ (lê-se \"e\") dá a ideia de direção; に, de ponto de chegada. Com いきます, os dois funcionam.", [["なら へ いきます。", "Vou para Nara."], ["なら に いきます。", "Vou a Nara."]]], ["なん + contador", "なん pergunta o número: なんばんせん (que plataforma), なんじ (que horas), なんにん (quantas pessoas).", [["なら は なんばんせん ですか。", "Nara é em que plataforma?"], ["いま なんじ ですか。", "Que horas são agora?"]]], ["まいります: só para reconhecer", "É a forma humilde de きます (vir), usada nos anúncios das estações. Você não precisa usar, só entender que o trem está chegando.", [["でんしゃ が まいります。", "O trem está chegando."]]]],
   t:'Na plataforma', foco:'へ いきます · なんばんせん', lugar:'🚉 Plataforma da estação', cena:'Na estação de Kyoto, {nome} ouve o anúncio da plataforma e uma turista perguntando ao funcionário qual é o trem certo.',
   atores:{ 'えきいん':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'ao',acc:['nekutai'],traits:[],skin:1}, 'きゃく':{hair:'pony',hairColor:'chairo',face:'egao',clothes:'parka',clothColor:'midori',acc:[],traits:[],skin:3} },
   falas:[
@@ -115,7 +118,8 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte se este trem vai para {lugar.pt}.', jp:'この でんしゃ は {lugar} へ いきますか。', ro:'' },
    { t:'Pergunte de que plataforma sai o trem para {lugar.pt}.', jp:'{lugar} は なんばんせん ですか。', ro:'' }] },
 
-{ id:'n5-04', aprofundar:[["～て います para um estado", "Além de \"estar fazendo\", ～て います mostra uma situação que continua: a reserva foi feita e vale agora.", [["よやく して います。", "Tenho reserva (está feita)."], ["けっこん して います。", "Sou casado."]]], ["から e まで", "から = a partir de, まで = até. Servem para horários, datas e lugares.", [["ろくじはん から くじ まで です。", "Das seis e meia às nove."], ["とうきょう から きょうと まで。", "De Tóquio até Kyoto."]]], ["ございます: o educado do balcão", "Hotéis e lojas usam ございます no lugar de あります ou です. Você entende, mas pode responder com です e ます normais.", [["チェックイン で ございますか。", "É check-in? (= チェックイン ですか)"]]]],
+{ id:'n5-04', monte:[["フロント", "いらっしゃいませ。チェックイン で ございますか。", "Bem-vindo. É check-in?", "はい。よやく して います。", "Sim. Tenho reserva."], ["フロント", "おなまえ を おねがいします。", "Seu nome, por favor.", "{jp} です。", "Sou {nome}."], ["フロント", "ほか に なにか ございますか。", "Mais alguma coisa?", "にもつ を あずけて も いい ですか。", "Posso deixar as malas?"]],
+  aprofundar:[["～て います para um estado", "Além de \"estar fazendo\", ～て います mostra uma situação que continua: a reserva foi feita e vale agora.", [["よやく して います。", "Tenho reserva (está feita)."], ["けっこん して います。", "Sou casado."]]], ["から e まで", "から = a partir de, まで = até. Servem para horários, datas e lugares.", [["ろくじはん から くじ まで です。", "Das seis e meia às nove."], ["とうきょう から きょうと まで。", "De Tóquio até Kyoto."]]], ["ございます: o educado do balcão", "Hotéis e lojas usam ございます no lugar de あります ou です. Você entende, mas pode responder com です e ます normais.", [["チェックイン で ございますか。", "É check-in? (= チェックイン ですか)"]]]],
   t:'Check-in no hotel', foco:'～て も いい ですか · から · まで', lugar:'🏨 Recepção do hotel', cena:'Na recepção do hotel, {nome} espera a vez dele enquanto um hóspede faz o check-in.',
   atores:{ 'フロント':{hair:'odango',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'kuro',acc:[],traits:[],skin:1}, 'きゃく':{hair:'mijikai',hairColor:'chairo',face:'egao',clothes:'tshirt',clothColor:'shiro',acc:[],traits:['hige'],skin:4} },
   falas:[
@@ -145,7 +149,7 @@ window.ESCUTAS_N5 = [
    'ろくじはん':['rokuji-han','seis e meia','はん = meia.'], 'くじ':['kuji','nove horas',''],
    'の':['no','de',''], 'あと':['ato','depois',''], 'にもつ':['nimotsu','bagagem',''],
    'あずけて':['azukete','deixar guardado (forma て)','あずけて も いい ですか = posso deixar guardado?'], 'も':['mo','(em ～ても いい)',''], 'いい':['ii','tudo bem',''],
-   'だいじょうぶ':['daijōbu','tudo bem, pode','']},
+   'だいじょうぶ':['daijōbu','pode, tudo bem','Aqui é o funcionário dando permissão. Se for você recusando uma oferta, だいじょうぶ です = "não precisa".']},
   chave:[
    ['チェックイン を おねがいします。','Chekkuin o onegaishimasu.','O check-in, por favor.',''],
    ['よやく して います。','Yoyaku shite imasu.','Tenho reserva.',''],
@@ -156,7 +160,8 @@ window.ESCUTAS_N5 = [
    { t:'Peça o check-in e diga que tem reserva.', jp:'チェックイン を おねがいします。よやく して います。', ro:'Chekkuin o onegaishimasu. Yoyaku shite imasu.' },
    { t:'Pergunte se pode deixar as malas.', jp:'にもつ を あずけて も いい ですか。', ro:'Nimotsu o azukete mo ii desu ka.' }] },
 
-{ id:'n5-05', aprofundar:[["だいじょうぶ です para recusar", "No caixa, だいじょうぶ です quer dizer \"tudo bem, não precisa\". É mais suave que いりません (não quero).", [["ふくろ は だいじょうぶ です。", "Sacola não precisa."]]], ["～て ください (por favor, faça)", "O verbo na forma て + ください faz um pedido educado.", [["あたためて ください。", "Esquente, por favor."], ["おしえて ください。", "Me ensine, por favor."]]], ["～たい です e ～かた", "～たい です = quero fazer (troque ます por たい). ～かた = o jeito de fazer: つかいます → つかいかた.", [["スムージー を つくりたい です。", "Quero fazer um smoothie."], ["つかいかた を おしえて ください。", "Me ensine a usar."]]]],
+{ id:'n5-05', monte:[["てんいん", "おべんとう、あたためますか。", "Quer que esquente o bentô?", "はい、おねがいします。", "Sim, por favor."], ["てんいん", "ふくろ は ごりよう ですか。", "Vai querer sacola?", "ふくろ は だいじょうぶ です。", "Sacola não precisa."], ["てんいん", "ポイントカード は おもち ですか。", "Tem cartão de pontos?", "いいえ、ありません。", "Não, não tenho."], ["てんいん", "おしはらい は どう されますか。", "Como vai pagar?", "{pag} で おねがいします。", "Com {pag.pt}, por favor."]],
+  aprofundar:[["だいじょうぶ です = não precisa", "Quando alguém te oferece alguma coisa (sacola, esquentar, desconto, ajuda), だいじょうぶ です quer dizer \"não precisa, obrigado\", e não \"tudo bem, pode ser\". É um jeito suave de recusar, mais educado que いりません (não quero). Para aceitar, diga はい、おねがいします. Uma situação real da sensei: o atendente avisou que o pão vencia naquele dia e estava com 50% de desconto. Ela respondeu だいじょうぶ です, querendo dizer \"tudo bem\", e ele entendeu que ela não queria o pão.", [["ふくろ は だいじょうぶ です。", "Sacola não precisa."], ["はい、おねがいします。", "Sim, por favor (para aceitar)."]]], ["～て ください (por favor, faça)", "O verbo na forma て + ください faz um pedido educado.", [["あたためて ください。", "Esquente, por favor."], ["おしえて ください。", "Me ensine, por favor."]]], ["～たい です e ～かた", "～たい です = quero fazer (troque ます por たい). ～かた = o jeito de fazer: つかいます → つかいかた.", [["スムージー を つくりたい です。", "Quero fazer um smoothie."], ["つかいかた を おしえて ください。", "Me ensine a usar."]]]],
   t:'No caixa da konbini', foco:'o roteiro do caixa · ください · だいじょうぶ です', lugar:'🏪 Caixa da konbini', cena:'Na konbini, {nome} está na fila do caixa. O atendente faz as perguntas de sempre ao cliente da frente.',
   atores:{ 'てんいん':{hair:'kurukuru',hairColor:'kuro',face:'egao',clothes:'tshirt',clothColor:'midori',acc:[],traits:[],skin:6}, 'きゃく':{hair:'nagai',hairColor:'kuro',face:'egao',clothes:'seetaa',clothColor:'ao',acc:[],traits:[],skin:2} },
   falas:[
@@ -181,11 +186,12 @@ window.ESCUTAS_N5 = [
    'てんいん':['ten\'in','atendente',''], 'きゃく':['kyaku','cliente',''], 'いらっしゃいませ':['irasshaimase','bem-vindo','Não precisa responder.'],
    'おべんとう':['o-bentō','marmita, bentô',''], 'あたためますか':['atatamemasu ka','quer que esquente?','A primeira pergunta do caixa quando você leva comida.'],
    'ふくろ':['fukuro','sacola','Desde 2020 a sacola é paga: alguns ienes.'], 'ごりよう':['go-riyō','uso (educado)','ごりよう ですか = vai usar?'],
-   'だいじょうぶ':['daijōbu','tudo bem (= não precisa)','No caixa, だいじょうぶ です é o jeito educado de recusar.'],
+   'だいじょうぶ':['daijōbu','não precisa (quando te oferecem algo)','Respondendo a uma oferta, だいじょうぶ です é sempre "não precisa", nunca "pode ser". Para aceitar: はい、おねがいします.'],
    'おはし':['o-hashi','hashi, pauzinhos',''], 'おつけ':['o-tsuke','colocar junto (educado)','おつけ しますか = coloco junto?'], 'しますか':['shimasu ka','faço?',''],
    'ひとつ':['hitotsu','um (objeto)',''], 'ろっぴゃく':['roppyaku','seiscentos',''], 'えん':['en','iene',''],
    'おしはらい':['o-shiharai','pagamento (educado)',''], 'こちら':['kochira','aqui, este (educado)',''], 'きかい':['kikai','máquina','Em muitas konbinis você paga numa máquina ao lado do caixa.'],
    'ポイントカード':['pointo kādo','cartão de pontos',''],
+   'されますか':['saremasu ka','vai fazer? (muito educado)','おしはらい は どう されますか = como o senhor vai pagar?'], 'カード':['kādo','cartão',''], 'スイカ':['suika','Suica (cartão de transporte)','Também paga compras na konbini.'], 'げんきん':['genkin','dinheiro vivo',''],
    'あの':['ano','ah… / com licença (para começar a falar)',''], 'スムージー':['sumūjī','smoothie','Em algumas konbinis você pega o copo congelado no freezer, paga no caixa e faz na máquina.'],
    'つくりたい':['tsukuritai','quero fazer','つくります (fazer) + ～たい (querer).'], 'つかいかた':['tsukaikata','jeito de usar','つかいます (usar) + かた (jeito).'],
    'おしえて':['oshiete','ensinar (forma て)','おしえて ください = me ensine, por favor.'], 'ふた':['futa','tampa',''], 'とって':['totte','tirar (forma て)',''],
@@ -193,7 +199,7 @@ window.ESCUTAS_N5 = [
    'どう':['dō','como',''], 'やって':['yatte','fazendo (どう やって = de que jeito)',''], 'つかいますか':['tsukaimasu ka','usa?',''], 'おもち':['o-mochi','ter (educado)','おもち ですか = o senhor tem?'], 'ありません':['arimasen','não tenho','']},
   chave:[
    ['はい、あたためて ください。','Hai, atatamete kudasai.','Sim, esquente, por favor.','Resposta para あたためますか。'],
-   ['ふくろ は だいじょうぶ です。','Fukuro wa daijōbu desu.','Sacola não precisa.','だいじょうぶ です = "tudo bem", jeito educado de recusar.'],
+   ['ふくろ は だいじょうぶ です。','Fukuro wa daijōbu desu.','Sacola não precisa.','Respondendo a uma oferta, だいじょうぶ です = "não precisa", não "tudo bem, pode ser". Para aceitar: はい、おねがいします.'],
    ['おはし を ひとつ ください。','O-hashi o hitotsu kudasai.','Um hashi, por favor.',''],
    ['{pag} で おねがいします。','','Com {pag.pt}, por favor.','Como você paga.'],
    ['ポイントカード は ありません。','Pointo kādo wa arimasen.','Não tenho cartão de pontos.','Eles perguntam quase sempre.'],
@@ -202,7 +208,8 @@ window.ESCUTAS_N5 = [
    { t:'Recuse a sacola com educação.', jp:'ふくろ は だいじょうぶ です。', ro:'Fukuro wa daijōbu desu.' },
    { t:'Peça para esquentar o bentô.', jp:'あたためて ください。', ro:'Atatamete kudasai.' }] },
 
-{ id:'n5-06', aprofundar:[["Contar pessoas", "ひとり (1) e ふたり (2) são irregulares. Depois é número + にん: さんにん, よにん (4, não \"yon-nin\"), ごにん.", [["ふたり です。", "Somos dois."], ["よにん です。", "Somos quatro."]]], ["すいません (não fumo) e すみません", "すいません é o negativo de すいます (fumar). Na fala do dia a dia, すみません (com licença) muitas vezes também soa \"suimasen\". O contexto mostra qual é.", [["いいえ、すいません。", "Não, não fumo."], ["すみません! これ を ください。", "Com licença! Este, por favor."]]], ["お + palavra: o atendente sendo educado", "O atendente põe お na frente das palavras do cliente: おたばこ, おすきな せき, おきまり. Você não precisa fazer o mesmo.", [["おきまり でしたら、およびください。", "Quando decidirem, me chamem."]]]],
+{ id:'n5-06', monte:[["てんいん", "いらっしゃいませ。なんめいさま ですか。", "Bem-vindo. Quantas pessoas?", "{n} です。", "{n.pt}."], ["てんいん", "おたばこ は すいますか。", "Fuma?", "いいえ、すいません。", "Não, não fumo."], ["てんいん", "いじょう で よろしい ですか。", "É só isso?", "はい、いじょう です。", "Sim, é só isso."], ["てんいん", "おかいけい、ごいっしょ で よろしい ですか。", "A conta é junta?", "いいえ、べつべつ で おねがいします。", "Não, separada, por favor."]],
+  aprofundar:[["Contar pessoas", "ひとり (1) e ふたり (2) são irregulares. Depois é número + にん: さんにん, よにん (4, não \"yon-nin\"), ごにん.", [["ふたり です。", "Somos dois."], ["よにん です。", "Somos quatro."]]], ["すいません (não fumo) e すみません", "すいません é o negativo de すいます (fumar). Na fala do dia a dia, すみません (com licença) muitas vezes também soa \"suimasen\". O contexto mostra qual é.", [["いいえ、すいません。", "Não, não fumo."], ["すみません! これ を ください。", "Com licença! Este, por favor."]]], ["お + palavra: o atendente sendo educado", "O atendente põe お na frente das palavras do cliente: おたばこ, おすきな せき, おきまり. Você não precisa fazer o mesmo.", [["おきまり でしたら、およびください。", "Quando decidirem, me chamem."]]]],
   t:'Mesa para dois', foco:'o roteiro do restaurante · ください · いじょう です', lugar:'🍜 Restaurante', cena:'Num restaurante, {nome} ouve a chegada de um cliente na mesa ao lado: do "quantas pessoas" até o fim do pedido.',
   atores:{ 'てんいん':{hair:'pony',hairColor:'kuro',face:'egao',clothes:'wanpiisu',clothColor:'aka',acc:[],traits:[],skin:1}, 'きゃく':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'seetaa',clothColor:'ao',acc:['megane'],traits:[],skin:3} },
   falas:[
@@ -213,11 +220,14 @@ window.ESCUTAS_N5 = [
    ['てんいん','おすきな せき へ どうぞ。おきまり でしたら、およびください。','O-suki na seki e dōzo. O-kimari deshitara, o-yobi kudasai.','Sentem onde preferirem. Quando decidirem, me chamem.'],
    ['きゃく','すみません! これ を ふたつ ください。','Sumimasen! Kore o futatsu kudasai.','Com licença! Dois deste, por favor.'],
    ['てんいん','いじょう で よろしい ですか。','Ijō de yoroshii desu ka.','É só isso?'],
-   ['きゃく','はい、いじょう です。','Hai, ijō desu.','Sim, é só isso.']],
+   ['きゃく','はい、いじょう です。','Hai, ijō desu.','Sim, é só isso.'],
+   ['きゃく','すみません、おかいけい を おねがいします。','Sumimasen, o-kaikei o onegaishimasu.','Com licença, a conta, por favor.'],
+   ['てんいん','おかいけい は レジ で おねがいします。','O-kaikei wa reji de onegaishimasu.','A conta é no caixa, por favor.']],
   perguntas:[
    { q:'Quantas pessoas são?', o:['Duas','Uma','Três'], c:0 },
    { q:'Onde eles sentam?', o:['Na mesa que ela escolhe','Onde quiserem','No balcão'], c:1 },
-   { q:'O que a atendente pergunta no fim?', o:['Se querem bebida','Se vão pagar com cartão','Se é só isso'], c:2 }],
+   { q:'O que a atendente pergunta no fim do pedido?', o:['Se querem bebida','Se vão pagar com cartão','Se é só isso'], c:2 },
+   { q:'Onde se paga a conta?', o:['No caixa','Na mesa','Na máquina da entrada'], c:0 }],
   antes:[{k:'n',q:'Com quantas pessoas você costuma comer fora no Japão?',o:[['Duas','ふたり'],['Sozinho','ひとり'],['Três','さんにん'],['Quatro','よにん']]}],
   meu:'{n} です。',
   treino:{ quem:'てんいん', fala:'いらっしゃいませ。なんめいさま ですか。', romaji:'Irasshaimase. Nanmei-sama desu ka.', pt:'Bem-vindo. Quantas pessoas?', modelo:'＿＿ です。(ひとり・ふたり・さんにん)' },
@@ -230,7 +240,9 @@ window.ESCUTAS_N5 = [
    'おすきな':['o-suki na','de que gostar (educado)','おすきな せき = o lugar de que gostar.'], 'せき':['seki','lugar, assento',''], 'どうぞ':['dōzo','fique à vontade',''],
    'おきまり':['o-kimari','decidido (educado)','おきまり でしたら = quando tiverem decidido.'], 'でしたら':['deshitara','quando, se',''], 'およびください':['o-yobi kudasai','chamem, por favor',''],
    'すみません':['sumimasen','com licença!','Para chamar o atendente: fale alto, é normal.'], 'これ':['kore','isto, este',''], 'ふたつ':['futatsu','dois (objetos)',''],
-   'いじょう':['ijō','é só isso','いじょう です = é só isso. Fecha o pedido.'], 'よろしい':['yoroshii','está bem (educado)','']},
+   'いじょう':['ijō','é só isso','いじょう です = é só isso. Fecha o pedido.'], 'よろしい':['yoroshii','está bem (educado)',''],
+   'おかいけい':['o-kaikei','a conta',''], 'レジ':['reji','caixa (registradora)','Em muitos restaurantes você leva a comanda e paga no caixa da saída.'],
+   'ごいっしょ':['go-issho','junto (educado)','おかいけい、ごいっしょ で = a conta é junta?'], 'べつべつ':['betsubetsu','separado','べつべつ で おねがいします = separado, por favor (cada um paga o seu).'], 'いっしょ':['issho','junto','']},
   chave:[
    ['{n} です。','','{n.pt}.','Resposta para なんめいさま ですか。'],
    ['いいえ、すいません。','Iie, suimasen.','Não, não fumo.','すいません aqui é o negativo de すいます (fumar).'],
@@ -241,7 +253,8 @@ window.ESCUTAS_N5 = [
    { t:'Chame o atendente e peça um prato do cardápio.', jp:'すみません! これ を ひとつ ください。', ro:'Sumimasen! Kore o hitotsu kudasai.' },
    { t:'Peça a conta.', jp:'おかいけい を おねがいします。', ro:'O-kaikei o onegaishimasu.' }] },
 
-{ id:'n5-07', aprofundar:[["の liga duas palavras", "Substantivo + の + substantivo: o primeiro explica o segundo.", [["だいがく の きょうし", "professor da universidade"], ["にほん の れきし", "história do Japão"]]], ["～から きました", "Para dizer de onde você veio: lugar + から きました.", [["ブラジル から きました。", "Vim do Brasil."]]], ["さん só para os outros", "さん vai depois do nome dos outros, nunca do seu. E きょうし é a profissão (para falar de si); せんせい é como os outros chamam o professor.", [["やまださん", "senhor Yamada"], ["わたし は きょうし です。", "Sou professor."]]]],
+{ id:'n5-07', monte:[["やまだ", "どちら から きましたか。", "De onde o senhor veio?", "{pais} から きました。", "Vim de {pais.pt}."], ["やまだ", "おしごと は なん ですか。", "Qual é o seu trabalho?", "れきしか です。", "Sou historiador."], ["やまだ", "にほん は なんかいめ ですか。", "Quantas vezes já veio ao Japão?", "ごかいめ です。", "É a quinta vez."]],
+  aprofundar:[["の liga duas palavras", "Substantivo + の + substantivo: o primeiro explica o segundo.", [["だいがく の きょうし", "professor da universidade"], ["にほん の れきし", "história do Japão"]]], ["～から きました", "Para dizer de onde você veio: lugar + から きました.", [["ブラジル から きました。", "Vim do Brasil."]]], ["さん só para os outros", "さん vai depois do nome dos outros, nunca do seu. E きょうし é a profissão (para falar de si); せんせい é como os outros chamam o professor.", [["やまださん", "senhor Yamada"], ["わたし は きょうし です。", "Sou professor."]]]],
   t:'No seminário', foco:'です · の · は · から きました', lugar:'🎓 Intervalo do seminário', cena:'Num seminário na universidade, {nome} ouve dois pesquisadores se apresentarem no intervalo.',
   atores:{ 'やまだ':{hair:'bouzu',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'ao',acc:['nekutai'],traits:[],skin:2}, 'ソウザ':{hair:'mijikai',hairColor:'chairo',face:'egao',clothes:'seetaa',clothColor:'midori',acc:['megane'],traits:['hige'],skin:3} },
   falas:[
@@ -276,7 +289,8 @@ window.ESCUTAS_N5 = [
    { t:'Apresente-se: nome e de onde vem.', jp:'はじめまして。{jp} です。{pais} から きました。', ro:'' },
    { t:'Diga o que você faz e a sua especialidade.', jp:'れきしか です。せんもん は {esp} です。', ro:'' }] },
 
-{ id:'n5-08', aprofundar:[["ます / ません: presente e futuro", "A mesma forma serve para hábito, presente e futuro. O negativo troca ます por ません.", [["げつようび は あきません。", "Na segunda não abre."], ["あした きます。", "Venho amanhã."]]], ["に com hora e dia da semana", "Horário exato e dia da semana levam に. Palavras como きょう (hoje) e あした (amanhã) não levam.", [["ごじ に しまります。", "Fecha às cinco."], ["どようび に きます。", "Venho no sábado."]]], ["も = também", "も entra no lugar de は ou が e quer dizer \"também\".", [["どようび も あきますか。", "Abre no sábado também?"]]]],
+{ id:'n5-08', monte:[["しょくいん", "りようしゃ カード は おもち ですか。", "Tem cartão de usuário?", "いいえ、はじめて です。", "Não, é a primeira vez."], ["しょくいん", "こちら に おなまえ を かいて ください。", "Escreva o seu nome aqui, por favor.", "はい、わかりました。", "Sim, entendi."], ["しょくいん", "まいにち きますか。", "Vem todo dia?", "いいえ、{dia} に きます。", "Não, venho na {dia.pt}."]],
+  aprofundar:[["ます / ません: presente e futuro", "A mesma forma serve para hábito, presente e futuro. O negativo troca ます por ません.", [["げつようび は あきません。", "Na segunda não abre."], ["あした きます。", "Venho amanhã."]]], ["に com hora e dia da semana", "Horário exato e dia da semana levam に. Palavras como きょう (hoje) e あした (amanhã) não levam.", [["ごじ に しまります。", "Fecha às cinco."], ["どようび に きます。", "Venho no sábado."]]], ["も = também", "も entra no lugar de は ou が e quer dizer \"também\".", [["どようび も あきますか。", "Abre no sábado também?"]]]],
   t:'No balcão da biblioteca', foco:'ます · ません · なんじ · ようび', lugar:'📚 Biblioteca de pesquisa', cena:'{nome} está numa biblioteca de pesquisa. No balcão, um pesquisador pergunta o horário.',
   atores:{ 'きゃく':{hair:'mijikai',hairColor:'chairo',face:'egao',clothes:'parka',clothColor:'ao',acc:[],traits:[],skin:3}, 'しょくいん':{hair:'nagai',hairColor:'chairo',face:'egao',clothes:'suutsu',clothColor:'midori',acc:['megane'],traits:[],skin:3} },
   falas:[
@@ -309,7 +323,8 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte a que horas a biblioteca fecha.', jp:'なんじ に しまりますか。', ro:'Nanji ni shimarimasu ka.' },
    { t:'Pergunte se abre no sábado.', jp:'どようび も あきますか。', ro:'Doyōbi mo akimasu ka.' }] },
 
-{ id:'n5-09', aprofundar:[["～ませんか, ～ましょう, ～ましょうか", "～ませんか = convite educado (não quer…?). ～ましょう = vamos! ～ましょうか = vamos…? / quer que eu…?", [["たべませんか。", "Vamos comer?"], ["いきましょう。", "Vamos!"], ["なんじ に あいましょうか。", "A que horas a gente se encontra?"]]], ["ちょっと… para recusar", "Começar a frase e deixar no ar com ちょっと… já é um não educado. Ninguém espera que você explique.", [["すみません、きょう は ちょっと…。", "Desculpe, hoje não dá…"]]]],
+{ id:'n5-09', monte:[["やまだ", "いっしょ に ごはん を たべませんか。", "Vamos comer juntos?", "いいですね。いきましょう。", "Boa! Vamos."], ["やまだ", "あした は どう ですか。", "E amanhã?", "すみません、あした は ちょっと…", "Desculpe, amanhã não dá…"], ["やまだ", "なんじ が いい ですか。", "Que horas é bom para você?", "ろくじ は どう ですか。", "Que tal às seis?"]],
+  aprofundar:[["～ませんか, ～ましょう, ～ましょうか", "～ませんか = convite educado (não quer…?). ～ましょう = vamos! ～ましょうか = vamos…? / quer que eu…?", [["たべませんか。", "Vamos comer?"], ["いきましょう。", "Vamos!"], ["なんじ に あいましょうか。", "A que horas a gente se encontra?"]]], ["ちょっと… para recusar", "Começar a frase e deixar no ar com ちょっと… já é um não educado. Ninguém espera que você explique.", [["すみません、きょう は ちょっと…。", "Desculpe, hoje não dá…"]]]],
   t:'Depois do seminário', foco:'を · ませんか · ましょう', lugar:'🌙 Saída da universidade', cena:'No fim do seminário, dois pesquisadores japoneses conversam perto de {nome}.',
   atores:{ 'やまだ':{hair:'bouzu',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'ao',acc:['nekutai'],traits:[],skin:2}, 'きむら':{hair:'odango',hairColor:'kuro',face:'egao',clothes:'seetaa',clothColor:'murasaki',acc:['ribon'],traits:[],skin:2} },
   falas:[
@@ -343,7 +358,8 @@ window.ESCUTAS_N5 = [
    { t:'Convide um colega japonês para fazer algo depois do trabalho.', jp:'{faz}。', ro:'' },
    { t:'Recuse um convite com educação.', jp:'すみません、きょう は ちょっと…。', ro:'Sumimasen, kyō wa chotto…' }] },
 
-{ id:'n5-10', aprofundar:[["これ · それ · あれ", "これ = perto de quem fala, それ = perto de quem ouve, あれ = longe dos dois. Antes de um substantivo, viram この, その, あの.", [["これ は いくら ですか。", "Quanto custa isto?"], ["あの ちず を みせて ください。", "Pode me mostrar aquele mapa?"]]], ["～を ください", "Coisa + を ください = me dê, vou levar. Com número: これ を ふたつ ください.", [["これ を ください。", "Vou levar este."]]]],
+{ id:'n5-10', monte:[["てんしゅ", "いらっしゃい。なにか おさがし ですか。", "Bem-vindo. Procura alguma coisa?", "ふるい ちず は ありますか。", "Tem mapas antigos?"], ["てんしゅ", "それ は よんせん えん です。", "Isso custa 4.000 ienes.", "じゃ、これ を ください。", "Então vou levar este."], ["てんしゅ", "すみません、カード は つかえません。げんきん だけ です。", "Desculpe, não aceitamos cartão. Só dinheiro.", "わかりました。げんきん で おねがいします。", "Entendi. Em dinheiro, então."]],
+  aprofundar:[["これ · それ · あれ", "これ = perto de quem fala, それ = perto de quem ouve, あれ = longe dos dois. Antes de um substantivo, viram この, その, あの.", [["これ は いくら ですか。", "Quanto custa isto?"], ["あの ちず を みせて ください。", "Pode me mostrar aquele mapa?"]]], ["～を ください", "Coisa + を ください = me dê, vou levar. Com número: これ を ふたつ ください.", [["これ を ください。", "Vou levar este."]]]],
   t:'No sebo de Jimbōchō', foco:'これ · それ · あれ · なん · いくら', lugar:'📖 Sebo em Jimbōchō', cena:'Num sebo de Jimbōchō, um cliente pergunta ao dono sobre livros antigos.',
   atores:{ 'きゃく':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'parka',clothColor:'midori',acc:[],traits:[],skin:4}, 'てんしゅ':{hair:'odango',hairColor:'shiro',face:'egao',clothes:'seetaa',clothColor:'murasaki',acc:['megane'],traits:[],skin:1} },
   falas:[
@@ -377,7 +393,8 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte quanto custa aquilo lá.', jp:'あれ は いくら ですか。', ro:'Are wa ikura desu ka.' },
    { t:'Diga que vai levar este.', jp:'これ を ください。', ro:'Kore o kudasai.' }] },
 
-{ id:'n5-11', aprofundar:[["～て みる: experimentar", "Verbo na forma て + みます = fazer para ver como é. きて みる = experimentar vestindo.", [["きて みて も いい ですか。", "Posso provar?"], ["たべて みます。", "Vou provar (a comida)."]]], ["Adjetivo い no negativo", "Troque o い final por くない: ちいさい → ちいさくない.", [["ちいさくない です。", "Não é pequeno."]]], ["の no lugar da coisa, e ～に します", "おおきい の = o grande (a coisa grande). これ に します = escolho este.", [["おおきい の は ありますか。", "Tem um maior?"], ["これ に します。", "Vou levar este."]]]],
+{ id:'n5-11', monte:[["てんいん", "ごしちゃく されますか。", "Quer provar?", "はい、おねがいします。", "Sim, por favor."], ["てんいん", "サイズ は いかが ですか。", "Como ficou o tamanho?", "ちょっと ちいさい です。", "Está um pouco pequeno."], ["てんいん", "ほか の いろ も ございます。", "Temos outras cores também.", "くろ は ありますか。", "Tem preto?"]],
+  aprofundar:[["～て みる: experimentar", "Verbo na forma て + みます = fazer para ver como é. きて みる = experimentar vestindo.", [["きて みて も いい ですか。", "Posso provar?"], ["たべて みます。", "Vou provar (a comida)."]]], ["Adjetivo い no negativo", "Troque o い final por くない: ちいさい → ちいさくない.", [["ちいさくない です。", "Não é pequeno."]]], ["の no lugar da coisa, e ～に します", "おおきい の = o grande (a coisa grande). これ に します = escolho este.", [["おおきい の は ありますか。", "Tem um maior?"], ["これ に します。", "Vou levar este."]]]],
   t:'Inverno em Hirado', foco:'adjetivos · ～ても いい ですか · ほしい', lugar:'🧥 Loja de roupas', cena:'Num inverno frio, antes de ir a Hirado com o grupo, {nome} entra numa loja. Uma cliente japonesa prova uma jaqueta.',
   atores:{ 'きゃく':{hair:'mitsuami',hairColor:'chairo',face:'egao',clothes:'seetaa',clothColor:'pinku',acc:[],traits:['sobakasu'],skin:4}, 'てんいん':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'tshirt',clothColor:'kuro',acc:[],traits:[],skin:2} },
   falas:[
@@ -410,7 +427,8 @@ window.ESCUTAS_N5 = [
    { t:'Pergunte se pode provar.', jp:'これ を きて みて も いい ですか。', ro:'Kore o kite mite mo ii desu ka.' },
    { t:'Diga que ficou pequeno e peça um maior.', jp:'ちょっと ちいさい です。おおきい の は ありますか。', ro:'Chotto chiisai desu. Ōkii no wa arimasu ka.' }] },
 
-{ id:'n5-12', aprofundar:[["～て います: fazendo agora", "Verbo na forma て + います = ação acontecendo agora.", [["いま おみやげ を かって います。", "Estou comprando lembrancinhas."]]], ["に います e で まって います", "に marca onde alguém ou algo está. で marca onde a ação acontece.", [["えき の まえ に います。", "Está na frente da estação."], ["えき の まえ で まって います。", "Está esperando na frente da estação."]]]],
+{ id:'n5-12', monte:[["ガイド", "もしもし、いま どこ に いますか。", "Alô, onde você está agora?", "いま えき の まえ に います。", "Estou na frente da estação."], ["ガイド", "みんな そろいましたか。", "Está todo mundo aí?", "いいえ、ひとり いません。", "Não, falta uma pessoa."], ["やまだ", "すみません、いま トイレ に います。", "Desculpe, estou no banheiro.", "だいじょうぶ です。まって います。", "Tudo bem. Estamos esperando."]],
+  aprofundar:[["～て います: fazendo agora", "Verbo na forma て + います = ação acontecendo agora.", [["いま おみやげ を かって います。", "Estou comprando lembrancinhas."]]], ["に います e で まって います", "に marca onde alguém ou algo está. で marca onde a ação acontece.", [["えき の まえ に います。", "Está na frente da estação."], ["えき の まえ で まって います。", "Está esperando na frente da estação."]]]],
   t:'Falta uma pessoa', foco:'～て います · どこ に いますか', lugar:'🚌 Ônibus do grupo', cena:'Na hora de ir embora, o ônibus de um grupo japonês está esperando e falta uma pessoa. A guia liga para ela; {nome} ouve a ligação.',
   atores:{ 'ガイド':{hair:'pony',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'ao',acc:[],traits:[],skin:1}, 'やまだ':{hair:'odango',hairColor:'shiro',face:'egao',clothes:'seetaa',clothColor:'aka',acc:['megane'],traits:[],skin:2} },
   falas:[
@@ -442,7 +460,8 @@ window.ESCUTAS_N5 = [
    { t:'Ligue e pergunte onde a pessoa está.', jp:'もしもし、いま どこ に いますか。', ro:'Moshimoshi, ima doko ni imasu ka.' },
    { t:'Diga que o grupo está esperando na frente da estação.', jp:'みんな えき の まえ で まって います。', ro:'Minna eki no mae de matte imasu.' }] },
 
-{ id:'n5-14', aprofundar:[["parte do corpo + が いたい です","Para dizer onde dói: a parte do corpo + が いたい です. いたい é um adjetivo (dolorido).",[["あたま が いたい です。","Estou com dor de cabeça."],["おなか が いたい です。","Estou com dor de barriga."]]],["～の くすり","Doença ou parte do corpo + の くすり = remédio para…",[["かぜ の くすり","remédio para resfriado"],["おなか の くすり","remédio para o estômago"]]],["ねつ が あります / ありません","Febre se diz com あります (tenho) e ありません (não tenho), como uma coisa que você tem.",[["ねつ が あります。","Estou com febre."],["ねつ は ありません。","Não estou com febre."]]]],
+{ id:'n5-14', monte:[["てんいん", "どう されましたか。", "O que o senhor tem?", "あたま が いたい です。", "Estou com dor de cabeça."], ["てんいん", "ねつ は ありますか。", "Está com febre?", "いいえ、ねつ は ありません。", "Não, febre não."], ["てんいん", "ほか に おくすり は のんで いますか。", "Está tomando outro remédio?", "いいえ、のんで いません。", "Não, não estou tomando."]],
+  aprofundar:[["parte do corpo + が いたい です","Para dizer onde dói: a parte do corpo + が いたい です. いたい é um adjetivo (dolorido).",[["あたま が いたい です。","Estou com dor de cabeça."],["おなか が いたい です。","Estou com dor de barriga."]]],["～の くすり","Doença ou parte do corpo + の くすり = remédio para…",[["かぜ の くすり","remédio para resfriado"],["おなか の くすり","remédio para o estômago"]]],["ねつ が あります / ありません","Febre se diz com あります (tenho) e ありません (não tenho), como uma coisa que você tem.",[["ねつ が あります。","Estou com febre."],["ねつ は ありません。","Não estou com febre."]]]],
  t:'Na farmácia', foco:'～の くすり · が いたい です · あります', lugar:'💊 Farmácia (ドラッグストア)', cena:'Numa farmácia, {nome} procura um remédio e ouve uma cliente pedindo ajuda ao atendente.',
   atores:{ 'てんいん':{hair:'mijikai',hairColor:'kuro',face:'egao',clothes:'suutsu',clothColor:'shiro',acc:['megane'],traits:[],skin:2}, 'きゃく':{hair:'nagai',hairColor:'chairo',face:'egao',clothes:'parka',clothColor:'murasaki',acc:[],traits:[],skin:3} },
   falas:[
