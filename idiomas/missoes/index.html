@@ -85,6 +85,15 @@
   .ator{ display:flex; flex-direction:column; align-items:center; gap:4px; transition:transform .25s, opacity .25s; opacity:.75 }
   .ator .av{ width:min(112px,30vw); aspect-ratio:1 }
   .ator .nm{ font-size:13px; color:var(--muted) }
+  /* gesto de recusa (fala[4] = 'nao'): a mão abanando na frente do rosto, como se faz no Japão, + "não precisa" */
+  .ator{ position:relative }
+  .gesto{ position:absolute; top:34%; left:50%; display:flex; flex-direction:column; align-items:center; transform:translateX(-50%); pointer-events:none; animation:surge .2s ease-out }
+  .gesto .mao{ font-size:40px; line-height:1; animation:abana .28s ease-in-out infinite alternate; transform-origin:50% 90%; filter:drop-shadow(0 2px 3px rgba(58,43,56,.25)) }
+  .gesto .tx{ margin-top:2px; background:#a3402b; color:#fff; font-size:12.5px; font-weight:700; border-radius:99px; padding:2px 9px; white-space:nowrap }
+  .ator.fala.nao .av{ animation:balanca .32s ease-in-out 4 }
+  @keyframes abana{ from{ transform:rotate(-28deg) } to{ transform:rotate(28deg) } }
+  @keyframes balanca{ 0%,100%{ transform:translateX(0) } 25%{ transform:translateX(-6px) } 75%{ transform:translateX(6px) } }
+  .tag-nao{ display:inline-block; margin-left:6px; font-size:12.5px; font-weight:700; color:#a3402b; background:#f8e6de; border-radius:99px; padding:1px 8px; vertical-align:middle }
   .ator.fala{ opacity:1; transform:translateY(-4px) }
   .ator.fala .av{ animation:pula .6s ease-in-out infinite alternate }
   @keyframes pula{ from{ transform:translateY(0) } to{ transform:translateY(-6px) } }
@@ -165,7 +174,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=24"></script>
+<script src="escutas.js?v=28"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -328,10 +337,11 @@ function palco(x){
   return `<div class="palco" id="palco" aria-hidden="true">${x.lugar ? `<span class="lugar">${esc(x.lugar)}</span>` : ''}${q.map((k, i) => `<div class="ator" data-ator="${esc(k)}"><div class="av">${av(k, i)}</div><span class="nm" lang="ja">${esc(k)}</span></div>`).join('')}<div id="balao"></div></div>`;
 }
 function balao(i){
-  const x = E[atual], b = $('balao'); document.querySelectorAll('.ator').forEach(a => a.classList.remove('fala'));
+  const x = E[atual], b = $('balao'); document.querySelectorAll('.ator').forEach(a => { a.classList.remove('fala', 'nao'); const g = a.querySelector('.gesto'); if (g) g.remove(); });
   if (!b) return; if (i == null) { b.innerHTML = ''; return; }
   const f = x.falas[i], q = [...new Set(x.falas.map(f => f[0]))], lado = q.indexOf(f[0]) === 0 ? 'esq' : 'dir';
   const a = document.querySelector(`.ator[data-ator="${f[0]}"]`); if (a) a.classList.add('fala');
+  if (a && f[4] === 'nao') { a.classList.add('nao'); a.insertAdjacentHTML('beforeend', '<div class="gesto"><span class="mao">✋</span><span class="tx">não precisa</span></div>'); }
   b.innerHTML = `<div class="balao ${lado}">${estado.texto ? `<span lang="ja">${esc(f[1])}</span>${estado.ro ? `<span class="pt"><i>${esc(f[2])}</i></span>` : ''}${estado.pt ? `<span class="pt">${esc(f[3])}</span>` : ''}` : '<span class="dots"><span></span><span></span><span></span></span>'}</div>`;
 }
 
@@ -436,9 +446,10 @@ function falaItem(k){
   para(); const r = new REC(); mtRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 3;
   bt.textContent = '■ Parar'; st.textContent = 'Ouvindo… fale a sua resposta.';
   r.onresult = e => {
-    const alts = [...e.results[0]].map(a => a.transcript), alvo = limpa(m[3]);
-    const melhor = alts.map(a => [a, parecido(leitura(a), alvo)]).sort((p, q) => q[1] - p[1])[0];
-    if (melhor[1] >= 0.75) { st.textContent = 'Isso! ✓ ' + m[4]; box.classList.add('ok'); }
+    /* m[5]: outras respostas certas, ex. [['はい、おねがいします。','Sim, por favor.']] */
+    const alts = [...e.results[0]].map(a => a.transcript), certas = [[m[3], m[4]]].concat(m[5] || []);
+    const melhor = alts.flatMap(a => certas.map(c => [a, parecido(leitura(a), limpa(c[0])), c[1]])).sort((p, q) => q[1] - p[1])[0];
+    if (melhor[1] >= 0.75) { st.textContent = 'Isso! ✓ ' + melhor[2]; box.classList.add('ok'); }
     else st.textContent = `Entendi: "${melhor[0]}". Quase! Tente de novo, ou monte a frase.`;
   };
   r.onerror = e => { st.textContent = e.error === 'not-allowed' ? 'O microfone está bloqueado. Libere nas permissões do navegador.' : e.error === 'no-speech' ? 'Não ouvi nada. Tente de novo.' : 'Não consegui ouvir agora. Tente de novo ou monte a frase.'; };
@@ -542,7 +553,7 @@ function pinta(){
       <p class="mut">Ouça primeiro sem ler. Depois responda às 3 perguntas. Se quiser, mostre o texto.</p>
       <div class="linha"><button type="button" class="b" id="ouve">▶ Ouvir</button><button type="button" class="c" id="lento">🐢 Devagar</button><button type="button" class="c" id="para">■</button><button type="button" class="c" id="tx" aria-pressed="${estado.texto}">Texto</button><button type="button" class="c" id="ro" aria-pressed="${estado.ro}">Romaji</button><button type="button" class="c" id="pt" aria-pressed="${estado.pt}">Tradução</button></div>
       ${palco(x)}
-      <div class="falas" id="falas" ${estado.texto ? '' : 'hidden'}>${x.falas.map((f, i) => `<div class="fala" data-i="${i}"><span class="q">${esc(f[0])}<button type="button" data-f="${i}" aria-label="Ouvir esta fala">▶</button></span><span class="jp" lang="ja">${toques(x, f[1], 'f' + i)}</span><span class="ro">${esc(f[2])}</span><span class="pt">${esc(f[3])}</span></div>`).join('')}</div>
+      <div class="falas" id="falas" ${estado.texto ? '' : 'hidden'}>${x.falas.map((f, i) => `<div class="fala" data-i="${i}"><span class="q">${esc(f[0])}<button type="button" data-f="${i}" aria-label="Ouvir esta fala">▶</button></span><span class="jp" lang="ja">${toques(x, f[1], 'f' + i)}</span><span class="ro">${esc(f[2])}</span><span class="pt">${esc(f[3])}${f[4] === 'nao' ? '<span class="tag-nao">✋ não precisa</span>' : ''}</span></div>`).join('')}</div>
       ${x.perguntas.map((p, k) => `<div class="perg" data-p="${k}"><p>${esc(p.q)}</p><div class="ops">${mistura(p.o.length).map(j => `<button type="button" data-o="${j}">${esc(p.o[j])}</button>`).join('')}</div><div class="res" aria-live="polite"></div></div>`).join('')}
     </section>
 
