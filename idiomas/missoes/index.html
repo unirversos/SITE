@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-login="obrigatorio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Missões N5 · Unirversos</title>
+<script src="/idiomas/japones/dados/voz-ja.js?v=2"></script>
+<script src="/idiomas/japones/dados/ouvido-ja.js?v=1"></script>
+<script type="module" src="/idiomas/dados/conta.js?v=6"></script>
+<script src="/caderno-dados.js?v=8"></script>
+<script src="/idiomas/dados/avatar.js?v=20261125a"></script>
+<style>
+  :root{ --bg:#FAFBF8; --ink:#3a2b38; --muted:#705f6c; --taupe:#a89080; --sage:#8fa98f; --terra:#c9735a; --rosa:#c23f5e; --nota:#E8EFE8; --line:#e6e1dc }
+  *{ box-sizing:border-box }
+  [hidden]{ display:none !important }
+  body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Zen Maru Gothic", system-ui, sans-serif }
+  main{ max-width:760px; margin:0 auto; padding:24px 16px 60px }
+  h1{ font-size:24px; margin:6px 0 4px }
+  h1::after{ content:""; display:block; width:56px; height:4px; border-radius:4px; background:var(--sage); margin-top:8px }
+  .sub{ color:var(--muted); margin:0 0 14px; font-size:15px }
+  .aviso{ background:#fff7df; border-left:5px solid #efc463; border-radius:12px; padding:10px 14px; font-size:14.5px; margin-bottom:14px }
+  .sems{ display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px }
+  .sems button{ flex:none; min-width:44px; min-height:44px; border:1.5px solid var(--line); background:#fff; border-radius:99px; font:inherit; font-weight:700; color:var(--muted); cursor:pointer }
+  .sems button.on{ background:var(--sage); border-color:var(--sage); color:#fff }
+  .card{ background:#fff; border-left:6px solid var(--sage); border-radius:14px; padding:18px 16px; box-shadow:0 2px 10px rgba(58,43,56,.06) }
+  .eyebrow{ font-size:13px; color:#517158; font-weight:700; margin:0 }
+  .card h2{ margin:2px 0 2px; font-size:21px }
+  .foco{ color:var(--muted); font-size:14px; margin:0 0 12px }
+  .bloco{ border-top:1px dashed var(--line); padding:14px 0 6px }
+  .bloco h3{ margin:0 0 6px; font-size:17px }
+  .mut{ color:var(--muted); font-size:14px }
+  .linha{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 }
+  button.b{ min-height:44px; font:inherit; font-weight:700; border:0; background:var(--sage); color:#fff; border-radius:99px; padding:8px 18px; cursor:pointer }
+  button.c{ min-height:44px; font:inherit; font-weight:700; border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:99px; padding:8px 16px; cursor:pointer }
+  a.c{ min-height:44px; font-weight:700; border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:99px; padding:8px 16px }
+  button.c[aria-pressed="true"]{ background:var(--nota); border-color:var(--sage) }
+  button:focus-visible{ outline:3px solid var(--terra); outline-offset:2px }
+  .falas{ display:flex; flex-direction:column; gap:6px; margin:8px 0 }
+  .fala{ display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:start; padding:8px 10px; border-radius:10px; background:#faf8f6 }
+  .fala.tocando{ background:var(--nota) }
+  .fala .q{ font-weight:700; color:var(--taupe); font-size:14px; padding-top:3px }
+  .fala .jp{ font-size:18px; cursor:pointer }
+  .fala .ro,.fala .pt{ grid-column:2; font-size:14px; color:var(--muted) }
+  .fala .ro{ font-style:italic }
+  .esconde-ro .ro,.esconde-pt .pt{ display:none }
+  .perg{ margin:10px 0 }
+  .perg p{ margin:0 0 6px; font-weight:700 }
+  .ops{ display:flex; flex-wrap:wrap; gap:6px }
+  .ops button{ min-height:44px; font:inherit; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:8px 14px; cursor:pointer; color:var(--ink) }
+  .ops button.certo{ background:#e3efe3; border-color:var(--sage); font-weight:700 }
+  .ops button.errado{ background:#f8e6de; border-color:var(--terra); text-decoration:line-through }
+  .res{ font-size:14px; margin-top:4px; min-height:1.2em }
+  .personagem{ background:var(--nota); border-radius:12px; padding:12px 14px }
+  .personagem .jp{ font-size:19px; margin:2px 0 }
+  .modelo{ background:#faf8f6; border-radius:10px; padding:10px 12px; font-size:16px; margin-top:6px }
+  .grava{ margin-top:14px; border:2px solid var(--rosa); border-radius:14px; padding:14px }
+  .grava h3{ color:var(--rosa); margin:0 0 4px }
+  .falso{ min-height:44px; border:0; border-radius:99px; padding:8px 18px; background:#efe9ee; color:var(--muted); font:inherit; font-weight:700 }
+  .antes{ background:var(--nota); border-radius:12px; padding:14px; margin:4px 0 6px }
+  .antes h3{ margin:0 0 4px; font-size:17px }
+  .aq{ margin:12px 0 }
+  .aq p{ margin:0 0 6px; font-weight:700 }
+  .aq .ops button[aria-pressed="true"]{ background:var(--sage); border-color:var(--sage); color:#fff; font-weight:700 }
+  .aq input{ font:inherit; font-size:16px; min-height:44px; border:1.5px solid var(--line); border-radius:12px; padding:8px 12px; width:100%; max-width:340px; margin-top:6px; background:#fff }
+  .resumo{ display:flex; flex-wrap:wrap; gap:6px; align-items:center }
+  .resumo span{ background:#fff; border-radius:99px; padding:4px 12px; font-size:14.5px }
+  .meu{ background:#fff; border-left:5px solid var(--terra); border-radius:10px; padding:10px 12px; margin-top:8px }
+  .meu .jp{ font-size:18px }
+  /* tocar na palavra */
+  .tk{ cursor:pointer; border-radius:4px; padding:0 1px }
+  .tk.gl{ text-decoration:underline dotted var(--taupe); text-underline-offset:5px }
+  .tk.on{ background:var(--nota) }
+  .fala .q button{ border:0; background:none; font:inherit; color:var(--sage); cursor:pointer; min-width:32px; min-height:32px; padding:0 }
+  #qd{ position:fixed; left:50%; transform:translateX(-50%); bottom:78px; max-height:calc(100vh - 100px); overflow:auto; width:min(520px,calc(100% - 24px)); background:#fff; border-left:6px solid var(--taupe); border-radius:14px; box-shadow:0 10px 30px rgba(58,43,56,.18); padding:14px 16px; z-index:9000 }
+  #qd .top{ display:flex; justify-content:space-between; align-items:center; gap:8px }
+  #qd b{ font-size:24px }
+  #qd .x{ border:0; background:none; font-size:22px; min-width:44px; min-height:44px; cursor:pointer; color:var(--muted) }
+  #qd .pt{ font-size:17px; margin:2px 0 }
+  #qd .dica{ color:var(--muted); font-size:14px; margin:0 0 6px }
+  #qd .st a{ color:#517158; font-weight:700 }
+  /* diálogo animado */
+  .palco{ position:relative; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; background:linear-gradient(#eef3ee,#f7f4ef); border-radius:18px; padding:146px 12px 10px; margin:10px 0 6px; min-height:270px; overflow:hidden }
+  .palco .lugar{ position:absolute; top:10px; left:12px; font-size:13.5px; color:var(--muted); background:#fff; border-radius:99px; padding:3px 10px }
+  .ator{ display:flex; flex-direction:column; align-items:center; gap:4px; transition:transform .25s, opacity .25s; opacity:.75 }
+  .ator .av{ width:min(112px,30vw); aspect-ratio:1 }
+  .ator .nm{ font-size:13px; color:var(--muted) }
+  .ator.fala{ opacity:1; transform:translateY(-4px) }
+  .ator.fala .av{ animation:pula .6s ease-in-out infinite alternate }
+  @keyframes pula{ from{ transform:translateY(0) } to{ transform:translateY(-6px) } }
+  .balao{ position:absolute; top:42px; max-width:72%; background:#fff; border-radius:14px; padding:8px 12px; font-size:16px; box-shadow:0 4px 14px rgba(58,43,56,.12); animation:surge .25s ease-out }
+  .balao.esq{ left:12px } .balao.dir{ right:12px }
+  .balao .pt{ display:block; font-size:13px; color:var(--muted) }
+  .balao .dots span{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--taupe); margin:0 2px; animation:pisca 1s infinite }
+  .balao .dots span:nth-child(2){ animation-delay:.2s } .balao .dots span:nth-child(3){ animation-delay:.4s }
+  @keyframes surge{ from{ opacity:0; transform:scale(.9) } to{ opacity:1; transform:none } }
+  @keyframes pisca{ 0%,100%{ opacity:.3 } 50%{ opacity:1 } }
+  /* caixinhas de áudio */
+  .gv{ border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; background:#fff }
+  .gv .n{ color:var(--taupe); font-weight:800; margin-right:6px }
+  .gv .ex{ margin:6px 0 0; font-size:17px }
+  .gv audio{ width:100%; margin-top:8px }
+  .gv .rec{ background:var(--rosa); color:#fff; border:0 }
+  .gv .rec.on{ animation:pisca 1s infinite }
+  .aprof{ margin-top:10px; border-left:4px solid var(--sage); padding:2px 0 2px 12px }
+  .aprof summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center }
+  .aprof h4{ margin:12px 0 4px; font-size:16px }
+  .aprof p{ margin:0 0 6px }
+  .aprof .ex{ margin:2px 0; font-size:16px }
+  .aprof .ex small{ display:block; color:var(--muted); font-size:13.5px }
+  .duv{ border-top:1px solid var(--line); padding:18px 0 8px }
+  .duv label{ display:block; font-weight:700; margin:10px 0 4px }
+  .duv textarea{ width:100%; font:inherit; font-size:16px; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; min-height:84px; background:#fff; color:var(--ink) }
+  .duv textarea:focus-visible{ outline:3px solid var(--terra); outline-offset:1px }
+  .mt{ border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin:10px 0; background:#fff }
+  .mt .jp{ font-size:18px }
+  .mt-resp{ min-height:52px; border-bottom:2px dashed var(--line); display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 0; margin:8px 0 }
+  .mt-resp:empty::before{ content:'Toque nos blocos na ordem certa'; color:var(--muted); font-size:14px }
+  .mt-banco{ display:flex; flex-wrap:wrap; gap:6px }
+  .bl{ min-height:44px; font:inherit; font-size:17px; border:1.5px solid var(--line); background:#faf8f6; border-radius:10px; padding:6px 12px; cursor:pointer; color:var(--ink) }
+  .mt-resp .bl{ background:var(--nota); border-color:var(--sage) }
+  .mt.ok{ border-color:var(--sage) }
+  .fc > summary{ cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center }
+  .sems{ display:none }
+  html.prof .sems{ display:flex }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* missão com menos cara de card: só o estudo da Biblioteca N5 fica em card */
+  .card{ background:none !important; border-left:0 !important; box-shadow:none !important; border-radius:0 !important; padding:6px 0 0 !important }
+  .bloco{ border-top:1px solid var(--line); padding:18px 0 8px }
+  .antes{ background:none; border-radius:0; padding:0 0 10px }
+  .resumo span{ background:var(--nota) }
+  .falas{ gap:2px }
+  .fala{ background:none; border-radius:0; padding:6px 0; border-bottom:1px dashed var(--line) }
+  .fala:last-child{ border-bottom:0 }
+  .fala.tocando{ background:none; color:#517158 }
+  .fala.tocando .jp{ text-decoration:underline; text-decoration-color:var(--sage); text-underline-offset:5px }
+  .personagem{ background:none; border-radius:0; padding:0 }
+  .modelo{ background:none; padding:4px 0 }
+  .meu{ background:none; border-left:0; border-radius:0; padding:8px 0 0 }
+  .meu .jp{ color:#8a4a36 }
+  .grava{ border:0; border-top:1px solid var(--line); border-radius:0; padding:18px 0 8px; margin-top:0 }
+  .fc{ border-top:1px solid var(--line); padding:18px 0 8px }
+  .fc-c{ display:grid; place-items:center; text-align:center; min-height:170px; width:100%; background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:18px; cursor:pointer; font:inherit; color:var(--ink) }
+  .fc-c .jp{ font-size:26px }
+  .fc-c .vs{ display:grid; gap:4px }
+  .fc-c .vs i{ color:var(--muted) }
+  .fc-c .vs b{ font-size:18px }
+  .fc-n{ color:var(--muted); font-size:14px; margin:6px 0 }
+  .bib{ display:grid; gap:10px; margin-top:8px }
+  .bib a{ display:block; text-decoration:none; color:var(--ink); background:#fff; border-left:6px solid var(--sage); border-radius:14px; padding:14px 16px; box-shadow:0 2px 10px rgba(58,43,56,.06) }
+  .bib b{ display:block; font-size:16.5px }
+  .bib span{ color:var(--muted); font-size:14px }
+</style>
+</head>
+<body>
+<main>
+<p class="mut"><a href="/aluno/" style="color:var(--muted)">← Minha trilha</a></p>
+<h1>Missões · N5</h1>
+<p class="sub">Cena, frases-chave, voz alta, gravações e um exercício final. Uns 15 minutos.</p>
+<div class="aviso" id="semvoz" hidden>🔇 Este aparelho não tem voz japonesa: o diálogo vai ficar sem som. <a href="/idiomas/japones/preparar.html">Baixar a voz</a></div>
+<nav class="sems" id="sems" aria-label="Missões"></nav>
+<article class="card" id="card" aria-live="polite"></article>
+</main>
+<script src="escutas.js?v=19"></script>
+<script defer src="/caderno-flutuante.js?v=24"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+/* nome do aluno: na Minha trilha vem da ficha; na prévia, de ?nome=…&jp=… */
+const Q = new URLSearchParams(location.search), NOME = (Q.get('nome') || 'Aluno').slice(0, 30), JP = (Q.get('jp') || 'ゲスト').slice(0, 20);
+const troca = v => typeof v === 'string' ? v.replace(/\{nome\}/g, NOME).replace(/\{jp\}/g, JP) : Array.isArray(v) ? v.map(troca) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, troca(x)])) : v;
+const E = window.ESCUTAS_N5.map(troca);
+/* o estudo da Biblioteca N5 (regra) que vem junto em cada missão */
+const BIB = [['Gramática N5 · Módulo 1 (1ª metade)','Vocabulário N5 · Módulo 1'],['Gramática N5 · Módulo 1 (2ª metade)','Kanji N5 · Módulo 1'],['Gramática N5 · Módulo 2 (1ª metade)','Vocabulário N5 · Módulo 2'],['Gramática N5 · Módulo 2 (2ª metade)','Kanji N5 · Módulo 2'],['Gramática N5 · Módulo 3 (1ª metade)','Vocabulário N5 · Módulo 3'],['Gramática N5 · Módulo 3 (2ª metade)','Kanji N5 · Módulo 3'],['Gramática N5 · Módulo 4 (1ª metade)','Vocabulário N5 · Módulo 4'],['Gramática N5 · Módulo 4 (2ª metade)','Kanji N5 · Módulo 4'],['Gramática N5 · Módulo 5 (1ª metade)','Vocabulário N5 · Módulo 5'],['Gramática N5 · Módulo 5 (2ª metade)','Kanji N5 · Módulo 5'],['Gramática N5 · Módulo 6 (1ª metade)','Kanji N5 · Módulo 6'],['Gramática N5 · Módulo 6 (2ª metade) + revisão','Leitura N5 · revisão']];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let atual = 0, fila = [], estado = { texto:false, ro:false, pt:false }, editando = false;
+/* respostas da caixinha: na prévia ficam só neste aparelho; na Minha trilha vão para a ficha do aluno */
+const CH = 'uniEscutaN5Resp';
+let R = (() => { try { return JSON.parse(localStorage.getItem(CH) || '{}') || {}; } catch (e) { return {}; } })();
+const guarda = () => { try { localStorage.setItem(CH, JSON.stringify(R)); } catch (e) {} };
+const resp = x => R[x.id] || {};
+const completo = x => resp(x)._ok || x.antes.every(a => (resp(x)[a.k] || '').trim());
+const padrao = a => a.o[a.p || 0][1]; /* se ele pular, vale a sugestão da professora (a 1ª opção, ou a marcada com p) */
+const frase = x => x.meu.replace(/\{(\w+)\}/g, (m, k) => resp(x)[k] || ((x.antes.find(a => a.k === k)) ? padrao(x.antes.find(a => a.k === k)) : '＿＿'));
+const rotulo = (a, v) => { const o = a.o.find(o => o[1] === v); return o ? o[0] : v; };
+/* cada personagem com um tom diferente, para dar para distinguir quem fala com uma voz só */
+const TONS = [1.2, 0.85, 1.05];
+const tom = quem => { const q = [...new Set(E[atual].falas.map(f => f[0]))], i = q.indexOf(quem); return TONS[i < 0 ? 0 : i % TONS.length]; };
+const semNum = () => { try { const n = +new URLSearchParams(location.search).get('s'); return n >= 1 && n <= E.length ? n - 1 : 0; } catch (e) { return 0; } };
+
+function fala(txt, quem, lento, fim){
+  try {
+    const u = new SpeechSynthesisUtterance(txt.replace(/\s+/g, '')), v = window.vozJa && window.vozJa();
+    if (v) u.voice = v; u.lang = 'ja-JP'; u.rate = lento ? 0.7 : 0.95; u.pitch = tom(quem);
+    u.onend = fim || null; u.onerror = fim || null;
+    speechSynthesis.speak(u);
+  } catch (e) { if (fim) fim(); }
+}
+function para(){ fila = []; try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('.fala.tocando').forEach(x => x.classList.remove('tocando')); if (typeof balao === 'function') balao(null); }
+function tocaTudo(lento){
+  para(); const x = E[atual]; fila = x.falas.map((f, i) => i);
+  const prox = () => {
+    document.querySelectorAll('.fala.tocando').forEach(el => el.classList.remove('tocando'));
+    if (!fila.length) { setTimeout(() => balao(null), 1200); return; } const i = fila.shift(), el = document.querySelector(`.fala[data-i="${i}"]`);
+    if (el) el.classList.add('tocando'); balao(i);
+    fala(x.falas[i][1], x.falas[i][0], lento, () => setTimeout(prox, 350));
+  };
+  prox();
+}
+const mistura = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- palavras tocáveis, glossário e Caderno ---------- */
+const GL = x => Object.assign({}, window.ESCUTAS_BASE || {}, x.palavras || {});
+function toques(x, txt, ond){
+  const g = GL(x);
+  return String(txt).split(/([\s、。？！?!「」…]+)/).map(c => {
+    if (!c || /^[\s、。？！?!「」…]+$/.test(c)) return esc(c);
+    return `<span class="tk${g[c] ? ' gl' : ''}" role="button" tabindex="0" data-w="${esc(c)}" data-onde="${ond}">${esc(c)}</span>`;
+  }).join('');
+}
+const fraseDe = (x, ond) => ond[0] === 'a' ? (([i, j]) => [x.aprofundar[i][2][j][0], x.aprofundar[i][2][j][1]])(ond.slice(1).split('-').map(Number)) : ond === 't' ? [x.treino.fala, x.treino.pt] : ond[0] === 'g' ? (g => [g.jp, g.t])(gravacoes(x)[+ond.slice(1)]) : ond[0] === 'c' ? (c => [c[0], c[2]])(chaves(x)[+ond.slice(1)]) : (f => [f[1], f[3]])(x.falas[+ond.slice(1)]);
+/* uma anotação por lição: "Missão · título", com as partes Palavras e Frases; fica visível para a professora */
+function notaDa(x){
+  const C = window.UniCaderno; if (!C) return null;
+  const t = 'Missão · ' + x.t;
+  let n = C.vivas().find(n => (n.t || '').trim() === t);
+  if (!n) { n = C.nova(); C.atualizar(n.id, { t, sp: true, x: 'Palavras:\n\nFrases:\n' }); n = C.obter(n.id) || n; }
+  return n;
+}
+function guardaNoCaderno(x, parte, linha){
+  const C = window.UniCaderno, n = notaDa(x); if (!n) return null;
+  let L = String(n.x || '').split('\n');
+  if (L.some(l => l.trim() === linha)) return { n, ja: true };
+  let h = L.findIndex(l => l.trim() === parte + ':');
+  if (h < 0) { while (L.length && !L[L.length - 1].trim()) L.pop(); L.push('', parte + ':'); h = L.length - 1; }
+  let j = h + 1; while (j < L.length && !/^[^・\s][^:]*:$/.test(L[j].trim())) j++;
+  let k = j; while (k > h + 1 && !L[k - 1].trim()) k--;
+  L.splice(k, 0, linha);
+  C.atualizar(n.id, { x: L.join('\n') }); if (C.agora) C.agora();
+  return { n, ja: false };
+}
+let qdAtual = null;
+function quadradinho(el){
+  const x = E[atual], w = el.dataset.w, g = GL(x)[w], fr = fraseDe(x, el.dataset.onde);
+  document.querySelectorAll('.tk.on').forEach(t => t.classList.remove('on')); el.classList.add('on');
+  qdAtual = { w, g, fr };
+  let q = $('qd'); if (!q) { q = document.createElement('div'); q.id = 'qd'; q.setAttribute('role', 'dialog'); q.setAttribute('aria-label', 'Dicionário da lição'); document.body.appendChild(q); }
+  q.hidden = false;
+  q.innerHTML = `<div class="top"><b lang="ja">${esc(w)}</b><button type="button" class="x" id="qd-x" aria-label="Fechar">×</button></div>
+    ${g ? `<div class="mut"><i>${esc(g[0])}</i></div><p class="pt">${esc(g[1])}</p>${g[2] ? `<p class="dica">${esc(g[2])}</p>` : ''}` : '<p class="dica">Esta palavra não está no glossário da lição. Veja no dicionário completo.</p>'}
+    <div class="linha"><button type="button" class="c" id="qd-ouve">🔊 Ouvir</button>${g ? '<button type="button" class="b" id="qd-sp">📒 Salvar a palavra</button>' : ''}<button type="button" class="c" id="qd-sf">📒 Salvar a frase</button><button type="button" class="c" id="qd-dic">Dicionário completo</button></div>
+    <div class="mut st" id="qd-st" aria-live="polite"></div>`;
+}
+function fechaQd(){ const q = $('qd'); if (q) q.hidden = true; document.querySelectorAll('.tk.on').forEach(t => t.classList.remove('on')); }
+function avisa(r){
+  const st = $('qd-st'); if (!st) return;
+  if (!r) { st.textContent = 'O Caderno ainda está abrindo. Tente de novo em um instante.'; return; }
+  st.innerHTML = (r.ja ? 'Já estava no Caderno.' : 'Guardado no Caderno ✓') + ' <a href="#" id="qd-abre">Abrir a anotação</a>';
+  $('qd-abre').onclick = e => { e.preventDefault(); const F = window.UniCadernoFlutuante; if (F && F.abrirNota) F.abrirNota(r.n.id); else location.href = '/idiomas/caderno/?n=' + encodeURIComponent(r.n.id); };
+}
+function dicCompleto(p){
+  const F = window.UniCadernoFlutuante; if (!F || !F.dicionario) { location.href = '/idiomas/caderno/'; return; }
+  F.dicionario(); let n = 0;
+  (function vai(){ const q = document.getElementById('dc-q'); if (q && q.form) { q.value = p; q.form.requestSubmit(); return; } if (n++ < 30) setTimeout(vai, 100); })();
+}
+document.addEventListener('click', e => {
+  const t = e.target, x = E[atual];
+  if (t.closest && t.closest('.tk[data-w]')) { quadradinho(t.closest('.tk[data-w]')); return; }
+  if (!qdAtual) return;
+  if (t.id === 'qd-x') fechaQd();
+  else if (t.id === 'qd-ouve') { para(); fala(qdAtual.w, '', false); }
+  else if (t.id === 'qd-sp') avisa(guardaNoCaderno(x, 'Palavras', `・${qdAtual.w} (${qdAtual.g[0]}) — ${qdAtual.g[1]}`));
+  else if (t.id === 'qd-sf') avisa(guardaNoCaderno(x, 'Frases', `・${qdAtual.fr[0]} — ${qdAtual.fr[1]}`));
+  else if (t.id === 'qd-dic') { const w = qdAtual.w; fechaQd(); dicCompleto(w); }
+  else if ($('qd') && !$('qd').hidden && !$('qd').contains(t)) fechaQd();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fechaQd();
+  const el = e.target.closest && e.target.closest('.tk[data-w]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); quadradinho(el); }
+});
+
+/* ---------- cartas da missão (estilo Anki): palavras do glossário da escuta + a pergunta do treino + a frase dele ---------- */
+let fcFila = [], fcVirada = false, fcTotal = 0, fcAcertos = 0;
+/* ---------- diálogo animado: dois personagens; quem fala se mexe e ganha o balão ---------- */
+function palco(x){
+  const q = [...new Set(x.falas.map(f => f[0]))].slice(0, 2), A = window.UtopiaAvatar;
+  const av = (k, i) => { const sel = (x.atores || {})[k]; try { if (A && sel) return A.svg(sel, { viewBox: '40 36 160 160', label: k, noBg: true }); } catch (e) {} return `<div style="width:100%;height:100%;border-radius:50%;background:${i ? '#e8efe8' : '#f8e6de'};display:grid;place-items:center;font-size:34px">${i ? '🙂' : '🙂'}</div>`; };
+  return `<div class="palco" id="palco" aria-hidden="true">${x.lugar ? `<span class="lugar">${esc(x.lugar)}</span>` : ''}${q.map((k, i) => `<div class="ator" data-ator="${esc(k)}"><div class="av">${av(k, i)}</div><span class="nm" lang="ja">${esc(k)}</span></div>`).join('')}<div id="balao"></div></div>`;
+}
+function balao(i){
+  const x = E[atual], b = $('balao'); document.querySelectorAll('.ator').forEach(a => a.classList.remove('fala'));
+  if (!b) return; if (i == null) { b.innerHTML = ''; return; }
+  const f = x.falas[i], q = [...new Set(x.falas.map(f => f[0]))], lado = q.indexOf(f[0]) === 0 ? 'esq' : 'dir';
+  const a = document.querySelector(`.ator[data-ator="${f[0]}"]`); if (a) a.classList.add('fala');
+  b.innerHTML = `<div class="balao ${lado}">${estado.texto ? `<span lang="ja">${esc(f[1])}</span>${estado.pt ? `<span class="pt">${esc(f[3])}</span>` : ''}` : '<span class="dots"><span></span><span></span><span></span></span>'}</div>`;
+}
+
+/* ---------- caixinhas de áudio: grava, ouve de novo, regrava ---------- */
+let gv = { rec: null, i: -1, partes: [], fluxo: null, t: null, ini: 0 };
+/* envio para a professora: o mesmo lugar dos áudios da Minha trilha (aulas_audios/{e-mail}/itens) */
+const gvProntos = {};
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+async function enviaGravacao(i){
+  const x = E[atual], p = gvProntos[i], st = document.querySelector(`[data-gvst="${i}"]`), bt = document.querySelector(`[data-gvenv="${i}"]`); if (!p) return;
+  const missao = `Missão ${atual + 1} · ${x.t} · ${gravacoes(x)[i].t}`;
+  if (p.blob.size > 680000) { planoB(p, missao, st, 'O áudio ficou grande demais para o site.'); return; }
+  bt.disabled = true; st.textContent = 'Enviando…';
+  try {
+    const m = await import('/idiomas/dados/conta.js?v=6'), fs = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    const u = m.auth.currentUser; if (!u || !u.email) { bt.disabled = false; st.textContent = 'Entre na sua conta para enviar.'; return; }
+    const email = u.email.toLowerCase(), q = new Date().toISOString(), id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await fs.setDoc(fs.doc(m.db, 'aulas_audios', email, 'itens', id), { b64: await b64(p.blob), mime: p.mime, seg: p.seg, missao: missao.slice(0, 120), q });
+    fs.updateDoc(fs.doc(m.db, 'aulas', email), { feitos: fs.arrayUnion('audio:' + q) }).catch(() => {});
+    st.textContent = '✓ Enviado. A professora já pode ouvir.'; delete gvProntos[i];
+  } catch (e) {
+    console.warn(e); bt.disabled = false;
+    if (e && e.code === 'permission-denied') planoB(p, missao, st, 'O envio pelo site ainda não foi liberado.');
+    else st.textContent = 'Não consegui enviar agora. O áudio continua aqui: confira a internet e toque de novo.';
+  }
+}
+/* plano B: compartilhar o arquivo (WhatsApp) ou baixar */
+function planoB(p, missao, st, motivo){
+  const ext = /mp4/.test(p.mime) ? 'm4a' : /ogg/.test(p.mime) ? 'ogg' : 'webm', arq = new File([p.blob], 'audio-unirversos.' + ext, { type: p.mime });
+  const pode = navigator.canShare && navigator.canShare({ files: [arq] });
+  st.innerHTML = esc(motivo) + ` <button type="button" class="c" id="gv-b">${pode ? 'Mandar pelo WhatsApp' : 'Baixar o áudio'}</button>`;
+  st.querySelector('#gv-b').onclick = async () => {
+    if (pode) { try { await navigator.share({ files: [arq], text: 'Áudio: ' + missao }); } catch (e) {} return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(arq); a.download = arq.name; a.click();
+  };
+}
+async function gravaCaixa(i){
+  const st = document.querySelector(`[data-st="${i}"]`), bt = document.querySelector(`[data-rec="${i}"]`);
+  if (gv.rec) { if (gv.i === i) { gv.rec.stop(); } return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { st.textContent = 'Este navegador não grava.'; return; }
+  try { gv.fluxo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { st.textContent = 'O microfone está bloqueado. Libere nas permissões do navegador.'; return; }
+  const tipo = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x));
+  gv.partes = []; gv.i = i; gv.rec = new MediaRecorder(gv.fluxo, Object.assign({ audioBitsPerSecond: 24000 }, tipo ? { mimeType: tipo } : {}));
+  gv.rec.ondataavailable = e => { if (e.data && e.data.size) gv.partes.push(e.data); };
+  gv.rec.onstop = () => {
+    clearTimeout(gv.t); gv.fluxo.getTracks().forEach(t => t.stop());
+    const url = URL.createObjectURL(new Blob(gv.partes, { type: gv.rec.mimeType || 'audio/webm' }));
+    const blob = new Blob(gv.partes, { type: (gv.rec.mimeType || 'audio/webm').split(';')[0] }), seg = Math.max(1, Math.round((Date.now() - gv.ini) / 1000));
+    gvProntos[i] = { blob, seg, mime: blob.type || 'audio/webm' };
+    document.querySelector(`[data-au="${i}"]`).innerHTML = `<audio controls src="${url}"></audio><div class="linha"><button type="button" class="b" data-gvenv="${i}">Enviar para a professora</button><span class="mut" data-gvst="${i}" aria-live="polite"></span></div>`;
+    bt.classList.remove('on'); bt.textContent = '🎙️ Gravar de novo'; st.textContent = 'Gravado ✓ Ouça e, se quiser, grave de novo.';
+    gv.rec = null; gv.i = -1;
+  };
+  gv.ini = Date.now(); gv.rec.start(); bt.classList.add('on'); bt.textContent = '■ Parar'; st.textContent = 'Gravando… (até 20 segundos)';
+  gv.t = setTimeout(() => { if (gv.rec) gv.rec.stop(); }, 20000);
+}
+document.addEventListener('click', e => {
+  const t = e.target, x = E[atual], d = t.dataset || {};
+  if (d.rec != null) gravaCaixa(+d.rec);
+  else if (d.gvenv != null) enviaGravacao(+d.gvenv);
+  else if (d.ex != null) { const v = document.querySelector(`[data-exv="${d.ex}"]`); v.hidden = !v.hidden; t.setAttribute('aria-expanded', !v.hidden); t.textContent = v.hidden ? 'Ver o exemplo' : 'Esconder o exemplo'; }
+  else if (d.gvouve != null) { para(); fala(gravacoes(x)[+d.gvouve].jp, '', false); }
+});
+
+/* troca {k} pela resposta da caixinha em japonês e {k.pt} pelo rótulo em português (ou pela sugestão, se ele pulou) */
+function preenche(x, t){
+  const r = resp(x), A = k => x.antes.find(a => a.k === k);
+  return String(t == null ? '' : t).replace(/\{(\w+)\.pt\}/g, (m, k) => A(k) ? rotulo(A(k), r[k] || padrao(A(k))).toLowerCase() : '＿＿')
+    .replace(/\{(\w+)\}/g, (m, k) => r[k] || (A(k) ? padrao(A(k)) : '＿＿'));
+}
+const chaves = x => (x.chave || []).map(c => c.map(t => preenche(x, t)));
+/* ---------- 🧩 Responda na cena: monta a resposta com blocos (as palavras da resposta + 2 que sobram) ---------- */
+const montes = x => (x.monte || []).map(m => m.map(t => preenche(x, t)));
+const pedacos = t => String(t).split(/[\s、。…!?！？]+/).filter(Boolean);
+const mtCache = {};
+function blocosDe(x, k){
+  const chave = x.id + ':' + k + ':' + JSON.stringify(resp(x)); if (mtCache[chave]) return mtCache[chave];
+  const alvo = pedacos(montes(x)[k][3]);
+  const outros = [...new Set(montes(x).filter((m, i) => i !== k).map(m => pedacos(m[3])).flat().concat(chaves(x).map(c => pedacos(c[0])).flat()))].filter(p => !alvo.includes(p));
+  const sobra = mistura(outros.length).slice(0, 2).map(i => outros[i]);
+  const todos = alvo.concat(sobra), ord = mistura(todos.length).map(i => todos[i]);
+  return (mtCache[chave] = ord);
+}
+const mtEstado = {};
+/* ---------- responder falando: o reconhecimento de voz do navegador, comparado com a resposta em hiragana ---------- */
+const REC = window.SpeechRecognition || window.webkitSpeechRecognition, OUVE = !!REC;
+const EXTRA = { '別々':'べつべつ','別別':'べつべつ','歴史家':'れきしか','頭':'あたま','痛い':'いたい','痛く':'いたく','熱':'ねつ','風邪':'かぜ','薬':'くすり','大丈夫':'だいじょうぶ','以上':'いじょう','吸います':'すいます','吸いません':'すいません','初めて':'はじめて','外':'そと','中':'なか','何番線':'なんばんせん','乗り換え':'のりかえ','大阪':'おおさか','奈良':'なら','京都':'きょうと','長崎':'ながさき','広島':'ひろしま','預けて':'あずけて','分かりました':'わかりました','明日':'あした','六時':'ろくじ','6時':'ろくじ','古い':'ふるい','地図':'ちず','現金':'げんきん','一人':'ひとり','1人':'ひとり','三人':'さんにん','3人':'さんにん','四人':'よにん','4人':'よにん','五回目':'ごかいめ','5回目':'ごかいめ','飲んで':'のんで','居ません':'いません','待って':'まって','駅':'えき','前':'まえ','月曜日':'げつようび','火曜日':'かようび','水曜日':'すいようび','木曜日':'もくようび','金曜日':'きんようび','黒':'くろ','小さい':'ちいさい','何処':'どこ' };
+const EK = Object.keys(EXTRA).sort((a, b) => b.length - a.length);
+const hira = t => String(t || '').replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const limpa = t => hira(String(t || '').replace(/[\s。、！？!?.,・…「」]/g, ''));
+function leitura(t){ let s = String(t || ''); EK.forEach(k => { s = s.split(k).join(EXTRA[k]); }); return limpa(window.ouvidoJa ? window.ouvidoJa(s) : s); }
+function parecido(a, b){ /* 1 = igual; usa a distância de edição */
+  const m = a.length, n = b.length; if (!m || !n) return 0; let d = Array.from({ length: n + 1 }, (v, j) => j);
+  for (let i = 1; i <= m; i++) { let ant = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, ant + (a[i - 1] === b[j - 1] ? 0 : 1)); ant = t; } }
+  return 1 - d[n] / Math.max(m, n);
+}
+let mtRec = null;
+function falaItem(k){
+  const x = E[atual], m = montes(x)[k], st = document.querySelector(`[data-mtst="${k}"]`), bt = document.querySelector(`[data-mtfala="${k}"]`), box = document.querySelector(`[data-mt="${k}"]`);
+  if (!OUVE) return; if (mtRec) { try { mtRec.stop(); } catch (e) {} return; }
+  para(); const r = new REC(); mtRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 3;
+  bt.textContent = '■ Parar'; st.textContent = 'Ouvindo… fale a sua resposta.';
+  r.onresult = e => {
+    const alts = [...e.results[0]].map(a => a.transcript), alvo = limpa(m[3]);
+    const melhor = alts.map(a => [a, parecido(leitura(a), alvo)]).sort((p, q) => q[1] - p[1])[0];
+    if (melhor[1] >= 0.75) { st.textContent = 'Isso! ✓ ' + m[4]; box.classList.add('ok'); }
+    else st.textContent = `Entendi: "${melhor[0]}". Quase! Tente de novo, ou monte a frase.`;
+  };
+  r.onerror = e => { st.textContent = e.error === 'not-allowed' ? 'O microfone está bloqueado. Libere nas permissões do navegador.' : e.error === 'no-speech' ? 'Não ouvi nada. Tente de novo.' : 'Não consegui ouvir agora. Tente de novo ou monte a frase.'; };
+  r.onend = () => { mtRec = null; bt.textContent = '🎙️ Falar'; };
+  try { r.start(); } catch (e) { mtRec = null; bt.textContent = '🎙️ Falar'; st.textContent = 'Não consegui ligar o microfone.'; }
+}
+document.addEventListener('click', e => {
+  const d = e.target.dataset || {};
+  if (d.mtfala != null) falaItem(+d.mtfala);
+  else if (d.mtmonta != null) { const a = document.querySelector(`[data-mtm="${d.mtmonta}"]`); a.hidden = !a.hidden; }
+});
+document.addEventListener('click', e => {
+  const t = e.target, x = E[atual], d = t.dataset || {};
+  if (d.bl) {
+    const [k] = d.bl.split('-'), r = document.querySelector(`[data-mtr="${k}"]`), b = document.querySelector(`[data-mtb="${k}"]`);
+    (t.parentNode === b ? r : b).appendChild(t);
+    const st = document.querySelector(`[data-mtst="${k}"]`); if (st) st.textContent = '';
+  } else if (d.mtapaga != null) {
+    const k = d.mtapaga, r = document.querySelector(`[data-mtr="${k}"]`), b = document.querySelector(`[data-mtb="${k}"]`);
+    [...r.children].forEach(c => b.appendChild(c));
+  } else if (d.mtouve != null) { para(); const m = montes(x)[+d.mtouve]; fala(m[1], m[0], false); }
+  else if (d.mtconf != null) {
+    const k = +d.mtconf, m = montes(x)[k], st = document.querySelector(`[data-mtst="${k}"]`), box = document.querySelector(`[data-mt="${k}"]`);
+    const feito = [...document.querySelector(`[data-mtr="${k}"]`).children].map(c => c.textContent).join(' ');
+    if (feito === pedacos(m[3]).join(' ')) { st.textContent = 'Isso! ✓ ' + m[4]; box.classList.add('ok'); para(); fala(m[3], '', false); }
+    else { mtEstado[k] = (mtEstado[k] || 0) + 1; st.textContent = mtEstado[k] >= 2 ? 'A resposta: ' + m[3] + ' (' + m[4] + ')' : 'Ainda não. Confira a ordem e se sobrou bloco.'; }
+  }
+});
+const gravacoes = x => (x.gravar || []).map(g => ({ t: preenche(x, g.t), jp: preenche(x, g.jp), ro: g.ro || '' }));
+function cartasDe(x){
+  if (x.chave) { const c = chaves(x).map(c => ({ f: c[0], r: c[1], p: c[2] })); if (completo(x)) c.push({ f: frase(x), r: '', p: 'A sua resposta desta missão' }); return c; }
+  const c = Object.entries(x.palavras || {}).map(([k, g]) => ({ f: k, r: g[0], p: g[1] }));
+  c.push({ f: x.treino.fala, r: x.treino.romaji, p: x.treino.pt });
+  if (completo(x)) c.push({ f: frase(x), r: '', p: 'A sua frase desta missão' });
+  return c;
+}
+function fcComeca(){ const x = E[atual]; fcFila = mistura(cartasDe(x).length).map(i => cartasDe(x)[i]); fcTotal = fcFila.length; fcAcertos = 0; fcVirada = false; fcPinta(); }
+function fcPinta(){
+  const b = $('fc-box'); if (!b) return;
+  if (!fcFila.length) { b.innerHTML = `<p style="margin:0 0 8px"><b>Pronto!</b> Você passou pelas ${fcTotal} cartas.</p><div class="linha"><button type="button" class="c" id="fc-de-novo">Revisar de novo</button></div>`; return; }
+  const c = fcFila[0];
+  b.innerHTML = `<p class="fc-n">${fcTotal - fcFila.length + 1} de ${fcTotal}${fcFila.length > fcTotal ? '' : ''}</p>
+    <button type="button" class="fc-c" id="fc-c" aria-label="Virar a carta">${fcVirada ? `<span class="vs"><span class="jp" lang="ja">${esc(c.f)}</span>${c.r ? `<i>${esc(c.r)}</i>` : ''}<b>${esc(c.p)}</b></span>` : `<span class="jp" lang="ja">${esc(c.f)}</span>`}</button>
+    <div class="linha">${fcVirada ? '<button type="button" class="c" id="fc-err">Errei · volta no fim</button><button type="button" class="b" id="fc-ok">Acertei</button>' : '<button type="button" class="b" id="fc-vira">Virar</button><button type="button" class="c" id="fc-ouve">🔊 Ouvir</button>'}</div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target, x = E[atual];
+  if (t.dataset && t.dataset.ch != null) { para(); fala(chaves(x)[+t.dataset.ch][0], '', false); return; }
+  if (t.id === 'duv-env') {
+    const q = $('duv-q').value.trim(), f = $('duv-f').value.trim(), st = $('duv-st');
+    if (!q && !f) { st.textContent = 'Escreva a sua dúvida ou o que faltou.'; return; }
+    const d = new Date(), dt = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const um = v => v.replace(/\s*\n+\s*/g, ' / ');
+    const r = guardaNoCaderno(x, 'Dúvidas para a sensei', `・(${dt}) ${q ? 'Dúvida: ' + um(q) : ''}${q && f ? ' · ' : ''}${f ? 'Faltou: ' + um(f) : ''}`);
+    if (!r) { st.textContent = 'O Caderno ainda está abrindo. Tente de novo em um instante.'; return; }
+    $('duv-q').value = ''; $('duv-f').value = ''; st.textContent = 'Enviado para a sensei ✓';
+    return;
+  }
+  if (t.id === 'ch-guarda') { let r = null; chaves(x).forEach(c => { r = guardaNoCaderno(x, 'Frases', `・${c[0]} — ${c[2]}`) || r; }); $('ch-st').textContent = r ? 'Guardadas no Caderno ✓' : 'O Caderno ainda está abrindo.'; return; }
+});
+document.addEventListener('click', e => {
+  const id = e.target.id; if (!/^fc-/.test(id || '')) return;
+  if (id === 'fc-c' || id === 'fc-vira') { fcVirada = !fcVirada; fcPinta(); }
+  else if (id === 'fc-ouve') { para(); fala(fcFila[0].f, '', false); }
+  else if (id === 'fc-ok') { fcFila.shift(); fcAcertos++; fcVirada = false; fcPinta(); }
+  else if (id === 'fc-err') { fcFila.push(fcFila.shift()); fcVirada = false; fcPinta(); }
+  else if (id === 'fc-de-novo') fcComeca();
+});
+
+function caixinha(x){
+  if (!x.antes || !x.antes.length) return '';
+  const r = resp(x);
+  if (completo(x) && !editando) return `<div class="antes"><div class="resumo"><b>${r._pulou ? 'Você pulou; usamos:' : 'Você contou:'}</b>${x.antes.map(a => `<span>${esc(rotulo(a, r[a.k]))}</span>`).join('')}<button type="button" class="c" id="muda">${r._pulou ? 'Responder' : 'Mudar'}</button></div></div>`;
+  return `<div class="antes"><h3>✍️ Antes de começar</h3><p class="mut" style="margin:0">Conte um pouco de você. As suas respostas entram nesta missão.</p>
+    ${x.antes.map(a => { const v = r[a.k] || '', livre = v && !a.o.some(o => o[1] === v); return `<div class="aq" data-k="${a.k}"><p>${esc(a.q)}</p><div class="ops">${a.o.map(o => `<button type="button" data-v="${esc(o[1])}" aria-pressed="${o[1] === v}">${esc(o[0])}</button>`).join('')}</div>
+      <label class="mut" style="display:block;margin-top:6px">Outro (em japonês, se souber; a professora confere):<input type="text" data-livre="${a.k}" value="${livre ? esc(v) : ''}" autocomplete="off"></label></div>`; }).join('')}
+    <div class="linha"><button type="button" class="b" id="pronto">Pronto, começar a missão</button><button type="button" class="c" id="pula">Pular</button><span class="mut" id="falta" aria-live="polite"></span></div>
+    <p class="mut" style="margin:4px 0 0">Se pular, a missão usa uma sugestão da professora no lugar das suas respostas.</p></div>`;
+}
+
+function pinta(){
+  para(); const x = E[atual];
+  $('sems').innerHTML = E.map((s, i) => `<button type="button" data-s="${i}" class="${i === atual ? 'on' : ''}" aria-pressed="${i === atual}">${i + 1}</button>`).join('');
+  $('card').className = 'card' + (estado.ro ? '' : ' esconde-ro') + (estado.pt ? '' : ' esconde-pt');
+  $('card').innerHTML = `<p class="eyebrow">🧭 Minha trilha · missão ${atual + 1} de ${E.length} · uns 15 minutos</p>
+    <h2>🎧 ${esc(x.t)}</h2><p class="foco">${esc(x.foco)} · ${esc(x.cena)}</p>
+    ${caixinha(x)}
+    <div ${completo(x) ? '' : 'hidden'}>
+
+
+    <section class="bloco"><h3>1. 🎧 A cena</h3>
+      <p class="mut">Ouça primeiro sem ler. Depois responda às 3 perguntas. Se quiser, mostre o texto.</p>
+      <div class="linha"><button type="button" class="b" id="ouve">▶ Ouvir</button><button type="button" class="c" id="lento">🐢 Devagar</button><button type="button" class="c" id="para">■</button><button type="button" class="c" id="tx" aria-pressed="${estado.texto}">Texto</button><button type="button" class="c" id="ro" aria-pressed="${estado.ro}">Romaji</button><button type="button" class="c" id="pt" aria-pressed="${estado.pt}">Tradução</button></div>
+      ${palco(x)}
+      <div class="falas" id="falas" ${estado.texto ? '' : 'hidden'}>${x.falas.map((f, i) => `<div class="fala" data-i="${i}"><span class="q">${esc(f[0])}<button type="button" data-f="${i}" aria-label="Ouvir esta fala">▶</button></span><span class="jp" lang="ja">${toques(x, f[1], 'f' + i)}</span><span class="ro">${esc(f[2])}</span><span class="pt">${esc(f[3])}</span></div>`).join('')}</div>
+      ${x.perguntas.map((p, k) => `<div class="perg" data-p="${k}"><p>${esc(p.q)}</p><div class="ops">${mistura(p.o.length).map(j => `<button type="button" data-o="${j}">${esc(p.o[j])}</button>`).join('')}</div><div class="res" aria-live="polite"></div></div>`).join('')}
+    </section>
+
+    <section class="bloco"><h3>2. 🗝️ Frases-chave</h3>
+      <p class="mut">As ${chaves(x).length} frases desta missão para ter na boca. Toque no ▶ e repita em voz alta.</p>
+      <div class="falas">${chaves(x).map((c, i) => `<div class="fala"><span class="q"><button type="button" data-ch="${i}" aria-label="Ouvir">▶</button></span><span class="jp" lang="ja">${toques(x, c[0], 'c' + i)}</span><span class="pt" style="display:block">${esc(c[2])}</span>${c[1] ? `<span class="ro">${esc(c[1])}</span>` : ''}${c[3] ? `<span class="pt mut" style="display:block;font-size:13.5px">${esc(c[3])}</span>` : ''}</div>`).join('')}</div>
+      <div class="linha"><button type="button" class="c" id="ch-guarda">📒 Guardar as frases no Caderno</button><span class="mut" id="ch-st" aria-live="polite"></span></div>
+      ${(x.aprofundar || []).length ? `<details class="aprof"><summary>🔍 Aprofundando: a gramática desta missão</summary>${x.aprofundar.map((a, i) => `<h4>${esc(a[0])}</h4><p>${esc(a[1])}</p>${(a[2] || []).map((e, j) => `<div class="ex"><span lang="ja">${toques(x, e[0], 'a' + i + '-' + j)}</span><small>${esc(e[1])}</small></div>`).join('')}`).join('')}</details>` : ''}
+    </section>
+
+    <section class="bloco"><h3>3. 🗣️ Em voz alta</h3>
+      <p class="mut">Só treino, nada é gravado. ${esc(x.treino.quem)} pergunta:</p>
+      <div class="personagem"><div class="jp" lang="ja">${toques(x, x.treino.fala, 't')}</div><div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(x.treino.pt)}</div><div class="mut ro-t" ${estado.ro ? '' : 'hidden'}><i>${esc(x.treino.romaji)}</i></div></div>
+      <div class="linha"><button type="button" class="b" id="tr-ouve">▶ Ouvir a pergunta</button></div>
+      <div class="meu"><span class="mut">Responda com as frases-chave. A sua resposta:</span><div class="jp">${esc(frase(x))}</div><div class="linha"><button type="button" class="c" id="meu-ouve">▶ Ouvir</button></div></div>
+    </section>
+
+    <section class="grava"><h3>4. 🎙️ Gravar</h3>
+      <p style="margin:0 0 4px">Agora sim: a professora vai ouvir. Duas frases que você vai usar de verdade, uma gravação para cada. Tente primeiro sem olhar o exemplo.</p>
+      ${gravacoes(x).map((g, i) => `<div class="gv" data-gv="${i}"><div><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(g.t)}</b></div>
+        <div class="linha"><button type="button" class="b rec" data-rec="${i}">🎙️ Gravar</button><button type="button" class="c" data-ex="${i}" aria-expanded="false">Ver o exemplo</button><span class="mut" data-st="${i}" aria-live="polite"></span></div>
+        <div class="ex" data-exv="${i}" hidden><span lang="ja">${toques(x, g.jp, 'g' + i)}</span>${g.ro ? `<div class="mut ro-t" ${estado.ro ? '' : 'hidden'}><i>${esc(g.ro)}</i></div>` : ''}<div class="linha"><button type="button" class="c" data-gvouve="${i}">▶ Ouvir o exemplo</button></div></div>
+        <div data-au="${i}"></div></div>`).join('')}
+      <p class="mut" style="margin:6px 0 0">Depois de gravar, ouça e toque em "Enviar para a professora".</p>
+    </section>
+
+    <section class="bloco"><h3>5. 🧩 Responda na cena</h3>
+      <p class="mut" style="margin:0 0 4px">Perguntas que fazem para você de verdade. Ouça e responda: falando, ou montando a frase com os blocos.</p>
+      ${montes(x).map((m, k) => `<div class="mt" data-mt="${k}">
+        <p class="mut" style="margin:0" lang="ja">${esc(m[0])}:</p><div class="jp" lang="ja">${esc(m[1])} <button type="button" class="c" data-mtouve="${k}" aria-label="Ouvir">▶</button></div><div class="mut pt-t" ${estado.pt ? '' : 'hidden'}>${esc(m[2])}</div>
+        <div class="linha"><button type="button" class="b" data-mtfala="${k}"${OUVE ? '' : ' disabled title="Este navegador não reconhece a fala"'}>🎙️ Falar</button><button type="button" class="c" data-mtmonta="${k}">🧩 Montar a frase</button></div>
+        <div data-mtm="${k}" hidden>
+          <div class="mt-resp" data-mtr="${k}"></div>
+          <div class="mt-banco" data-mtb="${k}">${blocosDe(x, k).map((b, i) => `<button type="button" class="bl" data-bl="${k}-${i}" lang="ja">${esc(b)}</button>`).join('')}</div>
+          <div class="linha"><button type="button" class="c" data-mtapaga="${k}">Apagar</button><button type="button" class="b" data-mtconf="${k}">Conferir</button></div>
+        </div>
+        <p class="mut" data-mtst="${k}" aria-live="polite" style="margin:6px 0 0"></p></div>`).join('')}
+      ${OUVE ? '' : '<p class="mut">Este navegador não reconhece a fala. Use "Montar a frase", ou abra no Chrome.</p>'}
+    </section>
+
+    <details class="fc bloco" id="fc"><summary>🃏 Memorizar com cartas (opcional)</summary>
+      <p class="mut" style="margin:4px 0 8px">As frases-chave em cartas: veja o japonês, lembre e vire. O que errar volta no fim.</p>
+      <div id="fc-box"></div>
+    </details>
+
+    <section class="duv"><h3 style="margin:0 0 4px;font-size:17px">💬 Fiquei com dúvida</h3>
+      <p class="mut" style="margin:0">Aqui você pode falar com a sensei. Escreva a sua dúvida e o que você sente que faltou nesta aula.</p>
+      <label for="duv-q">Minha dúvida</label><textarea id="duv-q" maxlength="1500" placeholder="Por exemplo: quando uso だめ e quando uso だいじょうぶ?"></textarea>
+      <label for="duv-f">O que faltou nesta aula</label><textarea id="duv-f" maxlength="1500" placeholder="Por exemplo: queria uma frase para…"></textarea>
+      <div class="linha"><button type="button" class="b" id="duv-env">Enviar para a sensei</button><span class="mut" id="duv-st" aria-live="polite"></span></div>
+      <p class="mut" style="margin:0">Fica na anotação desta missão no seu Caderno, que a sensei vê.</p>
+    </section>
+
+    <details class="bloco"><summary style="cursor:pointer;font-weight:700">📚 Para ir mais fundo (opcional)</summary>
+      <div class="bib">${(BIB[atual] || []).filter(b => /^Gram/.test(b)).map(b => `<a href="/idiomas/atividades/"><b>🔥 ${esc(b)}</b><span>Na Sala de atividades · nuance, exemplo e a sua frase, com correção da professora →</span></a>`).join('')}</div>
+      ${(BIB[atual] || []).filter(b => !/^Gram/.test(b)).map(b => `<p style="margin:10px 0 0">Também: <a href="/idiomas/atividades/" style="color:var(--ink)">${esc(b)}</a></p>`).join('')}
+    </details>
+    </div>`;
+  fcComeca();
+}
+
+$('sems').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; atual = +b.dataset.s; editando = false; Q.set('s', atual + 1); history.replaceState(null, '', '?' + Q.toString()); pinta(); };
+$('card').addEventListener('click', e => {
+  const t = e.target, x = E[atual];
+  if (t.id === 'ouve') tocaTudo(false);
+  else if (t.id === 'lento') tocaTudo(true);
+  else if (t.id === 'para') para();
+  else if (t.id === 'tx') { estado.texto = !estado.texto; t.setAttribute('aria-pressed', estado.texto); $('falas').hidden = !estado.texto; }
+  else if (t.id === 'ro' || t.id === 'pt') { estado[t.id] = !estado[t.id]; t.setAttribute('aria-pressed', estado[t.id]); $('card').classList.toggle('esconde-' + t.id, !estado[t.id]); document.querySelectorAll('.' + t.id + '-t').forEach(el => el.hidden = !estado[t.id]); }
+  else if (t.dataset.f != null) { para(); const i = +t.dataset.f, f = x.falas[i]; balao(i); fala(f[1], f[0], false, () => setTimeout(() => balao(null), 900)); }
+  else if (t.id === 'tr-ouve') { para(); fala(x.treino.fala, x.treino.quem, false); }
+  else if (t.id === 'tr-mod') { const m = $('mod'); m.hidden = !m.hidden; t.setAttribute('aria-expanded', !m.hidden); }
+  else if (t.dataset.v != null) {
+    const k = t.closest('.aq').dataset.k; R[x.id] = Object.assign({}, resp(x), { [k]: t.dataset.v, _pulou: undefined });
+    t.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === t)); t.closest('.aq').querySelector('input').value = '';
+  }
+  else if (t.id === 'pronto' || t.id === 'pula') {
+    /* o que ele não respondeu (ou tudo, se pulou) fica com o padrão */
+    const r = Object.assign({}, resp(x)), pulou = t.id === 'pula';
+    x.antes.forEach(a => { if (pulou || !(r[a.k] || '').trim()) r[a.k] = padrao(a); });
+    r._ok = true; r._pulou = pulou || undefined; R[x.id] = r; editando = false; guarda(); pinta();
+  }
+  else if (t.id === 'muda') { editando = true; pinta(); }
+  else if (t.id === 'meu-ouve') { para(); fala(frase(x), '', false); }
+  else if (t.dataset.o != null) {
+    const box = t.closest('.perg'), p = x.perguntas[+box.dataset.p], ok = +t.dataset.o === p.c;
+    t.classList.add(ok ? 'certo' : 'errado'); t.disabled = true;
+    box.querySelector('.res').textContent = ok ? 'Isso! ✓' : 'Ainda não. Ouça de novo e tente outra.';
+    if (ok) box.querySelectorAll('button').forEach(b => b.disabled = true);
+  }
+});
+$('card').addEventListener('input', e => {
+  const k = e.target.dataset.livre; if (!k) return; const x = E[atual], v = e.target.value.trim().slice(0, 60);
+  R[x.id] = Object.assign({}, resp(x), { [k]: v }); e.target.closest('.aq').querySelectorAll('.ops button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+});
+atual = semNum(); pinta();
+import('/idiomas/dados/conta.js?v=6').then(m => { const ver = () => { try { if (m.auth.currentUser && window.UniConta && UniConta.professora()) document.documentElement.classList.add('prof'); } catch (e) {} }; ver(); setTimeout(ver, 2500); }).catch(() => {});
+setTimeout(() => { try { if (!window.vozJa()) $('semvoz').hidden = false; } catch (e) {} }, 1500);
+}
+</script>
+</body>
+</html>

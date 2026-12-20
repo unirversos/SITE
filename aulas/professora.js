@@ -5,7 +5,7 @@ import { collection, getDocs, doc, getDoc, setDoc, deleteDoc, updateDoc, arrayUn
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { proximas, DIAS, chave, ymd } from "/aulas/aulas-comum.js?v=2";
 import { mostrarExercicios } from "/aulas/resultados.js?v=2";
-import { blocoTrilha, ligaTrilha, leTrilha, audioNovo, soMateriais, mostraAudios } from "/aulas/trilha-prof.js?v=1";
+import { blocoTrilha, ligaTrilha, leTrilha, audioNovo, soMateriais, mostraAudios } from "/aulas/trilha-prof.js?v=2";
 
 const $ = id => document.getElementById(id), area = $('area');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));

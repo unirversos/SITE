@@ -5,7 +5,7 @@
    Fica FORA do #area de propósito: o #area é redesenhado a cada 30 s e apagaria uma gravação em andamento. */
 import { auth, db } from "/idiomas/dados/conta.js?v=6";
 import { doc, updateDoc, arrayUnion, arrayRemove, setDoc, getDocs, collection, query, orderBy, limit, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { escolheSemana, MAX_SEG, dataBr } from "/aulas/trilha-comum.js?v=1";
+import { escolheSemana, MAX_SEG, dataBr } from "/aulas/trilha-comum.js?v=2";
 
 const L = window.UniL, EN = () => L && L.lang === 'en', tx = (pt, en) => EN() ? en : pt;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,7 +45,7 @@ function pinta(itens){
       <li><div id="tr-grava"></div></li>
     </ol>
     <div class="linha"><button type="button" class="fiz${on ? ' on' : ''}" id="tr-fiz" aria-pressed="${on}"${ler ? ' disabled' : ''}>${on ? '✓ ' + tx('Missão feita', 'Mission done') : tx('Marcar como feita', 'Mark as done')}</button><span class="mut peq" id="tr-st" aria-live="polite"></span></div>
-    ${e.lista.length > 1 ? `<details class="tr-mais"><summary>${tx('Ver todas as missões', 'See all missions')}</summary><ul>${e.lista.map(outra).join('')}</ul><p class="mut peq">${tx('Perdeu uma semana? Siga da missão atual. Nada acumula.', 'Missed a week? Carry on from the current one.')}</p></details>` : ''}
+    ${e.lista.length > 1 ? `<details class="tr-mais"><summary>${tx('Ver todas as missões', 'See all missions')}</summary><ul>${e.lista.map(outra).join('')}</ul><p class="mut peq">${e.ritmo ? tx('No seu ritmo: quando você marca uma missão como feita, a próxima abre.', 'At your own pace: mark a mission as done and the next one opens.') : tx('Perdeu uma semana? Siga da missão atual. Nada acumula.', 'Missed a week? Carry on from the current one.')}</p></details>` : ''}
     <details class="tr-mais" id="tr-env"><summary>${tx('Meus áudios e respostas da professora', 'My recordings and teacher replies')}</summary><div id="tr-lista" class="mut peq">…</div></details>`;
   $('#tr-cad').onclick = anota;
   $('#tr-fiz').onclick = async () => {

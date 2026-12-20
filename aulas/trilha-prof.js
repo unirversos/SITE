@@ -1,7 +1,7 @@
 /* Unirversos · Minha trilha e áudios, na ficha da professora */
 import { db } from "/idiomas/dados/conta.js?v=6";
 import { doc, updateDoc, getDocs, deleteDoc, collection, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { dataBr } from "/aulas/trilha-comum.js?v=1";
+import { dataBr } from "/aulas/trilha-comum.js?v=2";
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const novoId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
@@ -23,20 +23,21 @@ export const PRONTAS = [
   P('roupas', 'Roupas', 'Faça a cena. Depois grave o pedido para provar e trocar o tamanho.')
 ];
 const linha = (m, fez) => `<div class="rep tr-l" data-tr="${esc(m.id)}"><div class="campos">
-  <div class="lin1"><label class="sr">Começa em</label><input type="date" data-k="de" value="${esc(m.de)}"><label class="sr">Título</label><input type="text" data-k="t" placeholder="Título da missão" value="${esc(m.t)}">${fez ? '<em class="tag">✓ feita</em>' : ''}</div>
+  <div class="lin1"><label class="sr">Começa em (opcional)</label><input type="date" data-k="de" title="Opcional: em branco, o aluno segue no ritmo dele" value="${esc(m.de)}"><label class="sr">Título</label><input type="text" data-k="t" placeholder="Título da missão" value="${esc(m.t)}">${fez ? '<em class="tag">✓ feita</em>' : ''}</div>
   <label class="sr">O que fazer</label><textarea data-k="d" rows="2" placeholder="O que fazer, em 1 ou 2 frases">${esc(m.d)}</textarea>
   <label class="sr">Link</label><input type="text" data-k="url" placeholder="Link (https://… ou /idiomas/…)" value="${esc(m.url)}">
 </div><button type="button" class="x" aria-label="Remover esta missão">×</button></div>`;
-export const blocoTrilha = a => `<fieldset id="tr-box"><legend>🧭 Minha trilha <span class="mut">(uma missão por semana; o aluno vê a da vez)</span></legend>
+export const blocoTrilha = a => `<fieldset id="tr-box"><legend>🧭 Minha trilha <span class="mut">(o aluno vê uma missão por vez)</span></legend>
   <div id="tr-ls">${(a.trilha || []).map(m => linha(m, (a.feitos || []).includes('trilha:' + m.id))).join('')}</div>
   <div class="linha"><label class="sr" for="tr-pr">Missão pronta</label><select id="tr-pr"><option value="">+ missão pronta…</option>${PRONTAS.map((p, i) => `<option value="${i}">${esc(p.t)}</option>`).join('')}</select><button type="button" class="mini" id="tr-nova">+ missão em branco</button></div>
-  <p class="mut peq">A data de cada missão nova já vem uma semana depois da anterior. Clique em “Salvar tudo” no fim.</p></fieldset>`;
+  <p class="mut peq">Sem datas, o aluno vai no ritmo dele: a próxima missão abre quando ele marca a anterior como feita. Se as missões já têm data, a nova vem uma semana depois da última. Clique em “Salvar tudo” no fim.</p></fieldset>`;
 export function ligaTrilha(f){
   const ls = f.querySelector('#tr-ls');
   const mais = p => {
-    const ds = [...ls.querySelectorAll('[data-k="de"]')].map(i => i.value).filter(Boolean).sort(), d = ds.length ? new Date(ds.pop() + 'T12:00:00') : new Date();
-    if (ds.length || ls.children.length) d.setDate(d.getDate() + 7);
-    const de = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    /* no ritmo do aluno (nenhuma data): a nova também vem sem data; com datas, uma semana depois da última */
+    const ds = [...ls.querySelectorAll('[data-k="de"]')].map(i => i.value).filter(Boolean).sort();
+    let de = '';
+    if (ds.length) { const d = new Date(ds.pop() + 'T12:00:00'); d.setDate(d.getDate() + 7); de = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     ls.insertAdjacentHTML('beforeend', linha(Object.assign({ id: novoId(), de, t: '', d: '', url: '' }, p)));
   };
   f.querySelector('#tr-nova').onclick = () => mais({});
