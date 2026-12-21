@@ -136,7 +136,7 @@ $('chips').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) ret
 $('q').oninput = () => { filtro.q = $('q').value.trim().toLowerCase(); pintaCards(); };
 const passa = i => { const st = stDe(i.n);
   return !filtro.st || (filtro.st === 'novas' ? novo(i.n) : filtro.st === 'praticar' ? PRATICAR.includes(st) : st === filtro.st); };
-const visiveis = () => itens.filter(i => (!filtro.n || i.n === filtro.n) && (!filtro.sem || i.s === filtro.sem) && passa(i)
+const visiveis = () => itens.filter(i => (!filtro.n || i.d === filtro.n) && (!filtro.sem || i.s === filtro.sem) && passa(i)
   && (!filtro.q || [i.tm, i.tipo, i.es, i.vo, i.q, i.tx, resp(i.n).f].join(' ').toLowerCase().includes(filtro.q)));
 
 /* ---------- histórico de correções (fica no card para o aluno rever) ---------- */
