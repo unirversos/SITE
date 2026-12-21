@@ -39,7 +39,9 @@ const itens = A.itens.map((r, n) => ({ n, s: r[0], d: r[1], tm: r[2], tipo: r[3]
 /* sem estratégia no material (ex.: Leitura N3): o botão de mostrar estratégias some */
 if (!itens.some(i => i.es)) $('oc').hidden = true;
 let oculta = (() => { try { return localStorage.getItem('uniAtivOcultaEstr') !== '0'; } catch (e) { return true; } })(), abertosEx = new Set();
-let R = {}, alvo = '', souProf = false, nuvem = true, filtro = { sem: 0, st: 'praticar', q: '' }, abertosPt = new Set();
+let R = {}, alvo = '', souProf = false, nuvem = true, filtro = { sem: 0, st: 'praticar', q: '', n: 0 }, abertosPt = new Set();
+/* ?texto=N (atalho das missões): mostra só aquele texto, mesmo se já feito */
+{ const n = Number(new URLSearchParams(location.search).get('texto')); if (n > 0) { filtro.n = n; filtro.st = ''; } }
 
 $('tit').textContent = A.titulo; $('sub').textContent = A.sub;
 const resp = n => R[n] || {};
@@ -134,7 +136,7 @@ $('chips').onclick = e => { const b = e.target.closest('[data-st]'); if (!b) ret
 $('q').oninput = () => { filtro.q = $('q').value.trim().toLowerCase(); pintaCards(); };
 const passa = i => { const st = stDe(i.n);
   return !filtro.st || (filtro.st === 'novas' ? novo(i.n) : filtro.st === 'praticar' ? PRATICAR.includes(st) : st === filtro.st); };
-const visiveis = () => itens.filter(i => (!filtro.sem || i.s === filtro.sem) && passa(i)
+const visiveis = () => itens.filter(i => (!filtro.n || i.n === filtro.n) && (!filtro.sem || i.s === filtro.sem) && passa(i)
   && (!filtro.q || [i.tm, i.tipo, i.es, i.vo, i.q, i.tx, resp(i.n).f].join(' ').toLowerCase().includes(filtro.q)));
 
 /* ---------- histórico de correções (fica no card para o aluno rever) ---------- */
@@ -187,6 +189,7 @@ function card(i){
 function pintaCards(){
   const v = visiveis();
   $('mostra').textContent = `Mostrando ${v.length} de ${itens.length} ${CFG.un[1]}`;
+  if (filtro.n) { $('mostra').innerHTML = `Só o ${esc(CFG.diaRot.replace('{n}', filtro.n))}, da sua missão. <button type="button" class="verpt" id="ver-todos">Ver todos os ${itens.length} ${CFG.un[1]}</button>`; $('ver-todos').onclick = () => { filtro.n = 0; filtro.st = 'praticar'; history.replaceState(null, '', location.pathname); pintaChips(); pintaCards(); }; }
   $('cards').innerHTML = v.map(card).join('') || `<p class="sub">${filtro.st === 'revisao' ? 'Tudo aprovado por aqui ✓' : filtro.st === 'praticar' ? 'Nada para praticar com esse filtro 🎉' : 'Nenhuma estrutura com esse filtro.'}</p>`;
 }
 /* depois de mudar o status: atualiza números e, se o card não cabe mais no filtro, ele sai da tela */

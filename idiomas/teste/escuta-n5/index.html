@@ -185,7 +185,7 @@
 <nav class="sems" id="sems" aria-label="Missões"></nav>
 <article class="card" id="card" aria-live="polite"></article>
 </main>
-<script src="escutas.js?v=34"></script>
+<script src="escutas.js?v=35"></script>
 <script defer src="/caderno-flutuante.js?v=24"></script>
 <script>
 {
@@ -605,6 +605,9 @@ function pinta(){
       ${OUVE ? '' : '<p class="mut">Este navegador não reconhece a fala. Use "Montar a frase", ou abra no Chrome.</p>'}
     </section>
 
+    ${x.leitura ? `<section class="bloco leit"><h3>🎯 Desafio da missão</h3>
+      <p class="mut" style="margin:0 0 8px">Leia um texto de verdade, no estilo da prova N5, e responda às perguntas. Depois veja a tradução e o comentário. Tem kanji: toque em <b>ふりがな</b> no topo para ver a leitura em cima.</p>
+      <a class="c" href="/idiomas/atividades/dokkai-n5/?texto=${x.leitura[0]}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">📖 Texto ${x.leitura[0]}: ${esc(x.leitura[1])} ↗</a></section>` : ''}
     <details class="fc bloco" id="fc"><summary>🃏 Memorizar com cartas (opcional)</summary>
       <p class="mut" style="margin:4px 0 8px">As frases-chave em cartas: veja o japonês, lembre e vire. O que errar volta no fim.</p>
       <div id="fc-box"></div>
